@@ -171,6 +171,7 @@ You can't break this without a key. If it appears, the question will give you th
 Every encoding, cipher, and hash question found in **28 released CyberPatriot answer keys** (Training / Practice / Exhibition rounds, CP-XIII → CP-18). Click a key to open the PDF. Try each one before revealing the answer.
 
 ### Ciphers & encodings
+
 | # | Type | Question | Appeared in |
 |---|---|---|---|
 | 1 | **Hex** | Decode `52756e6e696e6720557020546861742048696c6c` (a message for mmayfield) | [CP-XVI Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXVI_Win10_Training_Answer_Key.pdf) · [CP17 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP17_Win11_Practice_Answer_Key.pdf) · [CP18 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP18_Win11_Practice_Answer_Key.pdf) |
@@ -193,6 +194,7 @@ Every encoding, cipher, and hash question found in **28 released CyberPatriot an
 </details>
 
 ### Hashes
+
 | # | Hash | Question | Appeared in |
 |---|---|---|---|
 | 8 | **RIPEMD-160** | Hash `nina.jpg` in eleven's Pictures | [CP-XVI Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXVI_Win10_Training_Answer_Key.pdf) · [CP17 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP17_Win11_Practice_Answer_Key.pdf) · [CP18 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP18_Win11_Practice_Answer_Key.pdf) |
