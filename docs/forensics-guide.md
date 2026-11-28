@@ -93,6 +93,56 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 | Read a file | `Get-Content <file>` (also check `Get-Item <file> -Stream *` for hidden streams) |
 | Answer format for paths | Full absolute path, **no quotes**: `C:\Users\awalker\Documents\password.txt` |
 
+### 🕵️ File & folder attributes (timestamps, hidden, owner)
+
+> ⚠️ **Always add `-Force`.** `Get-Item` and `Get-ChildItem` **skip hidden and system files and folders** without it, and you get *"Cannot find path"* even when the path is correct. Images often hide forensics evidence on purpose.
+
+**Everything about one file or folder at once:**
+```powershell
+Get-Item 'C:\path\to\item' -Force | Select-Object FullName, CreationTime, LastWriteTime, LastAccessTime, Attributes, Length
+```
+
+| Question asks for | Command |
+|---|---|
+| **Creation time** | `(Get-Item 'C:\path' -Force).CreationTime` |
+| **Last modified time** | `(Get-Item 'C:\path' -Force).LastWriteTime` |
+| **Time in UTC** | `(Get-Item 'C:\path' -Force).CreationTimeUtc` |
+| **A specific time format** | `(Get-Item 'C:\path' -Force).CreationTime.ToString('yyyy-MM-dd HH:mm:ss')` (or `'M/d/yyyy h:mm:ss tt'`) |
+| **Hidden / read-only / system?** | `(Get-Item 'C:\path' -Force).Attributes` |
+| **Owner** (who created it) | `(Get-Acl 'C:\path').Owner` |
+| **Permissions** (who has access) | `(Get-Acl 'C:\path').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType` |
+| **Size** | `(Get-Item 'C:\path' -Force).Length` (bytes, files only) |
+| **Hidden data streams** | `Get-Item 'C:\path' -Force -Stream *` → read one: `Get-Content 'C:\path' -Stream <name>` |
+
+**For a whole folder (contents sorted by creation time):**
+```powershell
+Get-ChildItem 'C:\path\to\folder' -Force | Sort-Object CreationTime | Select-Object Name, CreationTime, LastWriteTime, Attributes
+```
+
+**Find only hidden items:**
+```powershell
+Get-ChildItem 'C:\Users' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, CreationTime
+```
+
+**GUI way:** right-click → **Properties** → **General** (Created / Modified / Attributes); **Security → Advanced** (Owner). To see hidden items in Explorer: View → Show → **Hidden items**.
+
+**Shares ("who created the unauthorized share / when"):**
+1. `Get-SmbShare | Select-Object Name, Path` finds the share's folder. Ignore `ADMIN$`, `C$`, `IPC$`.
+2. **Who:** `(Get-Acl '<Path>').Owner`
+3. **When:** `(Get-Item '<Path>' -Force).CreationTime`
+4. If auditing was on, the Security log has the exact account and time (event **5142**, "network share added"):
+   `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List TimeCreated, Message`
+
+**"Cannot find path" checklist:**
+1. Did you add **`-Force`**? (hidden item)
+2. Does the name have **`[` `]`**? Use `-LiteralPath`.
+3. Spaces? Wrap the path in **quotes**.
+4. Not sure where it really is? Right-click → Properties → **Location**, or drag the item into the PowerShell window to paste its exact path.
+5. Is it on the **Public Desktop**? `C:\Users\Public\Desktop`
+6. Is the folder empty in PowerShell? Run `whoami`. You may be looking at another user's folder.
+
+**Linux images:** `stat <file>` (Birth = creation, Modify = last change) · `ls -la` (hidden files start with `.`) · `ls -l` shows the owner
+
 ### 🌐 Network and process
 
 | Question | Fastest way |
