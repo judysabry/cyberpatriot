@@ -89,6 +89,7 @@ On a **Domain Controller**, set password, lockout, and audit policy in **`gpmc.m
 On **Windows Home**, secpol and gpedit don't exist. Use `net accounts`, `auditpol`, and the registry.
 
 ### 3a. Password Policy ⭐
+
 | Setting | Value |
 |---|---|
 | Enforce password history | **24** (5+ minimum) |
@@ -111,6 +112,7 @@ secedit /configure /db C:\Windows\security\local.sdb /cfg C:\sec.inf /areas SECU
 ```
 
 ### 3b. Account Lockout Policy ⭐
+
 | Setting | Value |
 |---|---|
 | Account lockout threshold | **5** (anything 3–10 has scored; not 0) |
@@ -130,6 +132,7 @@ secedit /configure /db C:\Windows\security\local.sdb /cfg C:\sec.inf /areas SECU
 
 ### 3d. User Rights Assignment (Local Policies)
 ⚠️ **Never remove LOCAL SERVICE, NETWORK SERVICE, or SERVICE** from any right they already hold.
+
 | Right | Should be |
 |---|---|
 | Access Credential Manager as a trusted caller | **No one** |
@@ -152,6 +155,7 @@ secedit /configure /db C:\Windows\security\local.sdb /cfg C:\sec.inf /areas SECU
 | Shut down the system | Administrators, Users |
 
 ### 3e. Security Options (Local Policies)
+
 | Setting | Value | Registry (if GUI blocked) |
 |---|---|---|
 | Accounts: Limit local account use of blank passwords to console logon only | **Enabled** ⭐ | `Lsa\LimitBlankPasswordUse=1` |
@@ -290,6 +294,7 @@ reg add %P% /v InactivityTimeoutSecs /t REG_DWORD /d 900 /f
 ⚠️ Check the README first. If it says a service is **critical** (e.g. IIS, FTP, RDP), **keep it running and secure it** instead.
 
 **Disable unless the README requires them:**
+
 | Service (Name) | Why |
 |---|---|
 | Telnet (`TlntSvr`) | Plaintext remote shell ⭐ |

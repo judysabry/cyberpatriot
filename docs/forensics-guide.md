@@ -73,6 +73,7 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 - Hash the **exact** file the question names. Don't open or edit it first.
 
 ### 👥 Users, groups, system info
+
 | Question | Fastest way |
 |---|---|
 | Members of a group | `net localgroup "Event Log Readers"`, or `lusrmgr.msc` → Groups |
@@ -82,6 +83,7 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 | A user's SID | `Get-LocalUser <name> | select Name,SID` |
 
 ### 📁 Files and shares
+
 | Question | Fastest way |
 |---|---|
 | Find a file | `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter password.txt | select FullName` |
@@ -91,6 +93,7 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 | Answer format for paths | Full absolute path, **no quotes**: `C:\Users\awalker\Documents\password.txt` |
 
 ### 🌐 Network and process
+
 | Question | Fastest way |
 |---|---|
 | Port a program listens on | Admin prompt: `netstat -abn -p tcp`. The port is after the `:` on the line **above** `[nc.exe]` |
