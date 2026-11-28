@@ -14,6 +14,13 @@ How to recognize and decode every cipher type that comes up in CyberPatriot fore
 
 ## Step 1: Identify it
 
+> ### 🔍 Don't know the cipher? → [dcode Cipher Identifier](https://www.dcode.fr/cipher-identifier)
+> 1. Paste the encrypted text into the box.
+> 2. Click **Analyze**.
+> 3. It lists the most likely ciphers, best match first. Click the top one to open its decoder (the text carries over), then decrypt.
+> 4. If the result is nonsense, go back and try the next cipher on the list.
+
+
 **Read the hint first.** It usually names the cipher through wordplay.
 
 | Hint says | Cipher |
