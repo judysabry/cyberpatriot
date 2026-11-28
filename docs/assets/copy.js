@@ -34,3 +34,41 @@ document.addEventListener('DOMContentLoaded', function () {
     c.after(b);
   });
 });
+
+// Table of contents (top of page) + "back to top" button
+document.addEventListener('DOMContentLoaded', function () {
+  var heads = Array.prototype.filter.call(document.querySelectorAll('h2, h3'), function (h) {
+    return !h.closest('blockquote');
+  });
+  if (heads.length >= 3) {
+    var nav = document.createElement('nav');
+    nav.className = 'toc';
+    nav.innerHTML = '<strong>Contents</strong>';
+    var top = document.createElement('ul');
+    var sub = null;
+    heads.forEach(function (h) {
+      if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-');
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.trim();
+      li.appendChild(a);
+      if (h.tagName === 'H2' || !sub) {
+        top.appendChild(li);
+        sub = document.createElement('ul');
+        li.appendChild(sub);
+      } else {
+        sub.appendChild(li);
+      }
+    });
+    top.querySelectorAll('ul').forEach(function (u) { if (!u.children.length) u.remove(); });
+    nav.appendChild(top);
+    heads[0].parentNode.insertBefore(nav, heads[0]);
+  }
+  var btn = document.createElement('a');
+  btn.href = '#';
+  btn.className = 'totop';
+  btn.textContent = '↑ Top';
+  btn.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.body.appendChild(btn);
+});

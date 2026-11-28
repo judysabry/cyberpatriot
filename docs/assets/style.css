@@ -29,3 +29,14 @@ a{color:#0969da}
  .cp.ok{color:#3fb950;border-color:#3fb950}
 }
 @media print{body{max-width:none;margin:0}pre{white-space:pre-wrap;padding-right:14px}.cp{display:none}}
+.toc{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 20px;margin:1.2em 0}
+.toc>ul{margin:.4em 0 0;padding-left:1.2em}
+.toc ul ul{margin:.1em 0 .3em;padding-left:1.2em;font-size:93%}
+.toc li{margin:.15em 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+h2,h3{scroll-margin-top:12px}
+.totop{position:fixed;right:20px;bottom:20px;background:#0969da;color:#fff!important;padding:8px 14px;border-radius:20px;text-decoration:none;font:13px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.totop:hover{background:#0550ae}
+@media (prefers-color-scheme:dark){.toc{background:#161b22;border-color:#30363d}.totop{background:#1f6feb}}
+@media print{.totop,.toc{display:none}}
