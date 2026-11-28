@@ -1,0 +1,159 @@
+# CyberPatriot Forensics Questions: Training Guide
+
+Built from **16 official CyberPatriot answer keys** (Training, Practice, and Exhibition rounds, CP-XIII to CP-18, Windows 10/11 and Server 2016/2019/2022). These were released by the Program Office, so they're public under Rules Book 3009.
+PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) · [← All resources](index.md)
+
+> For training only. Don't bring this guide, or anything AI-written, into a scored round (Rules Book 3010.4).
+
+---
+
+## 1. Where to train (official sources first)
+
+| Source | What you get | How to get it |
+|---|---|---|
+| **Official answer keys** | Real forensics questions with step-by-step solutions | [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) (Windows + Server keys) |
+| **Training / Practice / Exhibition round images** | The actual VMs, with forensics files on the Desktop | Your **coach** downloads them from the coaches' dashboard. They're free and need no registration fee (Rules Book 2005) |
+| **Released round materials** | Solutions released after scored rounds | Coaches' dashboard / Program Office email |
+| picoCTF picoGym (picoctf.org) | Hundreds of free crypto and forensics drills | Free account |
+| dcode.fr, CyberChef | Practice encoding and decoding | Free; you can download CyberChef to use offline |
+
+**Best routine:** open a practice image, set a timer, and answer its forensics questions **without** the key. Then check your answers against the matching answer key.
+
+---
+
+## 2. The 6 question types (from all 33 official forensics questions)
+
+| Type | How often | Examples from the keys |
+|---|---|---|
+| 🔐 **Decode a message** | ★★★★★ | Hex → ASCII, Base64, Vigenère (key "secret"), Affine (a=1, b=3), Playfair (keyword) |
+| #️⃣ **Hash a file** | ★★★★★ | SHA256 of `jarlsberg.png`, MD5 of `Flash_Research.txt`, **RIPEMD-160** of `nina.jpg` |
+| 👥 **Users / groups / system info** | ★★★★ | Members of *Event Log Readers* or *Remote Desktop Users*; computer name; workgroup name |
+| 📁 **Find / inspect a file or share** | ★★★★ | Path of `password.txt`; path of an unauthorized share; **owner** of a file; read a file's contents |
+| 🌐 **Network / process** | ★★★ | Port that `nc.exe` / `bd.exe` listens on; full path of a running app's EXE; an IP address |
+| 🔎 **Research** | ★★ | Privileges gained in CVE-2021-36934; the 4 CVEs fixed in Notepad++ 8.5.7; the missing MFA factor |
+
+---
+
+## 3. How to solve each type
+
+### 🔐 Decoding
+1. **Read the hint.** It names or hints at the cipher: "Play within the rules" means Playfair, "a=1 b=3" means Affine, "key is secret" means Vigenère.
+2. **Recognize the format:**
+   | Looks like | Probably |
+   |---|---|
+   | only `0-9a-f`, even length (`52756e6e…`) | **Hex** |
+   | `A-Za-z0-9+/`, often ends with `=` or `==` | **Base64** |
+   | only letters, word lengths preserved | Caesar / ROT13 / Affine / Vigenère / Atbash |
+   | only letters, no spaces, even length, plus a keyword | **Playfair** |
+   | `01001000 01101001` | Binary |
+   | `.- -...` | Morse |
+3. **Decode it:**
+   - **CyberChef:** "From Hex", "From Base64", "Vigenère Decode", "Affine Cipher Decode", "Playfair Decode"
+   - **dcode.fr:** start with the *Cipher Identifier* if you're unsure
+   - **PowerShell, offline:**
+     ```powershell
+     # Hex -> text
+     -join ('52756e6e696e67' -split '(..)' | ? {$_} | % {[char][Convert]::ToByte($_,16)})
+     # Base64 -> text
+     [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('SGVsbG8='))
+     ```
+4. **Tip:** Affine with a=1 is just a Caesar shift. Here b=3 means shift back by 3.
+
+### #️⃣ Hashing
+```powershell
+Get-FileHash -Algorithm SHA256    C:\path\file
+Get-FileHash -Algorithm MD5       C:\path\file
+Get-FileHash -Algorithm SHA1      C:\path\file
+Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (blue window), NOT PowerShell 7
+```
+- Copy the value under **Hash**. The case usually doesn't matter, but match the example's format.
+- Hash the **exact** file the question names. Don't open or edit it first.
+
+### 👥 Users, groups, system info
+| Question | Fastest way |
+|---|---|
+| Members of a group | `net localgroup "Event Log Readers"`, or `lusrmgr.msc` → Groups |
+| Computer name | `hostname`, or Settings → System → About → Device name |
+| Workgroup / domain | `(Get-CimInstance Win32_ComputerSystem).Workgroup` or `systeminfo` |
+| User details (last logon, groups) | `net user <name>` |
+| A user's SID | `Get-LocalUser <name> | select Name,SID` |
+
+### 📁 Files and shares
+| Question | Fastest way |
+|---|---|
+| Find a file | `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter password.txt | select FullName` |
+| Path of an unauthorized share | `Get-SmbShare | select Name,Path`, or `fsmgmt.msc` |
+| Owner of a file | `(Get-Acl 'C:\path\file').Owner`, or Properties → Security → Advanced |
+| Read a file | `Get-Content <file>` (also check `Get-Item <file> -Stream *` for hidden streams) |
+| Answer format for paths | Full absolute path, **no quotes**: `C:\Users\awalker\Documents\password.txt` |
+
+### 🌐 Network and process
+| Question | Fastest way |
+|---|---|
+| Port a program listens on | Admin prompt: `netstat -abn -p tcp`. The port is after the `:` on the line **above** `[nc.exe]` |
+| Same, in PowerShell | `Get-NetTCPConnection -State Listen | ? { (Get-Process -Id $_.OwningProcess).Name -eq 'nc' }` |
+| Path of a running EXE | `Get-Process <name> | select Path`, or Task Manager → right-click → Open file location |
+| IP address in a log or capture | Wireshark: Statistics → Conversations / Endpoints; or search the log text |
+
+### 🔎 Research
+- **CVEs:** check MSRC (msrc.microsoft.com) or NVD (nvd.nist.gov). For app CVEs, check the vendor's release notes (e.g. notepad-plus-plus.org/downloads/v8.5.7/).
+- **General security:** answer in the question's wording (e.g. MFA factors are *something you know / have / are*).
+
+### ✅ Answer-file rules (these lose points when missed)
+1. Answer **before** changing anything on the image. Fixing a vulnerability can destroy the evidence.
+2. Type the answer after `ANSWER:` and keep the format of the example. Put one item per line if the question asks for several.
+3. **Save the file** (Ctrl+S) and close it.
+4. Delete evidence files only **after** the points show on the scoring report.
+
+---
+
+## 4. Self-quiz (click to reveal the answer)
+Questions are rewritten from the official keys. Try each one on a practice image or by hand first.
+
+**Q1.** Decode this hex: `52756e6e696e6720557020546861742048696c6c`
+<details><summary>Answer</summary>Running Up That Hill (CP17/CP18 Win11 Practice, CPXVI Win10 Training)</details>
+
+**Q2.** A file contains a Vigenère cipher, and the hint says the key is `secret`. What tool and settings do you use?
+<details><summary>Answer</summary>CyberChef "Vigenère Decode" or dcode.fr Vigenère, key = secret. The answer was: "Follow best practices and update systems regularly!" (CP-XIV Win10 Practice)</details>
+
+**Q3.** A message was encrypted with an Affine cipher, a=1 and b=3. What simpler cipher is this?
+<details><summary>Answer</summary>A Caesar shift of 3, so decrypt by shifting each letter back 3. The answer was "Next Generation Cyber Warrior" (CP18 Win10 Training)</details>
+
+**Q4.** Write the command to get the RIPEMD-160 hash of `C:\Users\eleven\Pictures\nina.jpg`. Which PowerShell must you use?
+<details><summary>Answer</summary><code>Get-FileHash -Algorithm RIPEMD160 C:\Users\eleven\Pictures\nina.jpg</code>. Use Windows PowerShell 5.1; PowerShell 7 dropped RIPEMD160.</details>
+
+**Q5.** Which port is `nc.exe` listening on? Give the command.
+<details><summary>Answer</summary>Admin prompt: <code>netstat -abn -p tcp</code>. Read the port after the colon in Local Address, on the line above <code>[nc.exe]</code> (CP17 Server 2022 Practice; bd.exe in CP18)</details>
+
+**Q6.** Find the absolute path of an unauthorized network share named `greybeard`.
+<details><summary>Answer</summary><code>fsmgmt.msc</code> → Shares → greybeard → Folder path, or <code>Get-SmbShare greybeard | select Path</code> (Server 2019 Training/Practice, which appeared in 4 keys)</details>
+
+**Q7.** Who owns `C:\Users\lsnart\Desktop\Cold Research`?
+<details><summary>Answer</summary><code>(Get-Acl 'C:\Users\lsnart\Desktop\Cold Research').Owner</code>, or Properties → Security → Advanced. Answer: cramon (CPXIII Win10 Training)</details>
+
+**Q8.** List the members of Event Log Readers.
+<details><summary>Answer</summary><code>net localgroup "Event Log Readers"</code> (CP17 Win10 Training2, CP18 Win10 Exhibition)</details>
+
+**Q9.** What is the image's workgroup name?
+<details><summary>Answer</summary><code>(Get-CimInstance Win32_ComputerSystem).Workgroup</code>. Answer: DRAGONBORN (CP-XIV Win10 Practice)</details>
+
+**Q10.** What privileges does an attacker gain with CVE-2021-36934 ("HiveNightmare")?
+<details><summary>Answer</summary>SYSTEM privileges. Look it up on MSRC (CP-XIV Win10 Practice)</details>
+
+**Q11.** What is the full path of the running "GooseDesktop" EXE? Give two ways to find it.
+<details><summary>Answer</summary>Task Manager → right-click → Open file location, then Shift+right-click → Copy as path (remove the quotes); or <code>Get-Process GooseDesktop | select Path</code> (CP18 Server 2022 Practice)</details>
+
+**Q12.** Decode the Playfair ciphertext `GEHUUDXAIKZS` with the keyword `WORLDCUP`.
+<details><summary>Answer</summary>Build the grid from WORLDCUP (I/J share a square), split the text into pairs, then apply the decrypt rules: same row = letter to the left, same column = letter above, rectangle = swap columns. Check yourself with CyberChef "Playfair Decode". (Your question; no official key.)</details>
+
+---
+
+## 5. Bonus: what the keys scored besides forensics
+The [CP18 Windows 11 Training 2 key](https://mhscyber.pages.dev/keys/windows/CP18_Windows11_Training2_Answer_Key.pdf) lists every scored item. Use it to check your hardening checklist:
+- Guest disabled, remove unauthorized users, create missing users, demote unauthorized admins, "password expires" for a user
+- Minimum password length, no reversible encryption, complexity enabled
+- *Microsoft network client: Digitally sign communications (always)* = Enabled; *Do not require CTRL+ALT+DEL* = Disabled
+- WinRM doesn't allow unencrypted traffic; firewall on; Remote Desktop sharing off
+- Update Notepad++ and Chrome
+- Remove: a shellshock exploit script, Jellyfin Media Player, Burp Suite, Python3 (not required), nmap
+- Disable Apache server signature
