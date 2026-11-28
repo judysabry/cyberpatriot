@@ -41,6 +41,7 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
 
 1. **Read the hint.** It names or hints at the cipher: "Play within the rules" means Playfair, "a=1 b=3" means Affine, "key is secret" means Vigenère.
 2. **Recognize the format:**
+
    | Looks like | Probably |
    |---|---|
    | only `0-9a-f`, even length (`52756e6e…`) | **Hex** |
