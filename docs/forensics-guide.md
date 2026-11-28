@@ -48,7 +48,8 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
    | `01001000 01101001` | Binary |
    | `.- -...` | Morse |
 3. **Decode it:**
-   - **CyberChef:** "From Hex", "From Base64", "Vigenère Decode", "Affine Cipher Decode", "Playfair Decode"
+   - **CyberChef:** "From Hex", "From Base64", "Vigenère Decode", "Affine Cipher Decode" (CyberChef has **no Playfair** operation)
+   - **dcode.fr:** "Playfair Cipher" (dcode.fr/playfair-cipher), or solve Playfair by hand on paper
    - **dcode.fr:** start with the *Cipher Identifier* if you're unsure
    - **PowerShell, offline:**
      ```powershell
@@ -144,7 +145,7 @@ Questions are rewritten from the official keys. Try each one on a practice image
 <details><summary>Answer</summary>Task Manager → right-click → Open file location, then Shift+right-click → Copy as path (remove the quotes); or <code>Get-Process GooseDesktop | select Path</code> (CP18 Server 2022 Practice)</details>
 
 **Q12.** Decode the Playfair ciphertext `GEHUUDXAIKZS` with the keyword `WORLDCUP`.
-<details><summary>Answer</summary>Build the grid from WORLDCUP (I/J share a square), split the text into pairs, then apply the decrypt rules: same row = letter to the left, same column = letter above, rectangle = swap columns. Check yourself with CyberChef "Playfair Decode". (Your question; no official key.)</details>
+<details><summary>Answer</summary>Build the grid from WORLDCUP (I/J share a square), split the text into pairs, then apply the decrypt rules: same row = letter to the left, same column = letter above, rectangle = swap columns. Check yourself with dcode.fr "Playfair Cipher" (CyberChef has no Playfair operation). (Your question; no official key.)</details>
 
 ---
 
