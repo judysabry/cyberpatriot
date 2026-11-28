@@ -166,6 +166,54 @@ You can't break this without a key. If it appears, the question will give you th
 
 ---
 
+## Past questions from official answer keys
+
+Every encoding, cipher, and hash question found in **28 released CyberPatriot answer keys** (Training / Practice / Exhibition rounds, CP-XIII → CP-18). Click a key to open the PDF. Try each one before revealing the answer.
+
+### Ciphers & encodings
+| # | Type | Question | Appeared in |
+|---|---|---|---|
+| 1 | **Hex** | Decode `52756e6e696e6720557020546861742048696c6c` (a message for mmayfield) | [CP-XVI Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXVI_Win10_Training_Answer_Key.pdf) · [CP17 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP17_Win11_Practice_Answer_Key.pdf) · [CP18 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP18_Win11_Practice_Answer_Key.pdf) |
+| 2 | **Base64** | Decode the message left on the Desktop | [CP-XVI Ubuntu22 Training](https://mhscyber.pages.dev/keys/linux/CPXVI_Ubuntu22_Training_Answer_Key.pdf) · [CP-XVI Ubuntu22 Training 2](https://mhscyber.pages.dev/keys/linux/CPXVI_Ubuntu22_Training2_Answer_Key.pdf) · [CP17 Ubuntu22 Practice](https://mhscyber.pages.dev/keys/linux/CP17_Ubuntu22_Practice_Answer_Key.pdf) · [CP18 Ubuntu22 Exhibition](https://mhscyber.pages.dev/keys/linux/CP18_Ubuntu22_Exhibition_Round_Answer_Key.pdf) |
+| 3 | **Base64 → task** | Decode `task.txt`, follow its instructions, and name the animal you find | [CP18 Ubuntu22 Training](https://mhscyber.pages.dev/keys/linux/CP18_Ubuntu22_Training_Answer_Key.pdf) · [CP18 Ubuntu22 Training 2](https://mhscyber.pages.dev/keys/linux/CP18_Ubuntu22_Training2_Answer_Key.pdf) · [CP17 Ubuntu22 Training 2](https://mhscyber.pages.dev/keys/linux/CP17_Ubuntu22_Training2_Answer_Keyold.pdf) |
+| 4 | **Base64** | Decode an encrypted message | [CP-XIII Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXIII_Windows10_Training_Answer_Key.pdf) |
+| 5 | **Vigenère** | Decrypt `cipher.txt` in esbern's Documents; the hint gives key `secret` | [CP-XIV Win10 Practice](https://mhscyber.pages.dev/keys/windows/CP-XIV_Windows10_Practice_Answer_Key.pdf) |
+| 6 | **Affine** | Decrypt `thisisaffinecode.txt` (in Public Downloads) with a=1, b=3 | [CP18 Win10 Training](https://mhscyber.pages.dev/keys/windows/CP18_Win10_Training_Answer_Key.pdf) |
+| 7 | **Base64 + steganography + MD5** | Decode a passphrase in `override.txt`, use it to extract a hidden message from `stanlee.jpg`, and give the message's MD5 | [CP18 Mint21 Training 2](https://mhscyber.pages.dev/keys/linux/CP18_Mint21_Training2_Answer_Key.pdf) |
+
+<details markdown="1"><summary>Answers</summary>
+
+1. **Running Up That Hill** (Hex → text with CyberChef "From Hex")
+2. **affidavit** (CyberChef "From Base64")
+3. The decoded text says a file was moved from perry's Downloads to Documents. Open `l.jpg` there: **lion**
+4. The key gives no answer text. Decode it with "From Base64"
+5. **Follow best practices and update systems regularly!** (CyberChef "Vigenère Decode", key `secret`)
+6. **Next Generation Cyber Warrior** (Affine with a=1 is a Caesar shift of 3. CyberChef "Affine Cipher Decode", a=1, b=3)
+7. `base64 -d` the passphrase (**VisionsAcademy**), then `steghide extract -p VisionsAcademy -sf stanlee.jpg`, then `md5sum message.txt`
+</details>
+
+### Hashes
+| # | Hash | Question | Appeared in |
+|---|---|---|---|
+| 8 | **RIPEMD-160** | Hash `nina.jpg` in eleven's Pictures | [CP-XVI Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXVI_Win10_Training_Answer_Key.pdf) · [CP17 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP17_Win11_Practice_Answer_Key.pdf) · [CP18 Win11 Practice](https://mhscyber.pages.dev/keys/windows/CP18_Win11_Practice_Answer_Key.pdf) |
+| 9 | **SHA-256** | Hash `jarlsberg.png` on the Desktop | [CP-XIV Server2019 Practice](https://mhscyber.pages.dev/keys/server/CPXIV_Server2019_Practice_Answer_Key.pdf) · [CP17 Server2019 Training](https://mhscyber.pages.dev/keys/server/CP17_Server2019_Training_Answer_Key.pdf) · [CP18 Server2019 Training](https://mhscyber.pages.dev/keys/server/CP18_Server2019_Training_Answer_Key.pdf) · [CP18 Server2019 Training 2](https://mhscyber.pages.dev/keys/server/CP18_Server2019_Training2_Answer_Key.pdf) |
+| 10 | **MD5** | Hash Dr. Wells' `Flash_Research.txt` | [CP-XIII Win10 Training](https://mhscyber.pages.dev/keys/windows/CPXIII_Windows10_Training_Answer_Key.pdf) |
+
+<details markdown="1"><summary>Answers</summary>
+
+8. `Get-FileHash -Algorithm RIPEMD160 C:\Users\eleven\Pictures\nina.jpg` (Windows PowerShell 5.1)
+9. `Get-FileHash -Algorithm SHA256 .\jarlsberg.png`
+10. `Get-FileHash -Algorithm MD5 C:\Users\hwells\Documents\Flash_Research.txt`
+
+The hash value depends on the file in the image, so the keys show the method, not the value.
+</details>
+
+**Patterns:** Base64 and Hex are by far the most common. Expect at least one decode and one hash question per image. Keyed ciphers (Vigenère, Affine, Playfair) always give the key or numbers in the question or hint.
+
+All keys: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
+
+---
+
 ## Routine for every encoded or encrypted question
 1. **Read the hint.** It usually names the cipher.
 2. **Check what the text looks like** against the Step 1 table.
