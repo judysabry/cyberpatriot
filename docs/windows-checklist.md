@@ -240,11 +240,75 @@ secedit /configure /db "$env:TEMP\sec.sdb" /cfg "$env:TEMP\sec.inf" /areas SECUR
 ```
 *(SIDs: `S-1-5-32-544` = Administrators, `-545` = Users, `-546` = Guests. If the README requires RDP for non-admins, don't apply the RDP deny line to them.)*
 
-☐ **4.2** **Check that the policy took effect.**
+☐ **4.2** ⭐ **Check all policies** (current value vs recommended). Run these before and after 4.1 to 4.9. Anything marked **FIX** or outside the recommended range needs attention.
+
+<div class="tabs" markdown="1">
+
+**Password & lockout**
 
 ```powershell
+secedit /export /cfg "$env:TEMP\s.inf" | Out-Null
+$inf = Get-Content "$env:TEMP\s.inf"
+function Get-Inf($k) { $l = $inf | Where-Object { $_ -match "^\s*$k\s*=" } | Select-Object -First 1; if ($l) { ($l -split '=',2)[1].Trim() } else { '(not set)' } }
+$want = [ordered]@{ 'MinimumPasswordLength'='>= 12'; 'PasswordHistorySize'='>= 5 (24 best)'; 'MaximumPasswordAge'='30 to 90'; 'MinimumPasswordAge'='>= 1'; 'PasswordComplexity'='1'; 'ClearTextPassword'='0'; 'LockoutBadCount'='5 to 10'; 'LockoutDuration'='>= 15'; 'ResetLockoutCount'='>= 15'; 'EnableGuestAccount'='0'; 'LSAAnonymousNameLookup'='0' }
+$want.GetEnumerator() | ForEach-Object { [pscustomobject]@{ Setting = $_.Key; Current = (Get-Inf $_.Key); Recommended = $_.Value } } | Format-Table -AutoSize
 net accounts
 ```
+
+**Security options**
+
+```powershell
+$L='HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+$W='HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters'; $V='HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters'
+$checks = @(
+  @($L,'LimitBlankPasswordUse',1,'Blank passwords: console only'),
+  @($L,'RestrictAnonymousSAM',1,'No anonymous SAM enumeration'),
+  @($L,'RestrictAnonymous',1,'No anonymous SAM + shares enumeration'),
+  @($L,'EveryoneIncludesAnonymous',0,'Everyone excludes anonymous'),
+  @($L,'NoLMHash',1,'No LM hash stored'),
+  @($L,'LmCompatibilityLevel',5,'NTLMv2 only, refuse LM & NTLM'),
+  @($S,'DisableCAD',0,'Require CTRL+ALT+DEL'),
+  @($S,'DontDisplayLastUserName',1,'Hide last user name'),
+  @($S,'ShutdownWithoutLogon',0,'No shutdown without logon'),
+  @($S,'EnableLUA',1,'UAC on'),
+  @($S,'ConsentPromptBehaviorAdmin',2,'UAC prompt for admins'),
+  @($S,'PromptOnSecureDesktop',1,'UAC secure desktop'),
+  @($S,'FilterAdministratorToken',1,'UAC for built-in Administrator'),
+  @($W,'RequireSecuritySignature',1,'SMB client signing (always)'),
+  @($W,'EnablePlainTextPassword',0,'No plain-text SMB passwords'),
+  @($V,'RequireSecuritySignature',1,'SMB server signing (always)')
+)
+$checks | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[3]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -AutoSize
+```
+
+**Audit**
+
+```powershell
+auditpol /get /category:* | Select-String 'No Auditing|Success|Failure'
+```
+
+**User rights**
+
+```powershell
+secedit /export /cfg "$env:TEMP\s.inf" /areas USER_RIGHTS | Out-Null
+Get-Content "$env:TEMP\s.inf" | Select-String '^Se\w+\s*=' | ForEach-Object {
+  $n, $v = $_.Line -split '\s*=\s*', 2
+  $who = $v -split ',' | ForEach-Object { $x = $_.Trim().Trim('*'); try { (New-Object System.Security.Principal.SecurityIdentifier $x).Translate([System.Security.Principal.NTAccount]).Value } catch { $x } }
+  [pscustomobject]@{ Right = $n; Who = ($who -join ', ') }
+} | Format-Table -Wrap -AutoSize
+```
+
+**GUI**
+
+```powershell
+secpol.msc
+```
+
+</div>
+
+- **Audit:** every line should say *Success and Failure*. Any *No Auditing* line → run 4.3.
+- **User rights:** look for **Everyone**, **Guests**, or regular users on sensitive rights (e.g. SeDebugPrivilege, SeTakeOwnershipPrivilege, SeSystemtimePrivilege). Fix with 4.1.
+- **On a domain controller:** check the domain policy with `Get-ADDefaultDomainPasswordPolicy` (see §13).
 
 ☐ **4.3** ⭐ **Turn on all auditing (Success + Failure).** This doesn't show on secpol's "Audit Policy" page, so verify with the second line.
 
