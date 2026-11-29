@@ -2,7 +2,7 @@
 
 [← All resources](index.md)
 
-Practice images to download and train on. Most come from the community list maintained by the Munster HS CyberPatriot team ([original spreadsheet](https://docs.google.com/spreadsheets/d/1zbcxgpPGCF_A6fjg5VWWmtQ7fMPkUmmH-iVaDR37KJc/edit?usp=sharing)). Images marked **official** are from CyberPatriot.
+Practice images to download and train on. Most come from the community list maintained by the Munster HS CyberPatriot team ([original spreadsheet](https://docs.google.com/spreadsheets/d/1zbcxgpPGCF_A6fjg5VWWmtQ7fMPkUmmH-iVaDR37KJc/edit?usp=sharing)). Images marked **official** are from CyberPatriot. A second list with **1–10 ratings** and each image's **critical services**: [Practice Images spreadsheet](https://docs.google.com/spreadsheets/d/1cdVHtk4w5JDJCYy-EO2_ycr0ZqMgUyjFOVDn5Y8eGVw/edit?gid=0#gid=0).
 
 > ⚠️ **Community images are not official and haven't been checked by us.** They are deliberately vulnerable: open them **only inside VMware**, never run their files on your own computer, and take a **snapshot** before you start. Use answer keys **after** you try, not during.
 
@@ -134,4 +134,14 @@ Practice images to download and train on. Most come from the community list main
 | Windows 11 evaluation Vm (Microsoft, official) | Blank image | [Download](https://developer.microsoft.com/downloads/virtual-machines) | Free ~90-day evaluation, VMware version available |
 
 **Build your own:** start from a blank image, plant problems taken from an official answer key (e.g. CP18 Windows 11 Practice), and score them with [Aeacus](https://github.com/elysium-suite/aeacus), the same engine as the Dictator practice image.
+
+---
+
+## More image lists
+
+| List | What's in it |
+|---|---|
+| [Practice Images spreadsheet](https://docs.google.com/spreadsheets/d/1cdVHtk4w5JDJCYy-EO2_ycr0ZqMgUyjFOVDn5Y8eGVw/edit?gid=0#gid=0) | ~45 Windows and Linux images with a **1–10 rating**, difficulty, logins, and the **critical services** each image requires (good practice for §7 Critical Services) |
+| [MHS image spreadsheet](https://docs.google.com/spreadsheets/d/1zbcxgpPGCF_A6fjg5VWWmtQ7fMPkUmmH-iVaDR37KJc/edit?usp=sharing) | The source of the tables above, plus extra resources tabs |
+| [MHS answer-key archive](https://mhscyber.pages.dev/archive.html) | Official CyberPatriot training/practice answer keys |
 
