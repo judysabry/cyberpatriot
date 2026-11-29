@@ -468,13 +468,40 @@ Set-ItemProperty $p -Name AUOptions -Value 4 -Type DWord
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **6.9** ⭐ **Update apps** (Chrome, Firefox, Notepad++, etc.). winget is on Windows 10/11 only, if present.
+☐ **6.9** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
+
+<div class="tabs" markdown="1">
+
+**One app (by Id)**
 
 ```powershell
 winget upgrade
 winget upgrade --id <Id> --accept-source-agreements --accept-package-agreements
+```
+
+**Find the Id by name**
+
+```powershell
+winget list --name <app name>
+winget search <app name>
+```
+
+**By name (no Id)**
+
+```powershell
+winget upgrade --name "<app name>" --accept-source-agreements --accept-package-agreements
+```
+
+**All apps**
+
+```powershell
 winget upgrade --all --accept-source-agreements --accept-package-agreements
 ```
+
+</div>
+
+Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
+If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? Use the app's own updater (Help → About) or its official installer.
 
 ☐ **6.10** **Repair tampered system files.**
 
