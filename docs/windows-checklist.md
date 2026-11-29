@@ -364,7 +364,7 @@ Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProce
 
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
-Remove-MpPreference -ExclusionExtension '<.ext>'
+Remove-MpPreference -ExclusionExtension '<extension>'
 Remove-MpPreference -ExclusionProcess '<program.exe>'
 ```
 
