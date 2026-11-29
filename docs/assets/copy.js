@@ -297,3 +297,38 @@ document.addEventListener('DOMContentLoaded', function () {
   if (totop) bar.appendChild(totop);
   document.body.appendChild(bar);
 });
+
+// Tabbed alternatives: <div class="tabs" markdown="1"> **Label** + code block, **Label** + code block ... </div>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('div.tabs').forEach(function (box) {
+    var panels = [], cur = null;
+    Array.prototype.slice.call(box.children).forEach(function (el) {
+      var isLabel = el.tagName === 'P' && el.children.length === 1 && el.firstElementChild.tagName === 'STRONG' && el.textContent.trim() === el.firstElementChild.textContent.trim();
+      if (isLabel) {
+        cur = { label: el.textContent.trim(), panel: document.createElement('div') };
+        cur.panel.className = 'tab-panel';
+        panels.push(cur);
+        el.remove();
+      } else if (cur) {
+        cur.panel.appendChild(el);
+      }
+    });
+    if (panels.length < 2) return;
+    var nav = document.createElement('div');
+    nav.className = 'tab-nav';
+    panels.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab-btn'; b.textContent = p.label;
+      b.addEventListener('click', function () {
+        panels.forEach(function (q, j) {
+          q.panel.hidden = (i !== j);
+          nav.children[j].classList.toggle('active', i === j);
+        });
+      });
+      nav.appendChild(b);
+      box.appendChild(p.panel);
+    });
+    box.insertBefore(nav, box.firstChild);
+    nav.firstChild.click();
+  });
+});
