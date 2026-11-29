@@ -1,7 +1,7 @@
 # CyberPatriot Windows Master Checklist (CP-XIX, 2026-27 season)
 [← All resources](index.md)
 
-**Covers:** Windows 10 / 11, Windows Server 2019 / 2022
+**Covers:** Windows 10 / 11, Windows Server 2019 / 2022. **All divisions, including Middle School** (Middle School: §0–11; §12 is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
 **Merged from:** your checklist, the noweshere gist, UAA "Securing CyberPatriot Windows Hosts", the Marshall "Ultimate Windows Checklist", the WPI checklist, a CP-XVII practice-round scoring log, a real CP scoring-engine config (D4stiny), and CIS/ASD baselines. Sources are listed at the end.
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required ("critical services" and authorized users/apps).
@@ -420,7 +420,9 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 
 ---
 
-## 12. Windows Server 2019 / 2022 Extras
+## 12. Windows Server 2019 / 2022 Extras (Server images only)
+
+> **Middle School:** Server images appear mainly in high-school rounds. Skip this section unless your round includes a Windows Server image.
 - ☐ **Server Manager → Manage → Remove Roles and Features:** list the installed roles (AD DS, DNS, DHCP, File Services, IIS, RDS, Print). Keep the ones the README requires and remove the rest.
 - ☐ Turn on IE Enhanced Security Configuration (Server Manager → Local Server).
 - **Active Directory (`dsa.msc`, `gpmc.msc`)** — do not remove the AD DS role.

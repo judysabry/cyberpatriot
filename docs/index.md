@@ -1,7 +1,10 @@
 # CyberPatriot Training
 
 - [Windows Checklist](windows-checklist.md)
+- [Linux Checklist (Ubuntu / Mint)](linux-checklist.md)
 - [How to Solve Forensics Questions](forensics-guide.md)
 - [Encryption & Encoding Guide](encryption-guide.md)
 
 **Quick tool:** [🔍 dcode Cipher Identifier](https://www.dcode.fr/cipher-identifier): paste the encrypted text and click **Analyze** to find out which cipher it is.
+
+**Middle School Division:** all four guides apply. In the Windows Checklist, §12 (Server) is usually high-school only. Path: Introductory Round → State Round → Semifinals (top 60%) → National Finals (top 3). Ask your coach for the **Introductory Round answers**: the Program Office publishes them (Rules Book 3009).
