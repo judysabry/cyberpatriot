@@ -526,7 +526,11 @@ winget upgrade --id <Id> --accept-source-agreements --accept-package-agreements
 **Find the Id by name**
 
 ```powershell
+# Installed apps: the "Id" column is what you pass to --id (maximize the window if it's cut off with …)
 winget list --name <app name>
+# Apps with updates available
+winget upgrade
+# The winget catalog (use when the Id starts with ARP\ or MSIX\, which can't be upgraded)
 winget search <app name>
 ```
 
@@ -604,12 +608,13 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
-☐ **7.3** ⭐ **Uninstall a program with winget.**
+☐ **7.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
 
 ```powershell
-winget list
-winget uninstall --id <Id>
+winget list --name <app name>
+winget uninstall --id "<Id>" --source winget
 ```
+*Id cut off with `…`? Maximize the PowerShell window and run it again. Ids like `ARP\Machine\X64\{…}` still work for **uninstall** (keep the quotes). If the program isn't listed or winget hangs, use step 7.4.*
 
 ☐ **7.4** ⭐ **Uninstall a program from the registry list** (works without winget). Find it, run its uninstaller, then confirm it's gone. ⚠️ Check the README first (e.g. Python may be required).
 
