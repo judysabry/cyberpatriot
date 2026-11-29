@@ -19,6 +19,8 @@ Practice images to download and train on. Most come from the community list main
 | 5 | [Among the Reindeer](https://drive.google.com/file/d/1h1P-BAwL5Pdm6l1GwWmbbDb2BnW3M6UE/view) | Windows 10 | Medium, about State Round level, has an answer key |
 | 6 | [PPTH](https://drive.google.com/file/d/1kAvAU-qfj9qBz-LGs49AQgrOTjFZaYwG/view) | Windows 11 | Hard: stretch practice on Windows 11 |
 
+**Logins:** the **Login / notes** column shows the username and password when the source lists one (some also need an *extraction password* to unzip). **No login listed?** The image usually logs in automatically, shows the login on screen or in the Desktop README, or lists it at the top of its answer key. Before restarting any practice image, **take a VMware snapshot** and write down a login you can type by hand.
+
 **How to train:** set a 4-hour timer → read the README → forensics first → work the [Windows Checklist](windows-checklist.md) top to bottom (try **⭐ Scored only** first) → compare with the answer key and write down what you missed.
 
 ---
