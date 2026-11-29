@@ -595,11 +595,27 @@ DISM /Online /Cleanup-Image /RestoreHealth
 
 ## 7. Software
 
-☐ **7.1** **List all installed programs** (including ones hidden from Control Panel).
+☐ **7.1** **List all installed programs.** The **winget** tab shows the **Id** to use with `winget upgrade/uninstall --id`. The **registry** tab also finds programs hidden from Control Panel and winget.
+
+<div class="tabs" markdown="1">
+
+**With winget Ids**
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher -AutoSize
+# "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
+winget list --source winget
+winget list
 ```
+
+**Registry list (finds hidden programs)**
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher, @{n='Key (winget ARP Id)';e={$_.PSChildName}} -AutoSize
+```
+
+</div>
+
+*A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 7.4.*
 
 ☐ **7.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
