@@ -77,9 +77,9 @@ document.addEventListener('DOMContentLoaded', function () {
 document.addEventListener('DOMContentLoaded', function () {
   var root = document.documentElement;
   if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light');
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'theme-btn';
+  var btn = document.getElementById('theme-btn');
+  var created = !btn;
+  if (created) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'theme-btn'; }
   function label() {
     var dark = root.getAttribute('data-theme') === 'dark';
     btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
@@ -92,5 +92,5 @@ document.addEventListener('DOMContentLoaded', function () {
     label();
   });
   label();
-  document.body.appendChild(btn);
+  if (created) document.body.appendChild(btn);
 });
