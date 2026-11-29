@@ -685,3 +685,15 @@ document.addEventListener('DOMContentLoaded', function () {
     inp.addEventListener('blur', function () { setTimeout(function () { sync(inp); }, 0); });
   });
 });
+
+// External links open in a new tab (site pages and in-page jumps stay in the same tab)
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('a[href]').forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (!/^https?:\/\//i.test(href)) return;
+    try { if (new URL(href).host === location.host) return; } catch (e) { return; }
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (!a.title) a.title = 'Opens in a new tab';
+  });
+});
