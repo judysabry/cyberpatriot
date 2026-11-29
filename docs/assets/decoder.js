@@ -370,7 +370,7 @@
   }
 
   function init() {
-    var root = document.getElementById('decoder-tool');
+    var root = document.getElementById('dc-tool');
     if (!root) return;
     root.className = 'dc';
     root.innerHTML =

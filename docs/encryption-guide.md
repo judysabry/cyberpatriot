@@ -235,5 +235,5 @@ Paste the encrypted or encoded text, and add the key if the question gives one. 
 
 **Key box:** type a keyword for Vigenère, Playfair, or Bifid (`secret`), one number for a Caesar shift or the number of Rail Fence rails (`3`), or two numbers for Affine (`a=5 b=8` or `5,8`).
 
-<div id="decoder-tool"></div>
+<div id="dc-tool"></div>
 <script src="{{ '/assets/decoder.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
