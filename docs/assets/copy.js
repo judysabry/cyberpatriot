@@ -332,3 +332,51 @@ document.addEventListener('DOMContentLoaded', function () {
     nav.firstChild.click();
   });
 });
+
+// Hide / show completed steps (button in the bottom toolbar)
+document.addEventListener('DOMContentLoaded', function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var bar = document.querySelector('.floatbar');
+  if (!steps.length || !bar) return;
+  var KEY = 'hidedone:' + location.pathname;
+
+  // Each step owns the elements after it, up to the next step or heading
+  var groups = steps.map(function (st) {
+    var parts = [];
+    if (st.tagName === 'P') {
+      var n = st.nextElementSibling;
+      while (n && !n.classList.contains('step') && !/^(H1|H2|H3|HR|UL|OL)$/.test(n.tagName) && !n.querySelector('.step')) {
+        parts.push(n); n = n.nextElementSibling;
+      }
+    }
+    return { step: st, parts: parts };
+  });
+
+  var hide = false;
+  try { hide = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'fb-btn';
+
+  function apply() {
+    groups.forEach(function (g) {
+      var off = hide && g.step.classList.contains('done');
+      g.step.hidden = off;
+      g.parts.forEach(function (p) { p.hidden = off; });
+    });
+    var n = steps.filter(function (s) { return s.classList.contains('done'); }).length;
+    btn.textContent = hide ? '👁 Show done (' + n + ')' : '🙈 Hide done';
+    btn.title = hide ? 'Show completed steps again' : 'Hide steps you have ticked';
+  }
+  btn.addEventListener('click', function () {
+    hide = !hide;
+    try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (e) {}
+    apply();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.classList && e.target.classList.contains('step-cb')) setTimeout(apply, 0);
+  });
+  var reset = bar.querySelector('.fb-reset');
+  if (reset) reset.addEventListener('click', function () { setTimeout(apply, 0); });
+  bar.insertBefore(btn, reset || bar.querySelector('.totop'));
+  apply();
+});
