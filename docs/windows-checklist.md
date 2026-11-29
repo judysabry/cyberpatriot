@@ -1,13 +1,15 @@
 # CyberPatriot Windows Checklist (CP-XIX, 2026-27 season)
 [← All resources](index.md)
 
-**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: §0–11; §12 is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
+**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: §0–12; §13 is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
 
 **How to use:** each step says **what we're doing**, followed by the **PowerShell command** for it (click **Copy**). Run everything in an **admin PowerShell**: `Win+X` → **Terminal (Admin)** / **Windows PowerShell (Admin)**. File and folder commands include **`-Force`** so they also find **hidden and system** items. Add it yourself to any command you write.
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
 > ⭐ = scored in past official keys · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+>
+> **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §12 before disabling services.
 >
 > **Never touch `C:\CyberPatriot` or the "CCS Client" scoring service.** Don't delete, disable, or exclude them (Rules Book 3011.4.4).
 >
@@ -27,7 +29,7 @@
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **0.4** **Take a snapshot of the system** (§1). Then work through §2 → §11 in order.
+☐ **0.4** **Take a snapshot of the system** (§1). Then work through §2 → §12 in order.
 
 ☐ **0.5** **Check the scoring report after every few changes.** If points go **down**, undo the last change.
 
@@ -59,7 +61,7 @@ $o="$env:USERPROFILE\Desktop\recon.txt"
 notepad $o
 ```
 
-On a **domain controller**, local-user commands don't work. Use the AD commands in §12 instead.
+On a **domain controller**, local-user commands don't work. Use the AD commands in §13 instead.
 
 ---
 
@@ -187,7 +189,7 @@ cmdkey /delete:<target>
 ☐ **4.1** ⭐ **Apply password policy, lockout policy, and key user rights in one step.**
 Values: history 24 · max age 90 · min age 1 · min length 12 · complexity on · no reversible encryption · lockout after **5** tries (the official key penalizes < 5) for 30 min · Guest disabled · anonymous SID lookup off.
 User rights: debug / take ownership / drivers / backup / restore = Administrators; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users.
-⚠️ **Workstations only.** On a domain controller, use §12.
+⚠️ **Workstations only.** On a domain controller, use §13.
 
 ```powershell
 @"
@@ -801,43 +803,242 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, Se
 
 ---
 
-## 12. Windows Server 2019 / 2022 (Server images only)
+## 12. Critical Services (README-required)
+
+> **If the README calls a service "critical" or "required": keep it running and harden it.** Never disable or remove it.
+> From 28 official keys: **Remote Desktop** on Server images cost **−5 when disabled in 6 of 7 keys**, and deleting files from a required **SMB share** cost **−5**. **FTP** was the most common service to *disable* when it was **not** required (16 keys).
+
+☐ **12.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.3).
+
+```powershell
+Get-Service LanmanServer, TermService, ftpsvc, W3SVC, SMTPSVC, DNS, WinRM, sshd, Spooler, Apache* -EA 0 | Format-Table Name, DisplayName, Status, StartType
+```
+
+☐ **12.2** ⭐ **File sharing (SMB).** Make sure required shares work and are secure. ⚠️ Never delete files inside a required share (−5).
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```powershell
+Set-Service LanmanServer -StartupType Automatic; Start-Service LanmanServer
+Enable-NetFirewallRule -DisplayName 'File and Printer Sharing (SMB-In)'
+Test-NetConnection localhost -Port 445
+net view \\localhost
+Get-ChildItem -Force '\\localhost\<share name>'
+```
+
+**Grant access**
+
+```powershell
+Get-SmbShareAccess -Name '<share name>'
+Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -AccessRight Change -Force
+(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+```
+
+**Harden**
+
+```powershell
+Set-SmbServerConfiguration -EnableSMB1Protocol $false -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
+Set-SmbShare -Name '<share name>' -EncryptData $true -Force
+auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
+auditpol /set /subcategory:"File Share" /success:enable /failure:enable
+```
+
+**SMB compression**
+
+```powershell
+# Scored in CP17 Server 2022: "SMB compression is no longer disabled" (Server 2022 / Windows 11 only)
+Get-SmbServerConfiguration | Select-Object DisableCompression
+Set-SmbServerConfiguration -DisableCompression $false -Force
+```
+
+</div>
+
+☐ **12.3** ⭐ **Remote Desktop.** Usually **critical on Server images**. Keep it on and secure it there. On workstations, if the README doesn't require it, turn it off (step 11.4).
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```powershell
+Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -Type DWord
+Set-Service TermService -StartupType Automatic; Start-Service TermService
+Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'
+Test-NetConnection localhost -Port 3389
+```
+
+**Harden**
+
+```powershell
+# Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
+$p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
+Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
+Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
+Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
+Get-LocalGroupMember 'Remote Desktop Users'
+```
+
+</div>
+
+☐ **12.4** ⭐ **FTP.** The most common service item: **disable it unless the README requires it.** If it's required, harden it.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service ftpsvc -Force; Set-Service ftpsvc -StartupType Disabled
+```
+
+**Check it works**
+
+```powershell
+Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc
+Enable-NetFirewallRule -DisplayGroup 'FTP Server' -EA 0
+Test-NetConnection localhost -Port 21
+Import-Module WebAdministration; Get-ChildItem IIS:\Sites | Format-Table Name, State, Bindings
+```
+
+**Harden (IIS FTP)**
+
+```powershell
+Import-Module WebAdministration
+# No anonymous login
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $false
+# Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.controlChannelPolicy -Value 1
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChannelPolicy -Value 1
+```
+
+</div>
+
+*FileZilla Server:* open its admin interface, turn off anonymous login, and require TLS. Update it with `winget upgrade`. ⚠️ Don't delete files the README says belong on the FTP server.
+
+☐ **12.5** **Web server (IIS / Apache).** Disable it if it isn't required (World Wide Web Publishing was scored for disabling). If it's required, hide version info and turn off directory listing.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service W3SVC -Force; Set-Service W3SVC -StartupType Disabled
+```
+
+**Check it works**
+
+```powershell
+Set-Service W3SVC -StartupType Automatic; Start-Service W3SVC
+Test-NetConnection localhost -Port 80
+(Invoke-WebRequest http://localhost -UseBasicParsing).StatusCode
+```
+
+**Harden IIS**
+
+```powershell
+Import-Module WebAdministration
+Set-WebConfigurationProperty -PSPath 'IIS:\Sites\<site>' -Filter /system.webServer/directoryBrowse -Name enabled -Value $false
+Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Filter system.webServer/security/requestFiltering -Name removeServerHeader -Value $true
+Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+```
+
+**Harden Apache**
+
+```powershell
+# Scored in CP18 Win11: "Disable Apache server signature". Find httpd.conf, then set ServerSignature Off / ServerTokens Prod
+Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName
+notepad '<path to httpd.conf>'
+# In the file: ServerSignature Off   and   ServerTokens Prod   then restart the Apache service:
+Get-Service Apache* | Restart-Service
+```
+
+</div>
+
+☐ **12.6** **DNS Server.** Disable it on images that don't need it (scored in 2 Server 2022 keys). On a domain controller it's required, so harden it instead.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service DNS -Force; Set-Service DNS -StartupType Disabled
+```
+
+**Required: harden**
+
+```powershell
+Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
+Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
+```
+
+</div>
+
+☐ **12.7** **Mail (SMTP).** Disable it unless the README requires it (scored in 2 Server keys).
+
+```powershell
+Stop-Service SMTPSVC -Force -EA 0; Set-Service SMTPSVC -StartupType Disabled -EA 0
+```
+
+☐ **12.8** **Remote management (WinRM).** If it's required, keep it encrypted (scored in CP18 Win11). If it isn't, disable it.
+
+<div class="tabs" markdown="1">
+
+**Required: harden**
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
+Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
+```
+
+**Not required: disable**
+
+```powershell
+Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
+```
+
+</div>
+
+---
+
+## 13. Windows Server 2019 / 2022 (Server images only)
 
 > **Middle School:** Server images appear mainly in high-school rounds. Skip this section unless your round includes a Windows Server image.
 
-☐ **12.1** **List installed roles and features.**
+☐ **13.1** **List installed roles and features.**
 
 ```powershell
 Get-WindowsFeature | ? Installed | Select-Object Name, DisplayName
 ```
 
-☐ **12.2** **Remove a role or feature that isn't required.**
+☐ **13.2** **Remove a role or feature that isn't required.**
 
 ```powershell
 Uninstall-WindowsFeature -Name '<feature>'
 ```
 
-☐ **12.3** ⭐ **List members of the admin groups** (domain controller).
+☐ **13.3** ⭐ **List members of the admin groups** (domain controller).
 
 ```powershell
 'Domain Admins','Enterprise Admins','Schema Admins','Administrators','Group Policy Creator Owners' | % { "--- $_"; Get-ADGroupMember $_ | % SamAccountName }
 ```
 
-☐ **12.4** ⭐ **Remove an unauthorized domain admin / user.**
+☐ **13.4** ⭐ **Remove an unauthorized domain admin / user.**
 
 ```powershell
 Remove-ADGroupMember -Identity 'Domain Admins' -Members '<user>' -Confirm:$false
 Remove-ADUser -Identity '<user>' -Confirm:$false
 ```
 
-☐ **12.5** **Set the domain password and lockout policy** (on a DC, this replaces §4's password part).
+☐ **13.5** **Set the domain password and lockout policy** (on a DC, this replaces §4's password part).
 
 ```powershell
 Set-ADDefaultDomainPasswordPolicy -Identity (Get-ADDomain).DNSRoot -MinPasswordLength 12 -PasswordHistoryCount 24 -MaxPasswordAge 90.00:00:00 -MinPasswordAge 1.00:00:00 -ComplexityEnabled $true -ReversibleEncryptionEnabled $false -LockoutThreshold 5 -LockoutDuration 00:30:00 -LockoutObservationWindow 00:30:00
 gpupdate /force
 ```
 
-☐ **12.6** **Find dangerous user flags.**
+☐ **13.6** **Find dangerous user flags.**
 
 ```powershell
 Get-ADUser -Filter {PasswordNeverExpires -eq $true} | Select-Object Name
@@ -846,14 +1047,14 @@ Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} | Select-Object Name
 Get-ADUser -Filter {AllowReversiblePasswordEncryption -eq $true} | Select-Object Name
 ```
 
-☐ **12.7** **DNS: stop zone transfers and allow only secure updates.**
+☐ **13.7** **DNS: stop zone transfers and allow only secure updates.**
 
 ```powershell
 Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
 Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
 ```
 
-☐ **12.8** **IIS (if required): turn off directory browsing** and look for web shells.
+☐ **13.8** **IIS (if required): turn off directory browsing** and look for web shells.
 
 ```powershell
 Import-Module WebAdministration
@@ -861,7 +1062,7 @@ Set-WebConfigurationProperty -Filter /system.webServer/directoryBrowse -Name ena
 Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
 ```
 
-☐ **12.9** **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).
+☐ **13.9** **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).
 
 ```powershell
 gpresult /r
@@ -869,23 +1070,23 @@ gpresult /r
 
 ---
 
-## 13. Final Pass
+## 14. Final Pass
 
-☐ **13.1** **All forensics answers saved?** No penalties (red) on the scoring report?
+☐ **14.1** **All forensics answers saved?** No penalties (red) on the scoring report?
 
-☐ **13.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
+☐ **14.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
 
 ```powershell
 Get-Service '<required service>' | Format-Table Name, Status, StartType
 ```
 
-☐ **13.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).
+☐ **14.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).
 
 ```powershell
 Restart-Computer
 ```
 
-☐ **13.4** **Re-run the §1 snapshot and compare it with the first one.**
+☐ **14.4** **Re-run the §1 snapshot and compare it with the first one.**
 
 ---
 

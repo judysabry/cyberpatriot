@@ -7,6 +7,8 @@
 
 > **THE README IS LAW.** If the README says a program or service is required, keep it and update it. Past keys took points away for removing **Firefox, Thunderbird, Perl, OpenSSH, Chrome**, authorized users, or their home folders when those were required.
 >
+> **Usually critical:** **SSH**. Stopping or removing OpenSSH cost −5 in 10 of 12 official Linux keys. See §13 before disabling any service.
+>
 > **For training only.** Don't bring this file into a scored round (Rules Book 3010.4). Write your team's own checklist from it.
 
 **Basics:** open a terminal with **Ctrl+Alt+T**. Put `sudo` before admin commands; the password is in the README. To edit a file: `sudo nano <file>` (save: Ctrl+O, Enter; exit: Ctrl+X), or `sudo gedit <file>`.
@@ -112,7 +114,7 @@ sudo ufw status verbose
 ```
 If a required service needs a port (e.g. SSH), allow it: `sudo ufw allow ssh`
 
-## 5. SSH ⭐⭐ (only if the README says SSH is required; otherwise ask whether to remove it)
+## 5. SSH ⭐⭐ (usually critical: keep it running unless the README says to remove it; full steps in 13.2)
 ⚠️ Past keys took points away when OpenSSH was stopped or removed while it was required.
 `sudo nano /etc/ssh/sshd_config`
 ```
@@ -186,6 +188,186 @@ Apply: `sudo sysctl -p`
 
 ## 12. Browser
 - ☐ **12.1** Firefox: Settings → Privacy & Security → **Block pop-up windows** ✔ (scored in a key), plus *Block dangerous and deceptive content*.
+
+---
+
+## 13. Critical services (README-required)
+
+> **If the README calls a service "critical" or "required": keep it running and harden it.**
+> From 12 official Linux keys: stopping or removing **OpenSSH cost −5 in 10 of 12 keys**, so **assume SSH is critical** unless the README says otherwise. Stopping **vsftpd** when it was required cost −5, and so did deleting important files from the public FTP folder. **Nginx** (9 keys) and **FTP** (when not required) were scored for disabling.
+
+☐ **13.1** **Check the status of the services that usually matter.** Compare each with the README.
+
+```bash
+systemctl list-units --type=service --all | grep -E 'ssh|vsftpd|pure-ftpd|apache2|nginx|smbd|squid|x2go|mysql|postfix'
+sudo ss -tlnp
+```
+
+☐ **13.2** ⭐ **SSH (OpenSSH).** Usually **critical**. Keep it running, then harden it. *Disable root login* was scored in 12 keys.
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```bash
+sudo apt install openssh-server
+sudo systemctl enable --now ssh
+sudo ufw allow ssh
+sudo ss -tlnp | grep ':22'
+```
+
+**Harden**
+
+```bash
+sudo sed -i -E 's/^#?\s*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+sudo sed -i -E 's/^#?\s*PermitEmptyPasswords.*/PermitEmptyPasswords no/' /etc/ssh/sshd_config
+sudo sed -i -E 's/^#?\s*MaxAuthTries.*/MaxAuthTries 3/' /etc/ssh/sshd_config
+sudo sshd -t && sudo systemctl restart ssh
+sudo sshd -T | grep -i -E 'permitrootlogin|permitemptypasswords|maxauthtries'
+```
+
+**Update**
+
+```bash
+sudo apt update && sudo apt install --only-upgrade openssh-server
+```
+
+</div>
+
+☐ **13.3** ⭐ **FTP (vsftpd / pure-ftpd).** **Disable it unless it's required.** If it's required, harden it. ⚠️ Don't delete the README's files in `/srv/ftp` (−5).
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```bash
+sudo systemctl disable --now vsftpd pure-ftpd 2>/dev/null
+sudo apt purge vsftpd pure-ftpd
+```
+
+**Check it works**
+
+```bash
+sudo systemctl enable --now vsftpd
+sudo ufw allow 21/tcp
+sudo ss -tlnp | grep ':21'
+```
+
+**Harden vsftpd**
+
+```bash
+sudo nano /etc/vsftpd.conf
+# Set these lines:
+#   anonymous_enable=NO
+#   local_enable=YES
+#   chroot_local_user=YES
+#   ssl_enable=YES        (only if a certificate is configured)
+sudo systemctl restart vsftpd
+sudo apt install --only-upgrade vsftpd
+```
+
+**Harden pure-ftpd**
+
+```bash
+echo yes | sudo tee /etc/pure-ftpd/conf/NoAnonymous
+echo yes | sudo tee /etc/pure-ftpd/conf/ChrootEveryone
+sudo systemctl restart pure-ftpd
+```
+
+</div>
+
+☐ **13.4** **Apache2 (web server).** One key scored *installing and starting* it because the README required it. If it isn't required, disable it.
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```bash
+sudo apt install apache2
+sudo systemctl enable --now apache2
+sudo ufw allow 'Apache'
+curl -I http://localhost
+```
+
+**Harden**
+
+```bash
+sudo sed -i -E 's/^ServerTokens .*/ServerTokens Prod/; s/^ServerSignature .*/ServerSignature Off/' /etc/apache2/conf-available/security.conf
+sudo a2dismod -f autoindex
+sudo systemctl restart apache2
+```
+
+**Not required: disable**
+
+```bash
+sudo systemctl disable --now apache2
+```
+
+</div>
+
+☐ **13.5** ⭐ **Nginx (web server).** Scored for disabling in 9 keys. Disable it unless it's required.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```bash
+sudo systemctl disable --now nginx
+```
+
+**Required: harden**
+
+```bash
+sudo sed -i -E 's/^\s*#?\s*server_tokens .*/\tserver_tokens off;/' /etc/nginx/nginx.conf
+grep -rn 'autoindex on' /etc/nginx/
+sudo nginx -t && sudo systemctl restart nginx
+```
+
+</div>
+
+☐ **13.6** **Samba (Windows-style file sharing).** If it's required, keep it working and turn off guest access. Otherwise, disable it.
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```bash
+sudo systemctl enable --now smbd
+sudo ufw allow samba
+testparm -s
+```
+
+**Harden**
+
+```bash
+sudo nano /etc/samba/smb.conf
+# Under [global]:
+#   server min protocol = SMB2
+#   map to guest = never
+#   restrict anonymous = 2
+# In each share:  guest ok = no   and   valid users = <user1> <user2>
+sudo systemctl restart smbd
+```
+
+**Not required: disable**
+
+```bash
+sudo systemctl disable --now smbd nmbd
+```
+
+</div>
+
+☐ **13.7** **X2Go (remote desktop).** Two keys scored *installing* it because the README required it.
+
+```bash
+sudo apt install x2goserver x2goserver-xsession
+```
+
+☐ **13.8** **Squid (proxy).** Scored for disabling. Disable it unless it's required.
+
+```bash
+sudo systemctl disable --now squid
+```
 
 ---
 
