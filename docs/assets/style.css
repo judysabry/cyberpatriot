@@ -94,3 +94,8 @@ html[data-theme=dark] .fb-reset:hover{border-color:#ff7b72;color:#ff7b72}
 html[data-theme=dark] .fb-count{background:#033a16;color:#3fb950}
 @media print{.floatbar{display:none}}
 @media (max-width:640px){.floatbar{right:10px;bottom:10px;gap:4px}.fb-btn,.fb-count{padding:6px 9px;font-size:12px}}
+/* Wrap long commands instead of scrolling, so Reset/Copy never cover or scroll with the text */
+pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow-x:visible;padding-top:40px;padding-right:14px}
+pre code,code.editable{white-space:pre-wrap;overflow-wrap:anywhere}
+.cp-block{top:6px;right:8px}
+.cp-reset{top:6px;right:72px}
