@@ -652,13 +652,13 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// Type once, fill everywhere: a fill-in box updates boxes with the same name in the same section (h2/h3)
+// Type once, fill everywhere: a fill-in box updates boxes with the same name in the same step (checklists) or sub-section (guides)
 document.addEventListener('DOMContentLoaded', function () {
   function sectionOf(el) {
     var n = el;
     while (n && n !== document.body) {
       var p = n.previousElementSibling;
-      while (p) { if (/^H[23]$/.test(p.tagName)) return p; p = p.previousElementSibling; }
+      while (p) { if (/^H[234]$/.test(p.tagName) || (p.classList && p.classList.contains('step'))) return p; p = p.previousElementSibling; }
       n = n.parentNode;
     }
     return null;
