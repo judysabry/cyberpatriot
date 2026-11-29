@@ -224,3 +224,16 @@ All keys: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.h
 4. **Decode it** with the matching tool.
 5. **Clean up:** add spaces back, remove filler X's (Playfair), and check that I/J reads right.
 6. Type the answer after `ANSWER:` in the format of the example, and **save the file**.
+
+---
+
+## Decoder tool
+
+Paste the encrypted or encoded text, and add the key if the question gives one. The tool tries every method in this guide that fits and puts the result that reads most like English first. Each result shows the CyberChef or dcode steps to get the same answer yourself.
+
+> **For practice only.** This tool was made for CyberPatriot, so it isn't allowed in a round. In a round, use CyberChef or dcode with the steps shown under each result.
+
+**Key box:** type a keyword for Vigenère, Playfair, or Bifid (`secret`), one number for a Caesar shift or the number of Rail Fence rails (`3`), or two numbers for Affine (`a=5 b=8` or `5,8`).
+
+<div id="decoder-tool"></div>
+<script src="{{ '/assets/decoder.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
