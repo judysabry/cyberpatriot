@@ -75,84 +75,196 @@ On a **domain controller**, local-user commands don't work. Use the AD commands 
 
 **1. Diagnose**
 
+Step 1: see your IP settings *(no typing needed)*. Look at **DHCP Enabled**, **IPv4 Address**, **Default Gateway**.
+
 ```powershell
 ipconfig /all
+```
+
+Step 2: test the internet by number *(no typing needed)*.
+
+```powershell
 Test-NetConnection 8.8.8.8
+```
+
+Step 3: test the internet by name *(no typing needed)*.
+
+```powershell
 Test-NetConnection google.com -Port 443
 ```
 
 **2a. DHCP service (try first)**
 
+Step 1: check the DHCP Client service *(no typing needed)*. Look for **Running**.
+
 ```powershell
 Get-Service Dhcp | Format-Table Name, Status, StartType
-Set-Service Dhcp -StartupType Automatic; Start-Service Dhcp
-ipconfig /renew
 ```
 
-- Often this alone fixes it. Run **7. Test again**. Still **169.254**? Go to **2b**.
+Step 2: start it, and make it start every boot *(no typing needed)*.
+
+```powershell
+Set-Service Dhcp -StartupType Automatic
+Start-Service Dhcp
+```
+
+Step 3: ask for a new IP address *(no typing needed)*. Then run **7. Test again**. Still 169.254? Go to **2b**.
+
+```powershell
+ipconfig /renew
+```
 
 **2b. DHCP on the adapter**
 
+Step 1: find the adapter's name *(no typing needed)*. Copy the **Name** column (often **Ethernet0**).
+
 ```powershell
 Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
+```
+
+Step 2: turn the adapter on *(fill in the box)*.
+
+```powershell
 Enable-NetAdapter -Name '<adapter name>'
+```
+
+Step 3: turn DHCP on for the adapter *(fill in the box)*.
+
+```powershell
 Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
+```
+
+Step 4: reset DNS to automatic *(fill in the box)*.
+
+```powershell
 Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
+```
+
+Step 5: restart the adapter *(fill in the box)*.
+
+```powershell
 Restart-NetAdapter -Name '<adapter name>'
+```
+
+Step 6: ask for a new IP address *(no typing needed)*.
+
+```powershell
 ipconfig /renew
 ```
 
-- **adapter name** = the **Name** column from the first line (often **Ethernet0**). Type it in the fill-in box.
-
 **3. Firewall blocking**
+
+Step 1: check the outbound setting *(no typing needed)*. Should say **Allow** (or NotConfigured).
 
 ```powershell
 Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
+```
+
+Step 2: check for outbound block rules *(no typing needed)*.
+
+```powershell
 $r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
+```
+
+Step 3: fix: allow outbound, keep the firewall on *(no typing needed)*.
+
+```powershell
 Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
+```
+
+Step 4: fix: turn off outbound block rules *(no typing needed)*.
+
+```powershell
 Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Disable-NetFirewallRule
+```
+
+Step 5: fix: remove a policy forcing Block *(no typing needed)*.
+
+```powershell
 Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name DefaultOutboundAction -EA 0 }
 gpupdate /force
 ```
 
 **4. DNS / proxy / hosts**
 
+Step 1: check the DNS servers *(no typing needed)*.
+
 ```powershell
 Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+```
+
+Step 2: check for a proxy *(no typing needed)*. Should say **Direct access (no proxy server)**.
+
+```powershell
 netsh winhttp show proxy
+```
+
+Step 3: remove a proxy *(no typing needed)*.
+
+```powershell
 netsh winhttp reset proxy
+```
+
+Step 4: check the hosts file *(no typing needed)*. Lines blocking Microsoft/Google sites are bad: delete them in Notepad (step 5).
+
+```powershell
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
+```
+
+Step 5: open the hosts file to edit it *(no typing needed)*. Delete the bad lines, then save.
+
+```powershell
+notepad C:\Windows\System32\drivers\etc\hosts
+```
+
+Step 6: clear the DNS cache *(no typing needed)*.
+
+```powershell
 ipconfig /flushdns
 ```
 
-**5. Other blockers in the image**
+**5. Other blockers**
+
+Step 1: list IPsec rules *(no typing needed)*. Unexpected ones can block traffic.
 
 ```powershell
 Get-NetIPsecRule -PolicyStore ActiveStore -EA 0 | Format-Table DisplayName, Enabled, Action
-netsh ipsec static show policy all
+```
+
+Step 2: turn off an IPsec rule *(fill in the box)*.
+
+```powershell
+Disable-NetIPsecRule -DisplayName '<rule name>'
+```
+
+Step 3: list third-party firewall and antivirus software *(no typing needed)*. Remove ones the README doesn't need (step 10.4).
+
+```powershell
 Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | Select-Object displayName
 Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -EA 0 | Select-Object displayName
 ```
 
-- IPsec rules or policies you didn't expect can silently block traffic. Disable them unless the README needs them: `Disable-NetIPsecRule -DisplayName '<rule name>'`
-- A third-party firewall or antivirus (not Windows Defender) can block the internet. Remove it if the README doesn't require it (step 10.4).
-
 **6. VMware / your computer**
+
+Step 1: on **your own computer** (not the VM), admin PowerShell: check VMware's network services *(no typing needed)*.
 
 ```powershell
 Get-Service VMnetDHCP, 'VMware NAT Service' | Format-Table Name, Status
+```
+
+Step 2: start them *(no typing needed)*.
+
+```powershell
 Start-Service VMnetDHCP, 'VMware NAT Service'
 ```
 
-- Run these on **your own computer** (VMware Workstation on Windows, admin PowerShell), not inside the VM. They hand out the VM's IP address in NAT mode.
-- **VM → Settings → Network Adapter:** tick **Connected** and **Connect at power on**, and choose **NAT** (Bridged often fails on school Wi-Fi).
-- Still stuck: **Edit → Virtual Network Editor → Change Settings → Restore Defaults** (Workstation), or reinstall **VMware Tools** in the VM.
-- Check that **your own computer** has internet first.
+Step 3: in VMware, **VM → Settings → Network Adapter**: tick **Connected** and **Connect at power on**, choose **NAT**. Still stuck: **Edit → Virtual Network Editor → Change Settings → Restore Defaults**.
 
 **7. Test again**
 
+Step 1: test by number, then by name *(no typing needed)*. Both should say **True**.
+
 ```powershell
-ipconfig
 Test-NetConnection 8.8.8.8
 Test-NetConnection google.com -Port 443
 ```
