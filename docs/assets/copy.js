@@ -511,3 +511,80 @@ document.addEventListener('DOMContentLoaded', function () {
   wrap.appendChild(menu); wrap.appendChild(btn);
   bar.insertBefore(wrap, bar.firstChild);
 });
+
+// Turn step references ("step 9.4", "(5.2)", "§13") in normal text into links that jump to that step/section
+document.addEventListener('DOMContentLoaded', function () {
+  var steps = {};
+  document.querySelectorAll('.step').forEach(function (el) {
+    var num = el.querySelector('strong');
+    var t = num && num.textContent.trim();
+    if (t && /^\d+\.\d+$/.test(t)) {
+      el.id = el.id || 'step-' + t.replace('.', '-');
+      steps[t] = el.id;
+    }
+  });
+  var secs = {};
+  document.querySelectorAll('h2').forEach(function (h) {
+    var m = h.textContent.trim().match(/^(\d+)\./);
+    if (m && h.id) secs[m[1]] = h.id;
+  });
+  if (!Object.keys(steps).length && !Object.keys(secs).length) return;
+
+  var SKIP = 'CODE,PRE,A,BUTTON,INPUT,LABEL,H1,H2,H3,SCRIPT,STYLE,NAV,TEXTAREA';
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: function (n) {
+      for (var p = n.parentNode; p && p !== document.body; p = p.parentNode) {
+        if (SKIP.indexOf(p.tagName) !== -1) return NodeFilter.FILTER_REJECT;
+        if (p.classList && (p.classList.contains('floatbar') || p.classList.contains('toc') || p.classList.contains('ph-bar') || p.classList.contains('svc-list') || p.classList.contains('topbar'))) return NodeFilter.FILTER_REJECT;
+        // the step's own number (first <strong> of a step) is not a reference
+        if (p.tagName === 'STRONG' && p.parentNode && p.parentNode.classList && p.parentNode.classList.contains('step') && p.parentNode.querySelector('strong') === p) return NodeFilter.FILTER_REJECT;
+      }
+      return /\d\.\d|§\s?\d/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  var nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+
+  var RE = /§\s?(\d+)|(\d{1,2})\.(\d{1,2})(?![\d])/g;
+  nodes.forEach(function (node) {
+    var text = node.nodeValue, last = 0, m, frag = null;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(text))) {
+      var before = text.slice(0, m.index);
+      var href = null;
+      if (m[1]) {
+        if (secs[m[1]]) href = '#' + secs[m[1]];
+      } else {
+        var key = m[2] + '.' + m[3];
+        var prev = text.charAt(m.index - 1), next = text.charAt(m.index + m[0].length), next2 = text.charAt(m.index + m[0].length + 1);
+        var versionish = /[\d.]/.test(prev) || (next === '.' && /\d/.test(next2)) || /(Rules Book|version|PowerShell|SMB|v)\s*$/i.test(before);
+        if (!versionish && steps[key]) href = '#' + steps[key];
+      }
+      if (!href) continue;
+      frag = frag || document.createDocumentFragment();
+      frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var a = document.createElement('a');
+      a.href = href; a.className = 'step-ref'; a.textContent = m[0];
+      a.title = 'Jump to ' + m[0].replace(/^§\s?/, 'section ');
+      frag.appendChild(a);
+      last = m.index + m[0].length;
+    }
+    if (frag) {
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  });
+
+  // If the target step is hidden by "Scored only" / "Hide done", show it before jumping, and flash it
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.step-ref');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    if (el.hidden) { el.hidden = false; var n = el.nextElementSibling; while (n && !n.classList.contains('step') && !/^(H1|H2|H3|HR)$/.test(n.tagName)) { n.hidden = false; n = n.nextElementSibling; } }
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href'));
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+});

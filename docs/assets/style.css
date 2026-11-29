@@ -177,3 +177,9 @@ html[data-theme=dark] .sec-menu a{color:#e6edf3!important}
 html[data-theme=dark] .sec-menu a:hover{background:#21262d}
 html[data-theme=dark] .sec-menu a.current{background:#0c2d4a}
 @media (max-width:640px){.sec-menu{right:auto;left:0}}
+a.step-ref{font-weight:600;text-decoration:underline dotted;text-underline-offset:2px}
+.step{scroll-margin-top:70px}
+@keyframes stepflash{0%{background:#fff8c5}100%{background:transparent}}
+.step.flash{animation:stepflash 1.6s ease-out;border-radius:4px}
+@keyframes stepflashdark{0%{background:#5a4a00}100%{background:transparent}}
+html[data-theme=dark] .step.flash{animation:stepflashdark 1.6s ease-out}
