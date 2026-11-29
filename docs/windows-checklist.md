@@ -491,17 +491,18 @@ bcdedit /set nx OptOut
 
 ## 5. Passwords (after the policy, so new passwords follow it)
 
-☐ **5.1** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length or complexity, so **reset passwords for all users** anyway.
+☐ **5.1** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
   $i = @()
   if (-not $_.PasswordRequired) { $i += 'password NOT required (fix: 5.5)' }
-  if (-not $_.PasswordLastSet) { $i += 'password never set, likely blank (fix: 5.2)' }
+  if (-not $_.PasswordLastSet) { $i += 'last-set date unknown, reset to be safe (fix: 5.2)' }
   elseif ($_.PasswordLastSet -lt (Get-Date).AddDays(-90)) { $i += 'password older than 90 days (fix: 5.2)' }
   if (-not $_.PasswordExpires) { $i += 'password never expires (fix: 5.3)' }
   if (-not $_.UserMayChangePassword) { $i += 'cannot change password (fix: 5.4)' }
-  [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
+  $name = $_.Name; if ($name -eq $env:USERNAME) { $name += ' (you)' }
+  [pscustomobject]@{ User = $name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
 } | Format-Table -AutoSize -Wrap
 ```
 
