@@ -1,9 +1,13 @@
 # CyberPatriot Training
 
+## Guides
 - [Windows Checklist](windows-checklist.md)
 - [Linux Checklist (Ubuntu / Mint)](linux-checklist.md)
 - [How to Solve Forensics Questions](forensics-guide.md)
 - [Encryption & Encoding Guide](encryption-guide.md)
+
+## Practice
+- [Practice Images (download list)](practice-images.md): official and community images for Windows 11/10, Server, and Linux, with answer keys and a recommended order
 
 **Quick tool:** [🔍 dcode Cipher Identifier](https://www.dcode.fr/cipher-identifier): paste the encrypted text and click **Analyze** to find out which cipher it is.
 
