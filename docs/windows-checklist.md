@@ -69,49 +69,75 @@ On a **domain controller**, local-user commands don't work. Use the AD commands 
 
 > Do this section first: check the internet, turn on the firewall, and start Windows Update, which runs in the background while you work on the rest.
 
-☐ **2.1** ⭐ **No internet? Fix blocked outbound traffic** while keeping the firewall ON. Check first, then fix; test at the end.
+☐ **2.1** ⭐ **No internet? Troubleshoot step by step** (the DHCP Client service being off was scored in a practice image). Work through the tabs **left to right**, testing after each fix. Keep the firewall **on** throughout.
 
 <div class="tabs" markdown="1">
 
-**Check**
+**1. Diagnose**
+
+```powershell
+ipconfig /all
+Test-NetConnection 8.8.8.8
+Test-NetConnection google.com -Port 443
+```
+
+**2. DHCP (169.254 / no IP)**
+
+```powershell
+Get-Service Dhcp | Format-Table Name, Status, StartType
+Set-Service Dhcp -StartupType Automatic; Start-Service Dhcp
+Get-NetAdapter | Format-Table Name, Status
+Enable-NetAdapter -Name '<adapter name>'
+Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
+Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
+Restart-NetAdapter -Name '<adapter name>'
+ipconfig /renew
+```
+
+**3. Firewall blocking**
 
 ```powershell
 Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
-Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, DefaultOutboundAction
 $r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
-```
-
-**Fix**
-
-```powershell
 Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
 Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Disable-NetFirewallRule
 Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name DefaultOutboundAction -EA 0 }
 gpupdate /force
 ```
 
-**Test**
+**4. DNS / proxy / hosts**
 
 ```powershell
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+netsh winhttp show proxy
+netsh winhttp reset proxy
+Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
+ipconfig /flushdns
+```
+
+**5. Test again**
+
+```powershell
+ipconfig
 Test-NetConnection 8.8.8.8
 Test-NetConnection google.com -Port 443
 ```
 
-**Other network causes**
-
-```powershell
-ipconfig /all
-Get-NetAdapter | Format-Table Name, Status
-Enable-NetAdapter -Name '<adapter name>'
-Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
-Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
-ipconfig /renew; ipconfig /flushdns
-netsh winhttp show proxy
-```
-
 </div>
 
-*No IPv4 address, or one starting `169.254.x.x`? That's the VM: VMware → Settings → Network Adapter → **Connected** + **NAT** ("Share with my Mac" in Fusion).*
+**Reading "1. Diagnose" (`ipconfig /all`):**
+
+| You see | Cause | Go to |
+|---|---|---|
+| **DHCP Enabled: No** and IPv4 **169.254.x.x**, or no IPv4, or no Default Gateway | DHCP is off inside Windows (adapter or DHCP Client service) | **Tab 2** |
+| Still **169.254** after tab 2 | The VM's network adapter | VMware → VM **Settings → Network Adapter → Connected + NAT** ("Share with my Mac" in Fusion), then `ipconfig /renew` |
+| Good IP, but `8.8.8.8` **fails** | Firewall blocking outbound | **Tab 3** |
+| `8.8.8.8` works but `google.com` **fails** | DNS, proxy, or hosts file | **Tab 4** (delete bad hosts lines in Notepad) |
+| Browser works but winget/updates don't | Proxy or winget | **Tab 4**, then step 10.10 → **winget hangs** |
+
+- Working looks like: **DHCP Enabled: Yes**, IPv4 **192.168.x.x / 172.16.x.x / 10.x.x.x**, a **Default Gateway**, and both tests **True**.
+- If the README gives a **static IP**, set that instead of DHCP.
+- Find `<adapter name>` in `Get-NetAdapter` (often **Ethernet0**).
 
 ☐ **2.2** ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
 
