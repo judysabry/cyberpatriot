@@ -151,9 +151,9 @@ Get-ChildItem 'C:\Users' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -m
 | Same, in PowerShell | `Get-NetTCPConnection -State Listen | ? { (Get-Process -Id $_.OwningProcess).Name -eq 'nc' }` |
 | Path of a running EXE | `Get-Process <name> | select Path`, or Task Manager → right-click → Open file location |
 | IP address in a log or capture | Wireshark: Statistics → Conversations / Endpoints; or search the log text |
-| Find a service by keyword | `Get-Service | Where-Object { $_.Name -like '*keyword*' -or $_.DisplayName -like '*keyword*' }` |
+| Find a service by keyword | `Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }` |
 | A service's EXE path / description | `Get-CimInstance Win32_Service -Filter "Name='<name>'" | Select-Object Name, DisplayName, Description, PathName, StartMode, State` |
-| Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*keyword*' -or $_.PathName -like '*keyword*' } | Select-Object Name, PathName` |
+| Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, PathName` |
 
 ### 🔎 Research
 - **CVEs:** check MSRC (msrc.microsoft.com) or NVD (nvd.nist.gov). For app CVEs, check the vendor's release notes (e.g. notepad-plus-plus.org/downloads/v8.5.7/).

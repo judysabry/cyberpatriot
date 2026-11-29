@@ -520,13 +520,13 @@ Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Setti
 ☐ **Search for a service by keyword** (short name or display name).
 
 ```powershell
-Get-Service | Where-Object { $_.Name -like '*keyword*' -or $_.DisplayName -like '*keyword*' }
+Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }
 ```
 
 ☐ **Search services by description or EXE path** (finds backdoors).
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*keyword*' -or $_.DisplayName -like '*keyword*' -or $_.Description -like '*keyword*' -or $_.PathName -like '*keyword*' } | Select-Object Name, DisplayName, State, StartMode, PathName
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
 ```
 
 ☐ ⭐ **Stop and disable unnecessary services.** ⚠️ **Edit the list against the README first.** Remove anything it requires. The list covers Telnet, FTP ⭐, SNMP, Remote Registry, RRAS, SSDP, UPnP, WebClient, ICS, Simple TCP/IP, RPC Locator, and Fax.

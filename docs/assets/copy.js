@@ -94,3 +94,118 @@ document.addEventListener('DOMContentLoaded', function () {
   label();
   if (created) document.body.appendChild(btn);
 });
+
+// Editable commands: direct editing, fill-in fields for <placeholders>, Reset, password generator
+(function () {
+  var PH = /<([A-Za-z][A-Za-z0-9 ._\-]*)>/g;
+  function genPassword(len) {
+    len = len || 16;
+    var sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!#%*+-=?@_'];
+    var all = sets.join('');
+    function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+    var out = sets.map(function (s) { return s[rnd(s.length)]; });
+    while (out.length < len) out.push(all[rnd(all.length)]);
+    for (var i = out.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = out[i]; out[i] = out[j]; out[j] = t; }
+    return out.join('');
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var t = document.createElement('textarea');
+    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } finally { t.remove(); }
+    return Promise.resolve();
+  }
+  function btn(text, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ph-btn'; b.textContent = text; return b; }
+  function plainOnlySupported() { try { var d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; } catch (e) { return false; } }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var top = document.getElementById('pw-btn');
+    if (top) top.addEventListener('click', function () {
+      var p = genPassword(16);
+      copyText(p).then(function () {
+        top.textContent = '✓ Copied: ' + p;
+        setTimeout(function () { top.textContent = '🔑 Password'; }, 4000);
+      });
+    });
+    var editMode = plainOnlySupported() ? 'plaintext-only' : 'true';
+
+    document.querySelectorAll('pre > code').forEach(function (code) {
+      var pre = code.parentNode;
+      var original = code.textContent;
+      var names = [], m;
+      PH.lastIndex = 0;
+      while ((m = PH.exec(original))) { if (names.indexOf(m[1]) < 0) names.push(m[1]); }
+      var wantsPw = /AsSecureString|\bpasswd\b|\badduser\b/.test(original);
+      var inputs = {}, pwOut = null;
+
+      function render() {
+        if (!names.length) { code.textContent = original; return; }
+        var html = '', last = 0, mm;
+        PH.lastIndex = 0;
+        while ((mm = PH.exec(original))) {
+          html += esc(original.slice(last, mm.index));
+          var v = inputs[mm[1]].value;
+          html += v ? '<span class="ph-val">' + esc(v) + '</span>' : '<span class="ph-empty">' + esc(mm[0]) + '</span>';
+          last = PH.lastIndex;
+        }
+        code.innerHTML = html + esc(original.slice(last));
+      }
+
+      // Direct editing of every command
+      code.contentEditable = editMode;
+      code.spellcheck = false;
+      code.classList.add('editable');
+      code.title = 'Click to edit this command';
+
+      // Reset button (next to Copy)
+      var reset = btn('↺ Reset', 'cp cp-reset');
+      reset.title = 'Restore the original command';
+      reset.addEventListener('click', function () {
+        names.forEach(function (n) { inputs[n].value = ''; });
+        if (pwOut) pwOut.value = '';
+        render();
+        pre.classList.remove('edited');
+      });
+      pre.appendChild(reset);
+      code.addEventListener('input', function () { pre.classList.add('edited'); });
+
+      if (names.length || wantsPw) {
+        var bar = document.createElement('div');
+        bar.className = 'ph-bar';
+        if (names.length) {
+          var title = document.createElement('span'); title.className = 'ph-title'; title.textContent = '✏️ Fill in:';
+          bar.appendChild(title);
+        }
+        names.forEach(function (n) {
+          var lab = document.createElement('label'); lab.className = 'ph-field';
+          var s = document.createElement('span'); s.textContent = n;
+          var inp = document.createElement('input');
+          inp.type = 'text'; inp.placeholder = n; inp.spellcheck = false; inp.autocomplete = 'off';
+          inp.addEventListener('input', function () { render(); pre.classList.add('edited'); });
+          inputs[n] = inp;
+          lab.appendChild(s); lab.appendChild(inp); bar.appendChild(lab);
+        });
+        if (wantsPw) {
+          var g = btn('🔑 Generate password');
+          pwOut = document.createElement('input');
+          pwOut.type = 'text'; pwOut.readOnly = true; pwOut.className = 'ph-pw'; pwOut.placeholder = 'click Generate';
+          var c = btn('Copy password');
+          g.addEventListener('click', function () { pwOut.value = genPassword(16); });
+          c.addEventListener('click', function () {
+            if (!pwOut.value) pwOut.value = genPassword(16);
+            copyText(pwOut.value).then(function () {
+              c.textContent = '✓ Copied';
+              setTimeout(function () { c.textContent = 'Copy password'; }, 1200);
+            });
+          });
+          bar.appendChild(g); bar.appendChild(pwOut); bar.appendChild(c);
+        }
+        var host = pre.closest('div.highlighter-rouge') || pre;
+        host.parentNode.insertBefore(bar, host);
+      }
+      render();
+    });
+  });
+})();

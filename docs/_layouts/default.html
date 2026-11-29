@@ -18,7 +18,10 @@
 <body>
 <header class="topbar">
   <a class="topbar-home" href="{{ '/' | relative_url }}">🛡️ CyberPatriot Training</a>
-  <button type="button" class="theme-btn" id="theme-btn">🌙 Dark</button>
+  <div class="topbar-actions">
+    <button type="button" class="theme-btn" id="pw-btn" title="Generate a strong password and copy it">🔑 Password</button>
+    <button type="button" class="theme-btn" id="theme-btn">🌙 Dark</button>
+  </div>
 </header>
 {{ content }}
 </body>

@@ -53,3 +53,29 @@ html[data-theme=dark] .topbar-home{color:#e6edf3!important}
 html[data-theme=dark] .topbar-home:hover{color:#4493f8!important}
 h2,h3{scroll-margin-top:64px}
 @media print{.topbar{display:none}}
+.ph-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:1em 0 0;padding:8px 10px;background:#eef6ff;border:1px solid #b6d4fe;border-bottom:none;border-radius:6px 6px 0 0;font-size:13px}
+.ph-bar + div.highlighter-rouge pre,.ph-bar + pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.ph-title{font-weight:600}
+.ph-field{display:flex;align-items:center;gap:4px}
+.ph-field span{font-family:ui-monospace,Menlo,monospace;color:#57606a}
+.ph-field input,.ph-pw{font:13px ui-monospace,Menlo,monospace;padding:3px 6px;border:1px solid #d0d7de;border-radius:4px;min-width:130px;background:#fff;color:#1f2328}
+.ph-pw{min-width:170px}
+.ph-btn{font:12px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;border:1px solid #d0d7de;background:#fff;color:#1f2328;border-radius:5px;padding:4px 10px}
+.ph-btn:hover{color:#0969da;border-color:#0969da}
+.ph-val{background:#fff3bf;color:#1f2328;border-radius:3px;padding:0 2px}
+.ph-empty{color:#cf222e;font-weight:600}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+html[data-theme=dark] .ph-bar{background:#0c2d4a;border-color:#1f6feb}
+html[data-theme=dark] .ph-field span{color:#9198a1}
+html[data-theme=dark] .ph-field input,html[data-theme=dark] .ph-pw,html[data-theme=dark] .ph-btn{background:#0d1117;color:#e6edf3;border-color:#30363d}
+html[data-theme=dark] .ph-btn:hover{color:#4493f8;border-color:#4493f8}
+html[data-theme=dark] .ph-val{background:#5a4a00;color:#fff}
+html[data-theme=dark] .ph-empty{color:#ff7b72}
+@media print{.ph-bar{display:none}}
+.cp-reset{position:absolute;top:8px;right:72px;padding:3px 10px}
+pre{padding-right:160px}
+code.editable{outline:none;display:block;cursor:text}
+code.editable:focus{box-shadow:0 0 0 2px #0969da55;border-radius:3px}
+pre.edited{border-color:#bf8700}
+html[data-theme=dark] pre.edited{border-color:#d29922}
+@media print{.cp-reset{display:none}pre{padding-right:14px}}
