@@ -395,9 +395,24 @@ Set-ItemProperty $S -Name EnableInstallerDetection -Value 1 -Type DWord
 Set-SmbClientConfiguration -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
 Set-SmbServerConfiguration -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters' -Name EnablePlainTextPassword -Value 0 -Type DWord
+Set-SmbClientConfiguration -EnableInsecureGuestLogons $false -Force
+$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name AllowInsecureGuestAuth -Value 0 -Type DWord
 ```
 
-☐ **4.9** **Logon banner** (warning title and text).
+- Last 3 lines: **Enable insecure guest logons = Disabled** (scored in a practice image).
+
+☐ **4.9** ⭐ **SMB: require version 3.1.1 minimum and enable SMB over QUIC** (both scored in a practice image). Needs **Windows 11 24H2 / Server 2025**; on older Windows these parameters don't exist (red error = skip).
+
+```powershell
+Set-SmbServerConfiguration -Smb2DialectMin SMB311 -Force
+Set-SmbClientConfiguration -Smb2DialectMin SMB311 -Force
+Set-SmbClientConfiguration -EnableSMBQUIC $true -Force
+Set-SmbServerConfiguration -EnableSMBQUIC $true -Force
+Get-SmbServerConfiguration | Select-Object Smb2DialectMin, EnableSMBQUIC
+```
+
+☐ **4.10** **Logon banner** (warning title and text).
 
 ```powershell
 $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
@@ -405,7 +420,7 @@ Set-ItemProperty $S -Name legalnoticecaption -Value 'Authorized Use Only'
 Set-ItemProperty $S -Name legalnoticetext -Value 'This system is for authorized users only. Activity is monitored.'
 ```
 
-☐ **4.10** **Extra hardening:** no plain-text passwords in memory (WDigest), turn off **AlwaysInstallElevated** (lets anyone install as SYSTEM), turn off AutoPlay, turn off LLMNR.
+☐ **4.11** **Extra hardening:** no plain-text passwords in memory (WDigest), turn off **AlwaysInstallElevated** (lets anyone install as SYSTEM), turn off AutoPlay, turn off LLMNR.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest' -Name UseLogonCredential -Value 0 -Type DWord
@@ -418,7 +433,7 @@ $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'; if(!(Test-Path $p))
 Set-ItemProperty $p -Name EnableMulticast -Value 0 -Type DWord
 ```
 
-☐ **4.11** **Turn on DEP for all programs** (needs a restart).
+☐ **4.12** **Turn on DEP for all programs** (needs a restart).
 
 ```powershell
 bcdedit /set nx OptOut
@@ -434,6 +449,8 @@ bcdedit /set nx OptOut
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
 Remove-ItemProperty $p -Name DisableAntiSpyware,DisableAntiVirus -EA 0
 Remove-Item "$p\Real-Time Protection" -Recurse -EA 0
+New-Item "$p\Real-Time Protection" -Force | Out-Null
+Set-ItemProperty "$p\Real-Time Protection" -Name DisableRealtimeMonitoring -Value 0 -Type DWord
 ```
 
 ☐ **5.2** ⭐ **Turn on real-time protection and the other shields.**
@@ -481,6 +498,7 @@ Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
 Set-ItemProperty $p -Name EnableSmartScreen -Value 1 -Type DWord
+Set-ItemProperty $p -Name ShellSmartScreenLevel -Value 'Warn' -Type String
 ```
 
 ☐ **5.9** **Turn on Tamper Protection** (GUI only; this opens the page).
@@ -724,7 +742,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 ☐ **7.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
@@ -813,14 +831,25 @@ Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
 ```
 Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
 
-☐ **7.7** **Check proxy settings** (malware often sets one).
+☐ **7.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (both scored in a practice image).
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name HttpsOnlyMode -Value 'force_enabled' -Type String
+New-Item "$p\PopupBlocking" -Force | Out-Null
+Set-ItemProperty "$p\PopupBlocking" -Name Default -Value 1 -Type DWord
+```
+
+- Also set it in Firefox itself: **Settings → Privacy & Security → HTTPS-Only Mode → Enable in all windows**, and **Permissions → Block pop-up windows** ✔. Then restart Firefox.
+
+☐ **7.8** **Check proxy settings** (malware often sets one).
 
 ```powershell
 netsh winhttp show proxy
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
 ```
 
-☐ **7.8** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
+☐ **7.9** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
 
 ---
 
@@ -855,11 +884,11 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 ```
 
-☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" was scored): Defender, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
 ```powershell
 Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
-'mpssvc','BFE','EventLog','Schedule','Dnscache' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
+'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
 ```
 *(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
 
@@ -1003,16 +1032,17 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.
 Remove-Item '<path>' -Force
 ```
 
-☐ **10.3** **Find files with passwords or sensitive data** (text files only; open Office files by hand).
+☐ **10.3** **Find files with passwords or sensitive data**, including **hidden files with credit card numbers** (the second command finds 13 to 16 digit numbers; scored in a practice image). Text files only; open Office files by hand.
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml,*.json | Select-String -Pattern '\b(?:\d[ -]?){13,16}\b' -List | Select-Object Path, Line
 ```
 
 ☐ **10.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
 
 ```powershell
-Get-ChildItem C:\Users, C:\ProgramData, 'C:\Program Files', 'C:\Program Files (x86)' -Recurse -Force -File -EA 0 -Include *brutus*,*metasploit*,*shellshock*,*exploit*,*nmap*,*wireshark*,*cain*,*hashcat*,*hydra*,*ophcrack*,*mimikatz*,*netcat*,*keylog* | Select-Object FullName, Length
+Get-ChildItem C:\Users, C:\ProgramData, 'C:\Program Files', 'C:\Program Files (x86)' -Recurse -Force -File -EA 0 -Include *brutus*,*metasploit*,*shellshock*,*exploit*,*nmap*,*wireshark*,*cain*,*hashcat*,*hydra*,*ophcrack*,*mimikatz*,*netcat*,*keylog*,*ripper*,*crack* | Select-Object FullName, Length
 ```
 
 ☐ **10.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
@@ -1039,7 +1069,34 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 icacls '<path>' /remove:g Everyone
 ```
 
-☐ **10.9** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
+☐ **10.9** ⭐ **Stop a specific user from writing to a folder** (scored: "User X can't write to the folder"). Check first, then pick a tab.
+
+<div class="tabs" markdown="1">
+
+**Check**
+
+```powershell
+icacls '<path>'
+```
+
+**Read-only for the user**
+
+```powershell
+icacls '<path>' /remove:g '<user>'
+icacls '<path>' /grant '<user>:(OI)(CI)RX'
+```
+
+**Deny write (always works)**
+
+```powershell
+icacls '<path>' /deny '<user>:(OI)(CI)W'
+```
+
+</div>
+
+- If the user gets write access through a **group** (e.g. Users or Everyone), removing them alone won't help. Use **Deny write**, or fix the group's permission.
+
+☐ **10.10** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
