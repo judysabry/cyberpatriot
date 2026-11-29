@@ -209,3 +209,82 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 })();
+
+// Tickable checklist (saved per page), floating bar: theme / reset (with confirm) / top, progress counter
+document.addEventListener('DOMContentLoaded', function () {
+  var KEY = 'checklist:' + location.pathname;
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var boxes = [];
+  document.querySelectorAll('p, li').forEach(function (el) {
+    var first = el.firstChild;
+    if (!first || first.nodeType !== 3 || first.nodeValue.replace(/^\s+/, '').charAt(0) !== '☐') return;
+    first.nodeValue = first.nodeValue.replace('☐', '');
+    var num = el.querySelector('strong');
+    var id = (num && /^\d+\.\d+$/.test(num.textContent.trim())) ? num.textContent.trim() : 'i' + boxes.length;
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.className = 'step-cb'; cb.title = 'Mark step done';
+    cb.checked = !!state[id];
+    el.classList.add('step');
+    if (cb.checked) el.classList.add('done');
+    cb.addEventListener('change', function () {
+      if (cb.checked) state[id] = 1; else delete state[id];
+      el.classList.toggle('done', cb.checked);
+      save(); updateCount();
+    });
+    el.insertBefore(cb, el.firstChild);
+    boxes.push(cb);
+  });
+
+  var bar = document.createElement('div');
+  bar.className = 'floatbar';
+
+  // Floating theme switch (synced with the top-bar one)
+  var root = document.documentElement;
+  var topTheme = document.getElementById('theme-btn');
+  var ft = document.createElement('button');
+  ft.type = 'button'; ft.className = 'fb-btn';
+  function themeLabel() { ft.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ Light' : '🌙 Dark'; }
+  ft.addEventListener('click', function () {
+    if (topTheme) { topTheme.click(); }
+    else {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    }
+    themeLabel();
+  });
+  new MutationObserver(themeLabel).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  themeLabel();
+  bar.appendChild(ft);
+
+  // Progress + Reset (only on pages that have checkboxes)
+  var count = null;
+  function updateCount() {
+    if (!count) return;
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    count.textContent = '✓ ' + done + '/' + boxes.length;
+  }
+  if (boxes.length) {
+    count = document.createElement('span'); count.className = 'fb-count';
+    bar.appendChild(count);
+    var reset = document.createElement('button');
+    reset.type = 'button'; reset.className = 'fb-btn fb-reset'; reset.textContent = '↺ Reset checklist';
+    reset.addEventListener('click', function () {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      if (!done) { alert('Nothing is ticked yet.'); return; }
+      if (!confirm('Reset the checklist?\n\nThis unticks all ' + done + ' completed step(s) on this page. This cannot be undone.')) return;
+      boxes.forEach(function (b) { b.checked = false; b.parentNode.classList.remove('done'); });
+      state = {}; save(); updateCount();
+    });
+    bar.appendChild(reset);
+    updateCount();
+  }
+
+  // Move the existing "↑ Top" button into the bar
+  var totop = document.querySelector('.totop');
+  if (totop) bar.appendChild(totop);
+  document.body.appendChild(bar);
+});
