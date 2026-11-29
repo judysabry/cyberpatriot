@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var hide = false;
   try { hide = localStorage.getItem(KEY) === '1'; } catch (e) {}
   var btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'fb-btn';
+  btn.type = 'button'; btn.className = 'fb-btn fb-toggle';
 
   function apply() {
     groups.forEach(function (g) {
@@ -364,8 +364,11 @@ document.addEventListener('DOMContentLoaded', function () {
       g.parts.forEach(function (p) { p.hidden = off; });
     });
     var n = steps.filter(function (s) { return s.classList.contains('done'); }).length;
-    btn.textContent = hide ? '👁 Show done (' + n + ')' : '🙈 Hide done';
-    btn.title = hide ? 'Show completed steps again' : 'Hide steps you have ticked';
+    btn.innerHTML = '<span class="sw" aria-hidden="true"></span> Hide done' + (hide && n ? ' (' + n + ')' : '');
+    btn.classList.toggle('on', hide);
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-checked', hide ? 'true' : 'false');
+    btn.title = hide ? 'ON: completed steps are hidden. Click to show them.' : 'OFF: click to hide completed steps.';
   }
   btn.addEventListener('click', function () {
     hide = !hide;
