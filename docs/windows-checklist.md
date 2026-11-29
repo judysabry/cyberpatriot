@@ -230,16 +230,35 @@ Add-LocalGroupMember -Group 'Administrators' -Member '<user>'
 'Remote Desktop Users','Remote Management Users','Backup Operators','Power Users','Event Log Readers','Guests' | % { "--- $_"; Get-LocalGroupMember $_ -EA 0 | % Name }
 ```
 
-☐ **3.11** **Create a group / add a user to a group** (from the README).
+☐ **3.11** ⭐ **Groups: list all groups / create a group / add a user to a group / remove a user from a group** (from the README; scored e.g. "Added X to group Y", "X is not a Remote Desktop User member"). Pick a tab.
+
+<div class="tabs" markdown="1">
+
+**List all groups**
+
+```powershell
+Get-LocalGroup | Select-Object Name, Description
+```
+
+**Create a group**
 
 ```powershell
 New-LocalGroup -Name '<group>'
-Add-LocalGroupMember -Group '<group>' -Member '<user>'
 ```
 
-☐ **3.12** ⭐ **Remove a user from a group** (any group, e.g. Remote Desktop Users, Backup Operators, or a README group; scored e.g. "X is not a Remote Desktop User member"). List the members first, then remove.
+**Add a user**
 
-<div class="tabs" markdown="1">
+```powershell
+Add-LocalGroupMember -Group '<group>' -Member '<user>'
+Get-LocalGroupMember -Group '<group>'
+```
+
+**Remove a user**
+
+```powershell
+Remove-LocalGroupMember -Group '<group>' -Member '<user>'
+Get-LocalGroupMember -Group '<group>'
+```
 
 **List members**
 
@@ -247,38 +266,35 @@ Add-LocalGroupMember -Group '<group>' -Member '<user>'
 Get-LocalGroupMember -Group '<group>'
 ```
 
-**Remove user**
-
-```powershell
-Remove-LocalGroupMember -Group '<group>' -Member '<user>'
-Get-LocalGroupMember -Group '<group>'
-```
-
-**Which groups is a user in?**
+**A user's groups**
 
 ```powershell
 net user '<user>'
 ```
 
-**Domain (Server DC)**
+**Domain (DC)**
 
 ```powershell
-Get-ADGroupMember -Identity '<group>' | Select-Object SamAccountName
+Get-ADGroup -Filter * | Select-Object Name
+New-ADGroup -Name '<group>' -GroupScope Global
+Add-ADGroupMember -Identity '<group>' -Members '<user>'
 Remove-ADGroupMember -Identity '<group>' -Members '<user>' -Confirm:$false
+Get-ADGroupMember -Identity '<group>' | Select-Object SamAccountName
 ```
 
 </div>
 
-- **"Which groups is a user in?"** shows the user's groups under *Local Group Memberships*.
-- If `Get-LocalGroupMember` errors on a group with deleted accounts, use `net localgroup '<group>'` and `net localgroup '<group>' '<user>' /delete` instead.
+- **"A user's groups"** lists the user's groups under *Local Group Memberships*.
+- If `Get-LocalGroupMember` errors on a group with deleted accounts, use `net localgroup '<group>'`, `net localgroup '<group>' '<user>' /add`, and `net localgroup '<group>' '<user>' /delete` instead.
+- **All groups with their members at once:** see the §1 snapshot ("ALL GROUP MEMBERS").
 
-☐ **3.13** **Look for hidden users** (accounts hidden from the login screen).
+☐ **3.12** **Look for hidden users** (accounts hidden from the login screen).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -EA 0
 ```
 
-☐ **3.14** **Turn off automatic login** and remove any stored login password.
+☐ **3.13** **Turn off automatic login** and remove any stored login password.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name AutoAdminLogon -Value '0'
