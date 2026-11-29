@@ -72,3 +72,25 @@ document.addEventListener('DOMContentLoaded', function () {
   btn.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.body.appendChild(btn);
 });
+
+// Light / dark theme switch (top-right). Saved in localStorage; defaults to the system setting.
+document.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement;
+  if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light');
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'theme-btn';
+  function label() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    btn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    label();
+  });
+  label();
+  document.body.appendChild(btn);
+});

@@ -17,17 +17,16 @@ a{color:#0969da}
 .cp.ok{color:#1a7f37;border-color:#1a7f37}
 .cp-block{position:absolute;top:8px;right:8px;padding:3px 10px}
 .cp-inline{margin-left:3px;padding:0 5px;font-size:11px;line-height:1.5;vertical-align:1px}
-@media (prefers-color-scheme:dark){
- body{background:#0d1117;color:#e6edf3}
- code,pre,th,blockquote{background:#161b22}
- tr:nth-child(even) td{background:#11161d}
- th,td,pre,h1,h2{border-color:#30363d}
- a{color:#4493f8}
- blockquote{color:#9198a1}
- .cp{background:#21262d;color:#9198a1;border-color:#30363d}
- .cp:hover{color:#4493f8;border-color:#4493f8}
- .cp.ok{color:#3fb950;border-color:#3fb950}
-}
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark] body{background:#0d1117;color:#e6edf3}
+html[data-theme=dark] code,html[data-theme=dark] pre,html[data-theme=dark] th,html[data-theme=dark] blockquote{background:#161b22}
+html[data-theme=dark] tr:nth-child(even) td{background:#11161d}
+html[data-theme=dark] th,html[data-theme=dark] td,html[data-theme=dark] pre,html[data-theme=dark] h1,html[data-theme=dark] h2{border-color:#30363d}
+html[data-theme=dark] a{color:#4493f8}
+html[data-theme=dark] blockquote{color:#9198a1}
+html[data-theme=dark] .cp{background:#21262d;color:#9198a1;border-color:#30363d}
+html[data-theme=dark] .cp:hover{color:#4493f8;border-color:#4493f8}
+html[data-theme=dark] .cp.ok{color:#3fb950;border-color:#3fb950}
 @media print{body{max-width:none;margin:0}pre{white-space:pre-wrap;padding-right:14px}.cp{display:none}}
 .toc{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 20px;margin:1.2em 0}
 .toc>ul{margin:.4em 0 0;padding-left:1.2em}
@@ -38,5 +37,11 @@ a{color:#0969da}
 h2,h3{scroll-margin-top:12px}
 .totop{position:fixed;right:20px;bottom:20px;background:#0969da;color:#fff!important;padding:8px 14px;border-radius:20px;text-decoration:none;font:13px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .totop:hover{background:#0550ae}
-@media (prefers-color-scheme:dark){.toc{background:#161b22;border-color:#30363d}.totop{background:#1f6feb}}
+html[data-theme=dark] .toc{background:#161b22;border-color:#30363d}
+html[data-theme=dark] .totop{background:#1f6feb}
+.theme-btn{position:fixed;top:14px;right:20px;z-index:10;cursor:pointer;font:13px -apple-system,BlinkMacSystemFont,sans-serif;padding:6px 12px;border-radius:20px;border:1px solid #d0d7de;background:#fff;color:#1f2328;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.theme-btn:hover{border-color:#0969da;color:#0969da}
+html[data-theme=dark] .theme-btn{background:#21262d;color:#e6edf3;border-color:#30363d}
+html[data-theme=dark] .theme-btn:hover{border-color:#4493f8;color:#4493f8}
+@media print{.theme-btn{display:none}}
 @media print{.totop,.toc{display:none}}
