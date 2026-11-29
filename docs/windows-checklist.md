@@ -498,6 +498,24 @@ winget upgrade --name "<app name>" --accept-source-agreements --accept-package-a
 winget upgrade --all --accept-source-agreements --accept-package-agreements
 ```
 
+**winget errors**
+
+```powershell
+# "Failed when opening source(s)". Try in order:
+winget source reset --force
+winget source update
+winget upgrade --source winget
+# Blocked connection? (check the hosts file and proxy, which are often planted)
+Test-NetConnection cdn.winget.microsoft.com -Port 443
+Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
+netsh winhttp show proxy
+netsh winhttp reset proxy
+# Wrong clock breaks HTTPS
+Set-Service W32Time -StartupType Automatic; Start-Service W32Time; w32tm /resync /force
+# Repair winget (App Installer)
+Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation)\AppxManifest.xml"
+```
+
 </div>
 
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
