@@ -651,3 +651,37 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+// Type once, fill everywhere: a fill-in box updates boxes with the same name in the same section (h2/h3)
+document.addEventListener('DOMContentLoaded', function () {
+  function sectionOf(el) {
+    var n = el;
+    while (n && n !== document.body) {
+      var p = n.previousElementSibling;
+      while (p) { if (/^H[23]$/.test(p.tagName)) return p; p = p.previousElementSibling; }
+      n = n.parentNode;
+    }
+    return null;
+  }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.ph-field input'));
+  boxes.forEach(function (inp) {
+    inp._sec = sectionOf(inp.closest('.ph-bar'));
+    inp._name = inp.placeholder;
+  });
+  var syncing = false;
+  function sync(src) {
+    if (syncing) return;
+    syncing = true;
+    boxes.forEach(function (o) {
+      if (o !== src && o._name === src._name && o._sec === src._sec && o.value !== src.value) {
+        o.value = src.value;
+        o.dispatchEvent(new Event('input'));
+      }
+    });
+    syncing = false;
+  }
+  boxes.forEach(function (inp) {
+    inp.addEventListener('input', function () { sync(inp); });
+    inp.addEventListener('blur', function () { setTimeout(function () { sync(inp); }, 0); });
+  });
+});

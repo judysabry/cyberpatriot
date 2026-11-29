@@ -101,41 +101,123 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file
 
 > ⚠️ **Always add `-Force`.** `Get-Item` and `Get-ChildItem` **skip hidden and system files and folders** without it, and you get *"Cannot find path"* even when the path is correct. Images often hide forensics evidence on purpose.
 
-**Everything about one file or folder at once:**
+**Type the file or folder path once**: every box with the same name in this section fills in automatically. Paste the path without quotes (quotes and spaces are removed for you).
+
+#### One file or folder
+
+Step 1: everything at once (created, modified, accessed, attributes, size) *(fill in the box)*.
+
 ```powershell
-Get-Item 'C:\path\to\item' -Force | Select-Object FullName, CreationTime, LastWriteTime, LastAccessTime, Attributes, Length
+Get-Item -LiteralPath '<path>' -Force | Select-Object FullName, CreationTime, LastWriteTime, LastAccessTime, Attributes, Length
 ```
 
-| Question asks for | Command |
-|---|---|
-| **Creation time** | `(Get-Item 'C:\path' -Force).CreationTime` |
-| **Last modified time** | `(Get-Item 'C:\path' -Force).LastWriteTime` |
-| **Time in UTC** | `(Get-Item 'C:\path' -Force).CreationTimeUtc` |
-| **A specific time format** | `(Get-Item 'C:\path' -Force).CreationTime.ToString('yyyy-MM-dd HH:mm:ss')` (or `'M/d/yyyy h:mm:ss tt'`) |
-| **Hidden / read-only / system?** | `(Get-Item 'C:\path' -Force).Attributes` |
-| **Owner** (who created it) | `(Get-Acl 'C:\path').Owner` |
-| **Permissions** (who has access) | `(Get-Acl 'C:\path').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType` |
-| **Size** | `(Get-Item 'C:\path' -Force).Length` (bytes, files only) |
-| **Hidden data streams** | `Get-Item 'C:\path' -Force -Stream *` → read one: `Get-Content -Force 'C:\path' -Stream <name>` |
+Step 2: creation time *(fill in the box)*.
 
-**For a whole folder (contents sorted by creation time):**
 ```powershell
-Get-ChildItem 'C:\path\to\folder' -Force | Sort-Object CreationTime | Select-Object Name, CreationTime, LastWriteTime, Attributes
+(Get-Item -LiteralPath '<path>' -Force).CreationTime
 ```
 
-**Find only hidden items:**
+Step 3: last modified time *(fill in the box)*.
+
 ```powershell
-Get-ChildItem 'C:\Users' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, CreationTime
+(Get-Item -LiteralPath '<path>' -Force).LastWriteTime
+```
+
+Step 4: creation time in **UTC** *(fill in the box)* (only if the question asks for UTC).
+
+```powershell
+(Get-Item -LiteralPath '<path>' -Force).CreationTimeUtc
+```
+
+Step 5: creation time in a format like **2026-11-15 14:03:22** *(fill in the box)*.
+
+```powershell
+(Get-Item -LiteralPath '<path>' -Force).CreationTime.ToString('yyyy-MM-dd HH:mm:ss')
+```
+
+Step 6: creation time in a format like **11/15/2026 2:03:22 PM** *(fill in the box)*.
+
+```powershell
+(Get-Item -LiteralPath '<path>' -Force).CreationTime.ToString('M/d/yyyy h:mm:ss tt')
+```
+
+Step 7: is it hidden / read-only / system? *(fill in the box)*
+
+```powershell
+(Get-Item -LiteralPath '<path>' -Force).Attributes
+```
+
+Step 8: owner (who created it) *(fill in the box)*.
+
+```powershell
+(Get-Acl -LiteralPath '<path>').Owner
+```
+
+Step 9: permissions (who has access) *(fill in the box)*.
+
+```powershell
+(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+```
+
+Step 10: size in bytes, files only *(fill in the box)*.
+
+```powershell
+(Get-Item -LiteralPath '<path>' -Force).Length
+```
+
+Step 11: list hidden data streams *(fill in the box)*.
+
+```powershell
+Get-Item -LiteralPath '<path>' -Force -Stream *
+```
+
+Step 12: read one hidden data stream *(fill in the box)* (stream name from step 11, not `:$DATA`).
+
+```powershell
+Get-Content -LiteralPath '<path>' -Force -Stream '<stream name>'
+```
+
+#### A whole folder
+
+Step 13: everything in a folder, oldest first *(fill in the box)*.
+
+```powershell
+Get-ChildItem -LiteralPath '<folder path>' -Force | Sort-Object CreationTime | Select-Object Name, CreationTime, LastWriteTime, Attributes
+```
+
+Step 14: only the hidden items in a folder and its subfolders *(fill in the box)*.
+
+```powershell
+Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, CreationTime
+```
+
+#### Shares ("who created the unauthorized share / when")
+
+Step 15: list shares and their folders *(no typing needed)*. Ignore `ADMIN$`, `C$`, `IPC$`. Copy the **Path** of the unauthorized one.
+
+```powershell
+Get-SmbShare | Select-Object Name, Path
+```
+
+Step 16: **who**: the share folder's owner *(fill in the box)*.
+
+```powershell
+(Get-Acl -LiteralPath '<share path>').Owner
+```
+
+Step 17: **when**: the share folder's creation time *(fill in the box)*.
+
+```powershell
+(Get-Item -LiteralPath '<share path>' -Force).CreationTime
+```
+
+Step 18: exact account and time the share was added *(no typing needed)* (event **5142**; only works if auditing was on).
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List TimeCreated, Message
 ```
 
 **GUI way:** right-click → **Properties** → **General** (Created / Modified / Attributes); **Security → Advanced** (Owner). To see hidden items in Explorer: View → Show → **Hidden items**.
-
-**Shares ("who created the unauthorized share / when"):**
-1. `Get-SmbShare | Select-Object Name, Path` finds the share's folder. Ignore `ADMIN$`, `C$`, `IPC$`.
-2. **Who:** `(Get-Acl '<Path>').Owner`
-3. **When:** `(Get-Item '<Path>' -Force).CreationTime`
-4. If auditing was on, the Security log has the exact account and time (event **5142**, "network share added"):
-   `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List TimeCreated, Message`
 
 **"Cannot find path" checklist:**
 1. Did you add **`-Force`**? (hidden item)
