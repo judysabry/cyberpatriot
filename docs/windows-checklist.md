@@ -17,27 +17,27 @@
 
 ## 0. Workflow
 
-☐ **1. Read the README.** Note the authorized users and admins, required services and apps, prohibited files, and your password.
+☐ **0.1** **Read the README.** Note the authorized users and admins, required services and apps, prohibited files, and your password.
 
-☐ **2. Answer the forensics questions first.** Fixes can destroy evidence. See the [Forensics guide](forensics-guide.md).
+☐ **0.2** **Answer the forensics questions first.** Fixes can destroy evidence. See the [Forensics guide](forensics-guide.md).
 
-☐ **3. Start Windows Update now.** It runs in the background (§6).
+☐ **0.3** **Start Windows Update now.** It runs in the background (§6).
 
 ```powershell
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **4. Take a snapshot of the system** (§1). Then work through §2 → §11 in order.
+☐ **0.4** **Take a snapshot of the system** (§1). Then work through §2 → §11 in order.
 
-☐ **5. Check the scoring report after every few changes.** If points go **down**, undo the last change.
+☐ **0.5** **Check the scoring report after every few changes.** If points go **down**, undo the last change.
 
-☐ **6. Restart after updates** (write down passwords first), then re-check the score.
+☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score.
 
 ---
 
 ## 1. Snapshot (read-only; changes nothing)
 
-☐ **Save users, groups, shares, ports, services, tasks, startup entries, programs, hosts, Defender, and firewall to `Desktop\recon.txt`.**
+☐ **1.1** **Save users, groups, shares, ports, services, tasks, startup entries, programs, hosts, Defender, and firewall to `Desktop\recon.txt`.**
 
 ```powershell
 $o="$env:USERPROFILE\Desktop\recon.txt"
@@ -65,80 +65,80 @@ On a **domain controller**, local-user commands don't work. Use the AD commands 
 
 ## 2. Users & Groups
 
-☐ **List all local users** (compare with the README).
+☐ **2.1** **List all local users** (compare with the README).
 
 ```powershell
 Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword
 ```
 
-☐ ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (next step).
+☐ **2.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (next step).
 
 ```powershell
 Remove-LocalUser -Name '<user>'
 ```
 
-☐ **Disable a user** (safer than deleting).
+☐ **2.3** **Disable a user** (safer than deleting).
 
 ```powershell
 Disable-LocalUser -Name '<user>'
 ```
 
-☐ ⭐ **Create a user the README lists but is missing.** It asks for a password.
+☐ **2.4** ⭐ **Create a user the README lists but is missing.** It asks for a password.
 
 ```powershell
 New-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'Password')
 ```
 
-☐ ⭐ **Disable the Guest account.**
+☐ **2.5** ⭐ **Disable the Guest account.**
 
 ```powershell
 Disable-LocalUser -Name 'Guest'
 ```
 
-☐ **Disable the built-in Administrator** (only if you are NOT logged in as it).
+☐ **2.6** **Disable the built-in Administrator** (only if you are NOT logged in as it).
 
 ```powershell
 Disable-LocalUser -Name 'Administrator'
 ```
 
-☐ ⭐ **List administrators** (compare with the README's admin list).
+☐ **2.7** ⭐ **List administrators** (compare with the README's admin list).
 
 ```powershell
 Get-LocalGroupMember -Group 'Administrators'
 ```
 
-☐ ⭐ **Remove admin rights from a user who shouldn't have them.**
+☐ **2.8** ⭐ **Remove admin rights from a user who shouldn't have them.**
 
 ```powershell
 Remove-LocalGroupMember -Group 'Administrators' -Member '<user>'
 ```
 
-☐ **Give admin rights to a README admin who lacks them.**
+☐ **2.9** **Give admin rights to a README admin who lacks them.**
 
 ```powershell
 Add-LocalGroupMember -Group 'Administrators' -Member '<user>'
 ```
 
-☐ **Check other sensitive groups** (Remote Desktop Users, Remote Management Users, Backup Operators, Power Users, Event Log Readers, Guests).
+☐ **2.10** **Check other sensitive groups** (Remote Desktop Users, Remote Management Users, Backup Operators, Power Users, Event Log Readers, Guests).
 
 ```powershell
 'Remote Desktop Users','Remote Management Users','Backup Operators','Power Users','Event Log Readers','Guests' | % { "--- $_"; Get-LocalGroupMember $_ -EA 0 | % Name }
 ```
 
-☐ **Create a group / add a user to a group** (from the README).
+☐ **2.11** **Create a group / add a user to a group** (from the README).
 
 ```powershell
 New-LocalGroup -Name '<group>'
 Add-LocalGroupMember -Group '<group>' -Member '<user>'
 ```
 
-☐ **Look for hidden users** (accounts hidden from the login screen).
+☐ **2.12** **Look for hidden users** (accounts hidden from the login screen).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -EA 0
 ```
 
-☐ **Turn off automatic login** and remove any stored login password.
+☐ **2.13** **Turn off automatic login** and remove any stored login password.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name AutoAdminLogon -Value '0'
@@ -149,31 +149,31 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
 
 ## 3. Passwords
 
-☐ ⭐ **Set a strong password for a user** (everyone except yourself). It asks for the password, so length doesn't matter. Write it down.
+☐ **3.1** ⭐ **Set a strong password for a user** (everyone except yourself). It asks for the password, so length doesn't matter. Write it down.
 
 ```powershell
 Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
 ```
 
-☐ ⭐ **Make passwords expire** (clear "Password never expires") for all users.
+☐ **3.2** ⭐ **Make passwords expire** (clear "Password never expires") for all users.
 
 ```powershell
 Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -PasswordNeverExpires $false }
 ```
 
-☐ ⭐ **Let users change their password** (clear "User cannot change password").
+☐ **3.3** ⭐ **Let users change their password** (clear "User cannot change password").
 
 ```powershell
 Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePassword $true }
 ```
 
-☐ **Require a password on every account.**
+☐ **3.4** **Require a password on every account.**
 
 ```powershell
 Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
 ```
 
-☐ **Delete saved Windows credentials** (list first, then delete each target).
+☐ **3.5** **Delete saved Windows credentials** (list first, then delete each target).
 
 ```powershell
 cmdkey /list
@@ -184,7 +184,7 @@ cmdkey /delete:<target>
 
 ## 4. Security Policy (password, lockout, audit, rights, options)
 
-☐ ⭐ **Apply password policy, lockout policy, and key user rights in one step.**
+☐ **4.1** ⭐ **Apply password policy, lockout policy, and key user rights in one step.**
 Values: history 24 · max age 90 · min age 1 · min length 12 · complexity on · no reversible encryption · lockout after **5** tries (the official key penalizes < 5) for 30 min · Guest disabled · anonymous SID lookup off.
 User rights: debug / take ownership / drivers / backup / restore = Administrators; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users.
 ⚠️ **Workstations only.** On a domain controller, use §12.
@@ -230,20 +230,20 @@ secedit /configure /db "$env:TEMP\sec.sdb" /cfg "$env:TEMP\sec.inf" /areas SECUR
 ```
 *(SIDs: `S-1-5-32-544` = Administrators, `-545` = Users, `-546` = Guests. If the README requires RDP for non-admins, don't apply the RDP deny line to them.)*
 
-☐ **Check that the policy took effect.**
+☐ **4.2** **Check that the policy took effect.**
 
 ```powershell
 net accounts
 ```
 
-☐ ⭐ **Turn on all auditing (Success + Failure).** This doesn't show on secpol's "Audit Policy" page, so verify with the second line.
+☐ **4.3** ⭐ **Turn on all auditing (Success + Failure).** This doesn't show on secpol's "Audit Policy" page, so verify with the second line.
 
 ```powershell
 auditpol /set /category:* /success:enable /failure:enable
 auditpol /get /category:*
 ```
 
-☐ **Log the full command line of new processes, and PowerShell script blocks.**
+☐ **4.4** **Log the full command line of new processes, and PowerShell script blocks.**
 
 ```powershell
 $p='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -252,13 +252,13 @@ $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'; if
 Set-ItemProperty $p -Name EnableScriptBlockLogging -Value 1 -Type DWord
 ```
 
-☐ **Make the Security log bigger** (200 MB).
+☐ **4.5** **Make the Security log bigger** (200 MB).
 
 ```powershell
 wevtutil sl Security /ms:209715200
 ```
 
-☐ ⭐ **Security options: accounts, logon screen, network, LAN Manager.** Sets these:
+☐ **4.6** ⭐ **Security options: accounts, logon screen, network, LAN Manager.** Sets these:
 - *Limit blank passwords to console only* ⭐
 - *Do not require CTRL+ALT+DEL* = Disabled ⭐
 - *Don't display last user name*
@@ -290,7 +290,7 @@ Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameter
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name CachedLogonsCount -Value '4' -Type String
 ```
 
-☐ ⭐ **UAC: on, highest level** (Admin Approval Mode, secure desktop prompt, detect installers). Needs a restart if EnableLUA was 0.
+☐ **4.7** ⭐ **UAC: on, highest level** (Admin Approval Mode, secure desktop prompt, detect installers). Needs a restart if EnableLUA was 0.
 
 ```powershell
 $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
@@ -301,7 +301,7 @@ Set-ItemProperty $S -Name FilterAdministratorToken -Value 1 -Type DWord
 Set-ItemProperty $S -Name EnableInstallerDetection -Value 1 -Type DWord
 ```
 
-☐ ⭐ **SMB signing (always) for client and server** (scored in the CP18 Win11 key); never send plain-text passwords to SMB servers.
+☐ **4.8** ⭐ **SMB signing (always) for client and server** (scored in the CP18 Win11 key); never send plain-text passwords to SMB servers.
 
 ```powershell
 Set-SmbClientConfiguration -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
@@ -309,7 +309,7 @@ Set-SmbServerConfiguration -RequireSecuritySignature $true -EnableSecuritySignat
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters' -Name EnablePlainTextPassword -Value 0 -Type DWord
 ```
 
-☐ **Logon banner** (warning title and text).
+☐ **4.9** **Logon banner** (warning title and text).
 
 ```powershell
 $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
@@ -317,7 +317,7 @@ Set-ItemProperty $S -Name legalnoticecaption -Value 'Authorized Use Only'
 Set-ItemProperty $S -Name legalnoticetext -Value 'This system is for authorized users only. Activity is monitored.'
 ```
 
-☐ **Extra hardening:** no plain-text passwords in memory (WDigest), turn off **AlwaysInstallElevated** (lets anyone install as SYSTEM), turn off AutoPlay, turn off LLMNR.
+☐ **4.10** **Extra hardening:** no plain-text passwords in memory (WDigest), turn off **AlwaysInstallElevated** (lets anyone install as SYSTEM), turn off AutoPlay, turn off LLMNR.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest' -Name UseLogonCredential -Value 0 -Type DWord
@@ -330,7 +330,7 @@ $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'; if(!(Test-Path $p))
 Set-ItemProperty $p -Name EnableMulticast -Value 0 -Type DWord
 ```
 
-☐ **Turn on DEP for all programs** (needs a restart).
+☐ **4.11** **Turn on DEP for all programs** (needs a restart).
 
 ```powershell
 bcdedit /set nx OptOut
@@ -340,7 +340,7 @@ bcdedit /set nx OptOut
 
 ## 5. Windows Defender
 
-☐ ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick.
+☐ **5.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick.
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
@@ -348,19 +348,19 @@ Remove-ItemProperty $p -Name DisableAntiSpyware,DisableAntiVirus -EA 0
 Remove-Item "$p\Real-Time Protection" -Recurse -EA 0
 ```
 
-☐ ⭐ **Turn on real-time protection and the other shields.**
+☐ **5.2** ⭐ **Turn on real-time protection and the other shields.**
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -DisableBlockAtFirstSeen $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
 ```
 
-☐ ⭐ **List exclusions** (folders, file types, or programs Defender skips).
+☐ **5.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips).
 
 ```powershell
 Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
 ```
 
-☐ ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`.
+☐ **5.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`.
 
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
@@ -368,27 +368,27 @@ Remove-MpPreference -ExclusionExtension '<extension>'
 Remove-MpPreference -ExclusionProcess '<program.exe>'
 ```
 
-☐ **Update signatures and run a quick scan.**
+☐ **5.5** **Update signatures and run a quick scan.**
 
 ```powershell
 Update-MpSignature
 Start-MpScan -ScanType QuickScan
 ```
 
-☐ **Check that Defender is on.**
+☐ **5.6** **Check that Defender is on.**
 
 ```powershell
 Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
 ```
 
-☐ **Turn on SmartScreen.**
+☐ **5.7** **Turn on SmartScreen.**
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
 Set-ItemProperty $p -Name EnableSmartScreen -Value 1 -Type DWord
 ```
 
-☐ **Turn on Tamper Protection** (GUI only; this opens the page).
+☐ **5.8** **Turn on Tamper Protection** (GUI only; this opens the page).
 
 ```powershell
 Start-Process windowsdefender://threatsettings
@@ -398,37 +398,37 @@ Start-Process windowsdefender://threatsettings
 
 ## 6. Firewall & Updates
 
-☐ ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
+☐ **6.1** ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
 
 ```powershell
 Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow -NotifyOnListen True -LogBlocked True -LogAllowed True -LogMaxSizeKilobytes 16384
 ```
 
-☐ **Remove a policy that forces the firewall off.**
+☐ **6.2** **Remove a policy that forces the firewall off.**
 
 ```powershell
 Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
 ```
 
-☐ **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
+☐ **6.3** **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
 
 ```powershell
 Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
 ```
 
-☐ **See which program a rule allows.**
+☐ **6.4** **See which program a rule allows.**
 
 ```powershell
 Get-NetFirewallRule -DisplayName '<rule name>' | Get-NetFirewallApplicationFilter
 ```
 
-☐ **Disable a bad rule.**
+☐ **6.5** **Disable a bad rule.**
 
 ```powershell
 Disable-NetFirewallRule -DisplayName '<rule name>'
 ```
 
-☐ ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
+☐ **6.6** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
 
 ```powershell
 Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name WUServer,WUStatusServer -EA 0
@@ -437,7 +437,7 @@ Set-Service wuauserv -StartupType Manual; Set-Service BITS -StartupType Manual
 Start-Service wuauserv, BITS
 ```
 
-☐ ⭐ **Turn on automatic updates** (auto download and install).
+☐ **6.7** ⭐ **Turn on automatic updates** (auto download and install).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -445,13 +445,13 @@ Set-ItemProperty $p -Name NoAutoUpdate -Value 0 -Type DWord
 Set-ItemProperty $p -Name AUOptions -Value 4 -Type DWord
 ```
 
-☐ ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
+☐ **6.8** ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
 
 ```powershell
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ ⭐ **Update apps** (Chrome, Firefox, Notepad++, etc.). winget is on Windows 10/11 only, if present.
+☐ **6.9** ⭐ **Update apps** (Chrome, Firefox, Notepad++, etc.). winget is on Windows 10/11 only, if present.
 
 ```powershell
 winget upgrade
@@ -459,7 +459,7 @@ winget upgrade --id <Id> --accept-source-agreements --accept-package-agreements
 winget upgrade --all --accept-source-agreements --accept-package-agreements
 ```
 
-☐ **Repair tampered system files.**
+☐ **6.10** **Repair tampered system files.**
 
 ```powershell
 sfc /scannow
@@ -470,66 +470,66 @@ DISM /Online /Cleanup-Image /RestoreHealth
 
 ## 7. Software
 
-☐ **List all installed programs** (including ones hidden from Control Panel).
+☐ **7.1** **List all installed programs** (including ones hidden from Control Panel).
 
 ```powershell
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher -AutoSize
 ```
 
-☐ ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
+☐ **7.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
 ```powershell
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
-☐ ⭐ **Uninstall a program with winget.**
+☐ **7.3** ⭐ **Uninstall a program with winget.**
 
 ```powershell
 winget list
 winget uninstall --id <Id>
 ```
 
-☐ **Uninstall a program winget doesn't know** (runs its own uninstaller).
+☐ **7.4** **Uninstall a program winget doesn't know** (runs its own uninstaller).
 
 ```powershell
 (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<name>*').UninstallString
 ```
 Run the string it prints, or use `appwiz.cpl`.
 
-☐ **Remove Store games and apps.**
+☐ **7.5** **Remove Store games and apps.**
 
 ```powershell
 Get-AppxPackage | Select-Object Name
 Get-AppxPackage '*<name>*' | Remove-AppxPackage
 ```
 
-☐ **Check proxy settings** (malware often sets one).
+☐ **7.6** **Check proxy settings** (malware often sets one).
 
 ```powershell
 netsh winhttp show proxy
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
 ```
 
-☐ **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
+☐ **7.7** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
 
 ---
 
 ## 8. Services & Features
 
-☐ **Search for a service by keyword** (short name or display name).
+☐ **8.1** **Search for a service by keyword** (short name or display name).
 
 ```powershell
 Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }
 ```
 
-☐ **Search services by description or EXE path** (finds backdoors).
+☐ **8.2** **Search services by description or EXE path** (finds backdoors).
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
 ```
 
-☐ ⭐ **Stop and disable unnecessary services.** ⚠️ **Edit the list against the README first.** Remove anything it requires. The list covers Telnet, FTP ⭐, SNMP, Remote Registry, RRAS, SSDP, UPnP, WebClient, ICS, Simple TCP/IP, RPC Locator, and Fax.
+☐ **8.3** ⭐ **Stop and disable unnecessary services.** ⚠️ **Edit the list against the README first.** Remove anything it requires. The list covers Telnet, FTP ⭐, SNMP, Remote Registry, RRAS, SSDP, UPnP, WebClient, ICS, Simple TCP/IP, RPC Locator, and Fax.
 
 ```powershell
 $svc = 'TlntSvr','ftpsvc','SNMP','SNMPTRAP','RemoteRegistry','RemoteAccess','SSDPSRV','upnphost','WebClient','SharedAccess','simptcp','RpcLocator','Fax'
@@ -537,46 +537,46 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 ```
 Add **only if not required**: `W3SVC` (IIS web), `Spooler` (printing), `WinRM` (remote management), `TermService` (Remote Desktop).
 
-☐ **Disable one service.**
+☐ **8.4** **Disable one service.**
 
 ```powershell
 Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 ```
 
-☐ **Make sure the security services are running:** Defender, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+☐ **8.5** **Make sure the security services are running:** Defender, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
 ```powershell
 Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
 ```
 *(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
 
-☐ **Find services running from unusual folders** (not Windows or Program Files).
+☐ **8.6** **Find services running from unusual folders** (not Windows or Program Files).
 
 ```powershell
 Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
 ```
 ⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
 
-☐ **Delete a malicious service** (after forensics).
+☐ **8.7** **Delete a malicious service** (after forensics).
 
 ```powershell
 Stop-Service '<name>' -Force; sc.exe delete '<name>'
 ```
 
-☐ ⭐ **Turn off SMBv1.**
+☐ **8.8** ⭐ **Turn off SMBv1.**
 
 ```powershell
 Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
 Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 ```
 
-☐ **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
+☐ **8.9** **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
 
 ```powershell
 'TelnetClient','TFTP','SimpleTCP','MicrosoftWindowsPowerShellV2Root','MicrosoftWindowsPowerShellV2' | % { Disable-WindowsOptionalFeature -Online -FeatureName $_ -NoRestart -EA 0 }
 ```
 
-☐ **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
+☐ **8.10** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
 
 ```powershell
 Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName
@@ -587,74 +587,74 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 
 ## 9. Backdoors & Persistence
 
-☐ ⭐ **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
+☐ **9.1** ⭐ **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
 
 ```powershell
 'sethc','utilman','osk','magnify','narrator','displayswitch' | % { Get-AuthenticodeSignature "C:\Windows\System32\$_.exe" | Select-Object Path, Status }
 ```
 If one isn't `Valid`, repair it with `sfc /scannow`.
 
-☐ ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
+☐ **9.2** ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
 
 ```powershell
 Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
 ```
 
-☐ **Remove a Debugger hijack.**
+☐ **9.3** **Remove a Debugger hijack.**
 
 ```powershell
 Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<program.exe>' -Name Debugger
 ```
 
-☐ **Check that Winlogon is normal** (Shell = `explorer.exe`, Userinit = `C:\Windows\system32\userinit.exe,`).
+☐ **9.4** **Check that Winlogon is normal** (Shell = `explorer.exe`, Userinit = `C:\Windows\system32\userinit.exe,`).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
 ```
 
-☐ ⭐ **List startup programs** (Run / RunOnce keys).
+☐ **9.5** ⭐ **List startup programs** (Run / RunOnce keys).
 
 ```powershell
 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | Select-Object * -ExcludeProperty PS* }
 ```
 
-☐ **Remove a startup entry.**
+☐ **9.6** **Remove a startup entry.**
 
 ```powershell
 Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name '<entry name>'
 ```
 
-☐ **List the startup folders.**
+☐ **9.7** **List the startup folders.**
 
 ```powershell
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
 ```
 
-☐ ⭐ **List non-Microsoft scheduled tasks** and what they run.
+☐ **9.8** ⭐ **List non-Microsoft scheduled tasks** and what they run.
 
 ```powershell
 Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
 ```
 
-☐ **Delete a malicious scheduled task.**
+☐ **9.9** **Delete a malicious scheduled task.**
 
 ```powershell
 Unregister-ScheduledTask -TaskName '<name>' -Confirm:$false
 ```
 
-☐ ⭐ **Find programs listening on ports** (nc.exe, unknown EXEs).
+☐ **9.10** ⭐ **Find programs listening on ports** (nc.exe, unknown EXEs).
 
 ```powershell
 Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Sort-Object LocalPort
 ```
 
-☐ **Kill a malicious process** (then delete its file and whatever starts it).
+☐ **9.11** **Kill a malicious process** (then delete its file and whatever starts it).
 
 ```powershell
 Stop-Process -Id <PID> -Force
 ```
 
-☐ **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
+☐ **9.12** **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
 
 ```powershell
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System' -Name DisableTaskMgr,DisableRegistryTools -EA 0
@@ -662,13 +662,13 @@ Remove-ItemProperty 'HKCU:\Software\Policies\Microsoft\Windows\System' -Name Dis
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Name NoControlPanel -EA 0
 ```
 
-☐ **Check that AppInit_DLLs is empty** (a DLL-injection backdoor).
+☐ **9.13** **Check that AppInit_DLLs is empty** (a DLL-injection backdoor).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | Select-Object AppInit_DLLs, LoadAppInit_DLLs
 ```
 
-☐ **Check PowerShell profiles** (they run on every launch).
+☐ **9.14** **Check PowerShell profiles** (they run on every launch).
 
 ```powershell
 $PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | % { "--- $_"; Get-Content $_ }
@@ -678,49 +678,49 @@ $PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | %
 
 ## 10. Files
 
-☐ ⭐ **Find prohibited media** (delete after forensics, if the README prohibits it).
+☐ **10.1** ⭐ **Find prohibited media** (delete after forensics, if the README prohibits it).
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.flac,*.aac,*.m4a,*.ogg,*.wma,*.avi,*.mov,*.mkv,*.wmv | Select-Object FullName, Length
 ```
 
-☐ **Delete a file.**
+☐ **10.2** **Delete a file.**
 
 ```powershell
 Remove-Item '<path>' -Force
 ```
 
-☐ **Find files with passwords or sensitive data** (text files only; open Office files by hand).
+☐ **10.3** **Find files with passwords or sensitive data** (text files only; open Office files by hand).
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path
 ```
 
-☐ ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
+☐ **10.4** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
 
 ```powershell
 Get-ChildItem C:\ -Recurse -Force -EA 0 -Include nc.exe,ncat.exe,netcat*.exe,mimikatz*,psexec* | Select-Object FullName
 ```
 
-☐ **Find scripts in user and temp folders.**
+☐ **10.5** **Find scripts in user and temp folders.**
 
 ```powershell
 Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -Force -File -EA 0 -Include *.ps1,*.bat,*.vbs,*.hta,*.exe | ? FullName -notmatch 'AppData\\Local\\Microsoft' | Select-Object FullName, CreationTime
 ```
 
-☐ **Check permissions on a folder** (no Everyone / Users Full Control).
+☐ **10.6** **Check permissions on a folder** (no Everyone / Users Full Control).
 
 ```powershell
 (Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
 
-☐ **Remove "Everyone" from a folder's permissions.**
+☐ **10.7** **Remove "Everyone" from a folder's permissions.**
 
 ```powershell
 icacls '<path>' /remove:g Everyone
 ```
 
-☐ ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
+☐ **10.8** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
 Get-Content C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
@@ -732,33 +732,33 @@ ipconfig /flushdns
 
 ## 11. Shares & Remote Access
 
-☐ ⭐ **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+☐ **11.1** ⭐ **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path, Description
 ```
 
-☐ ⭐ **Remove an unauthorized share.**
+☐ **11.2** ⭐ **Remove an unauthorized share.**
 
 ```powershell
 Remove-SmbShare -Name '<share>' -Force
 ```
 
-☐ **Check who can access a required share, and remove Everyone.**
+☐ **11.3** **Check who can access a required share, and remove Everyone.**
 
 ```powershell
 Get-SmbShareAccess -Name '<share>'
 Revoke-SmbShareAccess -Name '<share>' -AccountName 'Everyone' -Force
 ```
 
-☐ ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
+☐ **11.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -Type DWord
 Disable-NetFirewallRule -DisplayGroup 'Remote Desktop'
 ```
 
-☐ **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
+☐ **11.5** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
 
 ```powershell
 $p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
@@ -767,13 +767,13 @@ Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
 ```
 
-☐ **Turn off Remote Assistance.**
+☐ **11.6** **Turn off Remote Assistance.**
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
 ```
 
-☐ **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
+☐ **11.7** **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -781,7 +781,7 @@ Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
 Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
 ```
 
-☐ **Check DNS servers** (malicious DNS).
+☐ **11.8** **Check DNS servers** (malicious DNS).
 
 ```powershell
 Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
@@ -793,39 +793,39 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, Se
 
 > **Middle School:** Server images appear mainly in high-school rounds. Skip this section unless your round includes a Windows Server image.
 
-☐ **List installed roles and features.**
+☐ **12.1** **List installed roles and features.**
 
 ```powershell
 Get-WindowsFeature | ? Installed | Select-Object Name, DisplayName
 ```
 
-☐ **Remove a role or feature that isn't required.**
+☐ **12.2** **Remove a role or feature that isn't required.**
 
 ```powershell
 Uninstall-WindowsFeature -Name '<feature>'
 ```
 
-☐ ⭐ **List members of the admin groups** (domain controller).
+☐ **12.3** ⭐ **List members of the admin groups** (domain controller).
 
 ```powershell
 'Domain Admins','Enterprise Admins','Schema Admins','Administrators','Group Policy Creator Owners' | % { "--- $_"; Get-ADGroupMember $_ | % SamAccountName }
 ```
 
-☐ ⭐ **Remove an unauthorized domain admin / user.**
+☐ **12.4** ⭐ **Remove an unauthorized domain admin / user.**
 
 ```powershell
 Remove-ADGroupMember -Identity 'Domain Admins' -Members '<user>' -Confirm:$false
 Remove-ADUser -Identity '<user>' -Confirm:$false
 ```
 
-☐ **Set the domain password and lockout policy** (on a DC, this replaces §4's password part).
+☐ **12.5** **Set the domain password and lockout policy** (on a DC, this replaces §4's password part).
 
 ```powershell
 Set-ADDefaultDomainPasswordPolicy -Identity (Get-ADDomain).DNSRoot -MinPasswordLength 12 -PasswordHistoryCount 24 -MaxPasswordAge 90.00:00:00 -MinPasswordAge 1.00:00:00 -ComplexityEnabled $true -ReversibleEncryptionEnabled $false -LockoutThreshold 5 -LockoutDuration 00:30:00 -LockoutObservationWindow 00:30:00
 gpupdate /force
 ```
 
-☐ **Find dangerous user flags.**
+☐ **12.6** **Find dangerous user flags.**
 
 ```powershell
 Get-ADUser -Filter {PasswordNeverExpires -eq $true} | Select-Object Name
@@ -834,14 +834,14 @@ Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} | Select-Object Name
 Get-ADUser -Filter {AllowReversiblePasswordEncryption -eq $true} | Select-Object Name
 ```
 
-☐ **DNS: stop zone transfers and allow only secure updates.**
+☐ **12.7** **DNS: stop zone transfers and allow only secure updates.**
 
 ```powershell
 Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
 Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
 ```
 
-☐ **IIS (if required): turn off directory browsing** and look for web shells.
+☐ **12.8** **IIS (if required): turn off directory browsing** and look for web shells.
 
 ```powershell
 Import-Module WebAdministration
@@ -849,7 +849,7 @@ Set-WebConfigurationProperty -Filter /system.webServer/directoryBrowse -Name ena
 Get-ChildItem C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
 ```
 
-☐ **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).
+☐ **12.9** **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).
 
 ```powershell
 gpresult /r
@@ -859,21 +859,21 @@ gpresult /r
 
 ## 13. Final Pass
 
-☐ **All forensics answers saved?** No penalties (red) on the scoring report?
+☐ **13.1** **All forensics answers saved?** No penalties (red) on the scoring report?
 
-☐ **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
+☐ **13.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
 
 ```powershell
 Get-Service '<required service>' | Format-Table Name, Status, StartType
 ```
 
-☐ **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).
+☐ **13.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).
 
 ```powershell
 Restart-Computer
 ```
 
-☐ **Re-run the §1 snapshot and compare it with the first one.**
+☐ **13.4** **Re-run the §1 snapshot and compare it with the first one.**
 
 ---
 
