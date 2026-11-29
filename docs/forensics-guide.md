@@ -72,6 +72,7 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 ```
 - Copy the value under **Hash**. The case usually doesn't matter, but match the example's format.
 - Hash the **exact** file the question names. Don't open or edit it first.
+- **Hidden file?** If you get *"Cannot find path"*, find it with `-Force` and pipe it in: `Get-Item '<path>' -Force | Get-FileHash -Algorithm SHA256`
 
 ### 👥 Users, groups, system info
 
@@ -90,7 +91,7 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (
 | Find a file | `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter password.txt | select FullName` |
 | Path of an unauthorized share | `Get-SmbShare | select Name,Path`, or `fsmgmt.msc` |
 | Owner of a file | `(Get-Acl 'C:\path\file').Owner`, or Properties → Security → Advanced |
-| Read a file | `Get-Content <file>` (also check `Get-Item <file> -Stream *` for hidden streams) |
+| Read a file | `Get-Content -Force <file>` (also check `Get-Item -Force <file> -Stream *` for hidden streams) |
 | Answer format for paths | Full absolute path, **no quotes**: `C:\Users\awalker\Documents\password.txt` |
 
 ### 🕵️ File & folder attributes (timestamps, hidden, owner)
@@ -112,7 +113,7 @@ Get-Item 'C:\path\to\item' -Force | Select-Object FullName, CreationTime, LastWr
 | **Owner** (who created it) | `(Get-Acl 'C:\path').Owner` |
 | **Permissions** (who has access) | `(Get-Acl 'C:\path').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType` |
 | **Size** | `(Get-Item 'C:\path' -Force).Length` (bytes, files only) |
-| **Hidden data streams** | `Get-Item 'C:\path' -Force -Stream *` → read one: `Get-Content 'C:\path' -Stream <name>` |
+| **Hidden data streams** | `Get-Item 'C:\path' -Force -Stream *` → read one: `Get-Content -Force 'C:\path' -Stream <name>` |
 
 **For a whole folder (contents sorted by creation time):**
 ```powershell

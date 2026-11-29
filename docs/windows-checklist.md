@@ -3,7 +3,7 @@
 
 **Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: §0–11; §12 is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
 
-**How to use:** each step says **what we're doing**, followed by the **PowerShell command** for it (click **Copy**). Run everything in an **admin PowerShell**: `Win+X` → **Terminal (Admin)** / **Windows PowerShell (Admin)**.
+**How to use:** each step says **what we're doing**, followed by the **PowerShell command** for it (click **Copy**). Run everything in an **admin PowerShell**: `Win+X` → **Terminal (Admin)** / **Windows PowerShell (Admin)**. File and folder commands include **`-Force`** so they also find **hidden and system** items. Add it yourself to any command you write.
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
@@ -51,7 +51,7 @@ $o="$env:USERPROFILE\Desktop\recon.txt"
 "=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
 "=== RUN KEYS ==="; 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | select * -ExcludeProperty PS* | fl }
 "=== INSTALLED PROGRAMS ==="; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*,HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | sort DisplayName | ft DisplayName,DisplayVersion,Publisher -AutoSize
-"=== HOSTS FILE ==="; Get-Content C:\Windows\System32\drivers\etc\hosts | ? {$_ -notmatch '^\s*#' -and $_.Trim()}
+"=== HOSTS FILE ==="; Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? {$_ -notmatch '^\s*#' -and $_.Trim()}
 "=== DEFENDER ==="; Get-MpComputerStatus | fl AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureLastUpdated
 "=== DEFENDER EXCLUSIONS ==="; Get-MpPreference | fl ExclusionPath,ExclusionExtension,ExclusionProcess
 "=== FIREWALL ==="; Get-NetFirewallProfile | ft Name,Enabled,DefaultInboundAction,DefaultOutboundAction
@@ -407,7 +407,7 @@ Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOu
 ☐ **6.2** **Remove a policy that forces the firewall off.**
 
 ```powershell
-Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
+Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
 ```
 
 ☐ **6.3** **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
@@ -597,7 +597,7 @@ If one isn't `Valid`, repair it with `sfc /scannow`.
 ☐ **9.2** ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
 
 ```powershell
-Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
+Get-ChildItem -Force 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
 ```
 
 ☐ **9.3** **Remove a Debugger hijack.**
@@ -671,7 +671,7 @@ Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | 
 ☐ **9.14** **Check PowerShell profiles** (they run on every launch).
 
 ```powershell
-$PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | % { "--- $_"; Get-Content $_ }
+$PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | % { "--- $_"; Get-Content -Force $_ }
 ```
 
 ---
@@ -723,7 +723,7 @@ icacls '<path>' /remove:g Everyone
 ☐ **10.8** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
-Get-Content C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
+Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
 notepad C:\Windows\System32\drivers\etc\hosts
 ipconfig /flushdns
 ```
@@ -846,7 +846,7 @@ Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUp
 ```powershell
 Import-Module WebAdministration
 Set-WebConfigurationProperty -Filter /system.webServer/directoryBrowse -Name enabled -Value $false -PSPath 'IIS:\Sites\Default Web Site'
-Get-ChildItem C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
 ```
 
 ☐ **12.9** **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).
