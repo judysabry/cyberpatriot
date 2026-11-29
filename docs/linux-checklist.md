@@ -190,9 +190,10 @@ Apply: `sudo sysctl -p`
 ---
 
 ## Forensics on Linux (quick reference)
+
 | Question | Command |
 |---|---|
-| Decode Base64 (most common on Linux!) | `base64 -d file.txt` or `echo 'text' \| base64 -d` |
+| Decode Base64 (most common on Linux!) | `base64 -d file.txt` or `echo 'text' | base64 -d` |
 | Hash a file | `md5sum file` · `sha1sum file` · `sha256sum file` |
 | Creation / modified time | `stat file` (Birth / Modify) |
 | Owner | `ls -l file` |
