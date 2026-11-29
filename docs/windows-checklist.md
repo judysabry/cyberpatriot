@@ -11,7 +11,7 @@
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
-> **Never touch `C:\CyberPatriot` or the "CCS Client" scoring service.** Don't delete, disable, or exclude them (Rules Book 3011.4.4).
+> **Never touch `C:\CyberPatriot` or the "CCS Client" scoring service** (practice images: `C:\aeacus`). Don't delete, disable, or exclude them (Rules Book 3011.4.4).
 >
 > **For training only.** Don't bring this file into a scored round (Rules Book 3010.4).
 
@@ -622,7 +622,7 @@ Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $f
 Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
 ```
 
-☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`. *(Do before 6.9 Tamper Protection.)*
+☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ **Never remove exclusions for the scoring engine:** `C:\CyberPatriot` (competition) or `C:\aeacus` (practice images). Removing them can let Defender block scoring. *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
