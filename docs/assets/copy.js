@@ -357,9 +357,23 @@ document.addEventListener('DOMContentLoaded', function () {
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'fb-btn fb-toggle';
 
+  // "Scored only": show only steps marked with a star (scored in past practice/official keys)
+  var SKEY = 'staronly:' + location.pathname;
+  var starOnly = false;
+  try { starOnly = localStorage.getItem(SKEY) === '1'; } catch (e) {}
+  groups.forEach(function (g) { g.starred = g.step.textContent.indexOf('\u2B50') !== -1; });
+  var nStar = groups.filter(function (g) { return g.starred; }).length;
+  var sbtn = document.createElement('button');
+  sbtn.type = 'button'; sbtn.className = 'fb-btn fb-toggle';
+  sbtn.addEventListener('click', function () {
+    starOnly = !starOnly;
+    try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (e) {}
+    apply();
+  });
+
   function apply() {
     groups.forEach(function (g) {
-      var off = hide && g.step.classList.contains('done');
+      var off = (hide && g.step.classList.contains('done')) || (starOnly && !g.starred);
       g.step.hidden = off;
       g.parts.forEach(function (p) { p.hidden = off; });
     });
@@ -369,6 +383,11 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.setAttribute('role', 'switch');
     btn.setAttribute('aria-checked', hide ? 'true' : 'false');
     btn.title = hide ? 'ON: completed steps are hidden. Click to show them.' : 'OFF: click to hide completed steps.';
+    sbtn.innerHTML = '<span class="sw" aria-hidden="true"></span> \u2B50 Scored only' + (starOnly ? ' (' + nStar + ')' : '');
+    sbtn.classList.toggle('on', starOnly);
+    sbtn.setAttribute('role', 'switch');
+    sbtn.setAttribute('aria-checked', starOnly ? 'true' : 'false');
+    sbtn.title = starOnly ? 'ON: showing only steps that scored points in past practice/official keys. Click to show all.' : 'OFF: click to show only steps that scored points in past practice/official keys.';
   }
   btn.addEventListener('click', function () {
     hide = !hide;
@@ -380,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   var reset = bar.querySelector('.fb-reset');
   if (reset) reset.addEventListener('click', function () { setTimeout(apply, 0); });
+  bar.insertBefore(sbtn, reset || bar.querySelector('.totop'));
   bar.insertBefore(btn, reset || bar.querySelector('.totop'));
   apply();
 });
