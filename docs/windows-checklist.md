@@ -547,7 +547,9 @@ cmdkey /delete:<target>
 
 ## 6. Windows Defender
 
-☐ **6.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick.
+> ⚠️ **Do the steps in order, and leave Tamper Protection (6.9) for LAST.** Once Tamper Protection is on, it **blocks your own fixes** (6.1 to 6.4): removing Defender policy keys, `Set-MpPreference`, and removing exclusions. If one of those commands fails or "doesn't stick", Tamper Protection is probably already on. Turn it **off**, make the fix, then turn it back **on**.
+
+☐ **6.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
@@ -557,19 +559,19 @@ New-Item "$p\Real-Time Protection" -Force | Out-Null
 Set-ItemProperty "$p\Real-Time Protection" -Name DisableRealtimeMonitoring -Value 0 -Type DWord
 ```
 
-☐ **6.2** ⭐ **Turn on real-time protection and the other shields.**
+☐ **6.2** ⭐ **Turn on real-time protection and the other shields.** *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -DisableBlockAtFirstSeen $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
 ```
 
-☐ **6.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips).
+☐ **6.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
 ```
 
-☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`.
+☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`. *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
@@ -605,7 +607,7 @@ Set-ItemProperty $p -Name EnableSmartScreen -Value 1 -Type DWord
 Set-ItemProperty $p -Name ShellSmartScreenLevel -Value 'Warn' -Type String
 ```
 
-☐ **6.9** **Turn on Tamper Protection** (GUI only; this opens the page).
+☐ **6.9** **Turn on Tamper Protection: do this LAST**, after 6.1 to 6.8 are done and Defender shows as on (6.7). GUI only; the command opens the page, then switch **Tamper Protection → On**. Check: `(Get-MpComputerStatus).IsTamperProtected` should be **True**. If a Defender fix later fails, switch it **Off**, make the fix, then switch it back **On**.
 
 ```powershell
 Start-Process windowsdefender://threatsettings
