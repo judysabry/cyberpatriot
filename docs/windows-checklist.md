@@ -526,13 +526,14 @@ winget upgrade --id <Id> --accept-source-agreements --accept-package-agreements
 **Find the Id by name**
 
 ```powershell
-# Installed apps: the "Id" column is what you pass to --id (maximize the window if it's cut off with …)
 winget list --name <app name>
-# Apps with updates available
 winget upgrade
-# The winget catalog (use when the Id starts with ARP\ or MSIX\, which can't be upgraded)
 winget search <app name>
 ```
+
+- Installed apps: the "Id" column is what you pass to --id (maximize the window if it's cut off with …)
+- Apps with updates available
+- The winget catalog (use when the Id starts with ARP\\ or MSIX\\, which can't be upgraded)
 
 **By name (no Id)**
 
@@ -549,54 +550,57 @@ winget upgrade --all --accept-source-agreements --accept-package-agreements
 **No winget**
 
 ```powershell
-# 1) Use the app's own updater (opens the right page/menu):
-#    Firefox: menu > Help > About Firefox   |  Thunderbird: menu > Help > About Thunderbird
-#    Notepad++: ? menu > Update Notepad++    |  GIMP / VLC / Inkscape: Help > Check for Updates
 Start-Process chrome 'chrome://settings/help'
 Start-Process msedge 'edge://settings/help'
-# 2) Or download the latest installer from the OFFICIAL site and install it over the old version:
 Start-Process 'https://www.mozilla.org/firefox/new/'
 Start-Process 'https://notepad-plus-plus.org/downloads/'
 Start-Process 'https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html'
 Start-Process 'https://www.7-zip.org/'
-# 3) Store apps: Microsoft Store > Library > Get updates
 Start-Process 'ms-windows-store://downloadsandupdates'
-# 4) Microsoft products: Settings > Windows Update > Advanced options > "Receive updates for other Microsoft products"
 Start-Process ms-settings:windowsupdate-options
-# Check the installed version afterwards:
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName, DisplayVersion
 ```
+
+- 1) Use the app's own updater (opens the right page/menu):
+- Firefox: menu \> Help \> About Firefox   \|  Thunderbird: menu \> Help \> About Thunderbird
+- Notepad++: ? menu \> Update Notepad++    \|  GIMP / VLC / Inkscape: Help \> Check for Updates
+- 2) Or download the latest installer from the OFFICIAL site and install it over the old version:
+- 3) Store apps: Microsoft Store \> Library \> Get updates
+- 4) Microsoft products: Settings \> Windows Update \> Advanced options \> "Receive updates for other Microsoft products"
+- Check the installed version afterwards:
 
 **winget hangs (spinning)**
 
 ```powershell
-# Spinning / \ | - for minutes? Press Ctrl+C, then:
-# A) Refresh the source with visible output (the first run can take 1-3 min)
 winget source update
-# B) Upgrade using ONLY the main source (skips the Microsoft Store source, which often hangs)
 winget upgrade --id <Id> --source winget --accept-source-agreements --accept-package-agreements
-# C) Still hangs? Check that Windows itself (not just Firefox) can reach winget
 Test-NetConnection cdn.winget.microsoft.com -Port 443
 netsh winhttp show proxy
 ```
+
+- Spinning / \\ \| - for minutes? Press Ctrl+C, then:
+- A) Refresh the source with visible output (the first run can take 1-3 min)
+- B) Upgrade using ONLY the main source (skips the Microsoft Store source, which often hangs)
+- C) Still hangs? Check that Windows itself (not just Firefox) can reach winget
 
 **winget errors**
 
 ```powershell
-# "Failed when opening source(s)". Try in order:
 winget source reset --force
 winget source update
 winget upgrade --source winget
-# Blocked connection? (check the hosts file and proxy, which are often planted)
 Test-NetConnection cdn.winget.microsoft.com -Port 443
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
 netsh winhttp show proxy
 netsh winhttp reset proxy
-# Wrong clock breaks HTTPS
 Set-Service W32Time -StartupType Automatic; Start-Service W32Time; w32tm /resync /force
-# Repair winget (App Installer)
 Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation)\AppxManifest.xml"
 ```
+
+- "Failed when opening source(s)". Try in order:
+- Blocked connection? (check the hosts file and proxy, which are often planted)
+- Wrong clock breaks HTTPS
+- Repair winget (App Installer)
 
 </div>
 
@@ -623,10 +627,11 @@ DISM /Online /Cleanup-Image /RestoreHealth
 **With winget Ids**
 
 ```powershell
-# "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
 winget list --source winget
 winget list
 ```
+
+- "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
 
 **Registry list (finds hidden programs)**
 
@@ -667,7 +672,6 @@ $app | Format-List DisplayName, UninstallString, QuietUninstallString
 **2. Uninstall**
 
 ```powershell
-# Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
 Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
 foreach ($a in $app) {
   if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
@@ -679,6 +683,8 @@ foreach ($a in $app) {
 }
 ```
 
+- Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
+
 **3. Confirm**
 
 ```powershell
@@ -688,13 +694,14 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 **Other ways**
 
 ```powershell
-# GUI: Programs and Features
 appwiz.cpl
-# MSI programs
 Get-Package '*<app name>*' | Uninstall-Package -Force
-# Leftover folder after uninstalling
 Remove-Item '<path>' -Recurse -Force
 ```
+
+- GUI: Programs and Features
+- MSI programs
+- Leftover folder after uninstalling
 
 </div>
 
@@ -1066,10 +1073,11 @@ auditpol /set /subcategory:"File Share" /success:enable /failure:enable
 **SMB compression**
 
 ```powershell
-# Scored in CP17 Server 2022: "SMB compression is no longer disabled" (Server 2022 / Windows 11 only)
 Get-SmbServerConfiguration | Select-Object DisableCompression
 Set-SmbServerConfiguration -DisableCompression $false -Force
 ```
+
+- Scored in CP17 Server 2022: "SMB compression is no longer disabled" (Server 2022 / Windows 11 only)
 
 </div>
 
@@ -1089,13 +1097,14 @@ Test-NetConnection localhost -Port 3389
 **Harden**
 
 ```powershell
-# Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
 $p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
 Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
 Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
 Get-LocalGroupMember 'Remote Desktop Users'
 ```
+
+- Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
 
 </div>
 
@@ -1122,12 +1131,13 @@ Import-Module WebAdministration; Get-ChildItem IIS:\Sites | Format-Table Name, S
 
 ```powershell
 Import-Module WebAdministration
-# No anonymous login
 Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $false
-# Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
 Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.controlChannelPolicy -Value 1
 Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChannelPolicy -Value 1
 ```
+
+- No anonymous login
+- Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
 
 </div>
 
@@ -1163,12 +1173,13 @@ Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | S
 **Harden Apache**
 
 ```powershell
-# Scored in CP18 Win11: "Disable Apache server signature". Find httpd.conf, then set ServerSignature Off / ServerTokens Prod
 Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName
 notepad '<path to httpd.conf>'
-# In the file: ServerSignature Off   and   ServerTokens Prod   then restart the Apache service:
 Get-Service Apache* | Restart-Service
 ```
+
+- Scored in CP18 Win11: "Disable Apache server signature". Find httpd.conf, then set ServerSignature Off / ServerTokens Prod
+- In the file: ServerSignature Off   and   ServerTokens Prod   then restart the Apache service:
 
 </div>
 

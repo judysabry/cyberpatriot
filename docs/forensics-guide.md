@@ -56,11 +56,12 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
    - **dcode.fr:** start with the *Cipher Identifier* if you're unsure
    - **PowerShell, offline:**
      ```powershell
-     # Hex -> text
      -join ('52756e6e696e67' -split '(..)' | ? {$_} | % {[char][Convert]::ToByte($_,16)})
-     # Base64 -> text
      [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('SGVsbG8='))
      ```
+
+     - Hex -\> text
+     - Base64 -\> text
 4. **Tip:** Affine with a=1 is just a Caesar shift. Here b=3 means shift back by 3.
 
 ### #️⃣ Hashing
@@ -68,8 +69,10 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
 Get-FileHash -Algorithm SHA256    C:\path\file
 Get-FileHash -Algorithm MD5       C:\path\file
 Get-FileHash -Algorithm SHA1      C:\path\file
-Get-FileHash -Algorithm RIPEMD160 C:\path\file   # Windows PowerShell 5.1 only (blue window), NOT PowerShell 7
+Get-FileHash -Algorithm RIPEMD160 C:\path\file
 ```
+
+- Windows PowerShell 5.1 only (blue window), NOT PowerShell 7
 - Copy the value under **Hash**. The case usually doesn't matter, but match the example's format.
 - Hash the **exact** file the question names. Don't open or edit it first.
 - **Hidden file?** If you get *"Cannot find path"*, find it with `-Force` and pipe it in: `Get-Item '<path>' -Force | Get-FileHash -Algorithm SHA256`

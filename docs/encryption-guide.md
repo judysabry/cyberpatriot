@@ -68,11 +68,12 @@ How to recognize and decode every cipher type that comes up in CyberPatriot fore
 
 **Offline in PowerShell (no website needed):**
 ```powershell
-# Hex -> text
 -join ('48454c4c4f20574f524c44' -split '(..)' | ? {$_} | % {[char][Convert]::ToByte($_,16)})
-# Base64 -> text
 [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('SEVMTE8gV09STEQ='))
 ```
+
+- Hex -\> text
+- Base64 -\> text
 
 **Tip:** encodings can be stacked (e.g. Base64 of Hex). If the output still looks encoded, decode it again. In CyberChef, add a second operation to the recipe.
 
