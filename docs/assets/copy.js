@@ -383,3 +383,70 @@ document.addEventListener('DOMContentLoaded', function () {
   bar.insertBefore(btn, reset || bar.querySelector('.totop'));
   apply();
 });
+
+// Service picker: tick services to disable, the $svc line in the command updates automatically
+document.addEventListener('DOMContentLoaded', function () {
+  var CATALOG = [
+    ['TlntSvr', 'Telnet', 'plain-text remote shell', true],
+    ['ftpsvc', 'FTP Server (IIS)', 'scored in 16 keys', true],
+    ['SNMP', 'SNMP Service', 'network management', true],
+    ['SNMPTRAP', 'SNMP Trap', 'network management', true],
+    ['RemoteRegistry', 'Remote Registry', 'edit registry remotely', true],
+    ['RemoteAccess', 'Routing and Remote Access', 'VPN / routing', true],
+    ['SSDPSRV', 'SSDP Discovery', 'UPnP discovery', true],
+    ['upnphost', 'UPnP Device Host', 'UPnP', true],
+    ['WebClient', 'WebClient', 'WebDAV', true],
+    ['SharedAccess', 'Internet Connection Sharing', 'ICS', true],
+    ['simptcp', 'Simple TCP/IP Services', 'echo, chargen…', true],
+    ['RpcLocator', 'RPC Locator', 'legacy', true],
+    ['Fax', 'Fax', 'legacy', true],
+    ['W3SVC', 'World Wide Web Publishing (IIS)', 'only if NOT required', false],
+    ['SMTPSVC', 'SMTP (mail)', 'only if NOT required', false],
+    ['DNS', 'DNS Server', 'only if NOT required (keep on a DC)', false],
+    ['Spooler', 'Print Spooler', 'only if no printing', false],
+    ['WinRM', 'Windows Remote Management', 'only if NOT required', false],
+    ['TermService', 'Remote Desktop Services', 'only if NOT required (usually critical on Server!)', false]
+  ];
+  document.querySelectorAll('div.svc-picker').forEach(function (box) {
+    var code = box.querySelector('pre code');
+    if (!code) return;
+    var pre = code.parentNode;
+    var picker = document.createElement('div');
+    picker.className = 'svc-list';
+    var checks = [];
+    function build() {
+      var sel = checks.filter(function (c) { return c.cb.checked; }).map(function (c) { return "'" + c.id + "'"; });
+      var line = '$svc = ' + (sel.length ? sel.join(',') : '@()');
+      var lines = code.textContent.split('\n');
+      for (var i = 0; i < lines.length; i++) { if (/^\$svc\s*=/.test(lines[i])) { lines[i] = line; break; } }
+      code.textContent = lines.join('\n');
+      count.textContent = sel.length + ' selected';
+    }
+    function group(title) { var h = document.createElement('div'); h.className = 'svc-group'; h.textContent = title; picker.appendChild(h); }
+    group('Usually safe to disable');
+    CATALOG.forEach(function (c, i) {
+      if (i === 13) group('Disable only if the README does NOT require it');
+      var lab = document.createElement('label'); lab.className = 'svc-item';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c[3];
+      cb.addEventListener('change', build);
+      var name = document.createElement('code'); name.textContent = c[0];
+      var desc = document.createElement('span'); desc.textContent = ' ' + c[1] + ' (' + c[2] + ')';
+      lab.appendChild(cb); lab.appendChild(name); lab.appendChild(desc);
+      picker.appendChild(lab);
+      checks.push({ id: c[0], cb: cb, def: c[3] });
+    });
+    var tools = document.createElement('div'); tools.className = 'svc-tools';
+    function tbtn(t, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ph-btn'; b.textContent = t; b.addEventListener('click', function () { fn(); build(); }); tools.appendChild(b); }
+    tbtn('Defaults', function () { checks.forEach(function (c) { c.cb.checked = c.def; }); });
+    tbtn('Select all', function () { checks.forEach(function (c) { c.cb.checked = true; }); });
+    tbtn('Select none', function () { checks.forEach(function (c) { c.cb.checked = false; }); });
+    var count = document.createElement('span'); count.className = 'svc-count';
+    tools.appendChild(count);
+    picker.insertBefore(tools, picker.firstChild);
+    var host = pre.closest('div.highlighter-rouge') || pre;
+    host.parentNode.insertBefore(picker, host);
+    var reset = pre.querySelector('.cp-reset');
+    if (reset) reset.addEventListener('click', function () { setTimeout(function () { checks.forEach(function (c) { c.cb.checked = c.def; }); build(); }, 0); });
+    build();
+  });
+});

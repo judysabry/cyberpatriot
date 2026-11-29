@@ -691,6 +691,18 @@ foreach ($a in $app) {
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
 ```
 
+**Run the string yourself**
+
+```powershell
+& "<path to uninstaller.exe>"
+msiexec /x '<GUID with braces>'
+```
+
+- Easiest: copy the **UninstallString**, press **Win+R**, paste it, and press **Enter**.
+- MsiExec strings: change **/I** to **/x** and keep the **\{GUID\}** (add /qn for silent).
+- Quoted path: put **&** in front in PowerShell. Add options (e.g. /SILENT) after the closing quote.
+- "File not found": the program is already removed and only its leftover registry entry remains.
+
 **Other ways**
 
 ```powershell
@@ -748,13 +760,16 @@ Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -lik
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
 ```
 
-☐ **8.3** ⭐ **Stop and disable unnecessary services.** ⚠️ **Edit the list against the README first.** Remove anything it requires. The list covers Telnet, FTP ⭐, SNMP, Remote Registry, RRAS, SSDP, UPnP, WebClient, ICS, Simple TCP/IP, RPC Locator, and Fax.
+☐ **8.3** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
+
+<div class="svc-picker" markdown="1">
 
 ```powershell
 $svc = 'TlntSvr','ftpsvc','SNMP','SNMPTRAP','RemoteRegistry','RemoteAccess','SSDPSRV','upnphost','WebClient','SharedAccess','simptcp','RpcLocator','Fax'
 foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0; Set-Service $s -StartupType Disabled; "disabled $s" } }
 ```
-Add **only if not required**: `W3SVC` (IIS web), `Spooler` (printing), `WinRM` (remote management), `TermService` (Remote Desktop).
+
+</div>
 
 ☐ **8.4** **Disable one service.**
 
