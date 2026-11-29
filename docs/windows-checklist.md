@@ -546,6 +546,27 @@ winget upgrade --name "<app name>" --accept-source-agreements --accept-package-a
 winget upgrade --all --accept-source-agreements --accept-package-agreements
 ```
 
+**No winget**
+
+```powershell
+# 1) Use the app's own updater (opens the right page/menu):
+#    Firefox: menu > Help > About Firefox   |  Thunderbird: menu > Help > About Thunderbird
+#    Notepad++: ? menu > Update Notepad++    |  GIMP / VLC / Inkscape: Help > Check for Updates
+Start-Process chrome 'chrome://settings/help'
+Start-Process msedge 'edge://settings/help'
+# 2) Or download the latest installer from the OFFICIAL site and install it over the old version:
+Start-Process 'https://www.mozilla.org/firefox/new/'
+Start-Process 'https://notepad-plus-plus.org/downloads/'
+Start-Process 'https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html'
+Start-Process 'https://www.7-zip.org/'
+# 3) Store apps: Microsoft Store > Library > Get updates
+Start-Process 'ms-windows-store://downloadsandupdates'
+# 4) Microsoft products: Settings > Windows Update > Advanced options > "Receive updates for other Microsoft products"
+Start-Process ms-settings:windowsupdate-options
+# Check the installed version afterwards:
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName, DisplayVersion
+```
+
 **winget hangs (spinning)**
 
 ```powershell
@@ -582,7 +603,7 @@ Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.
 **Tip:** add `--source winget` to any winget command if it hangs or the Store source fails.
 
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
-If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? Use the app's own updater (Help → About) or its official installer.
+If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? See the **[No winget]** tab: use the app's own updater or its official installer. Don't uninstall first; install over the old version.
 
 ☐ **6.11** **Repair tampered system files.**
 
