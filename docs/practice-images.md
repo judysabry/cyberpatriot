@@ -36,61 +36,65 @@ Practice images to download and train on. Most come from the community list main
 
 ## Windows 11
 
-| Image | Difficulty | Download | Answer key | Login / notes |
-|---|---|---|---|---|
-| PPTH | Hard - Super Hard | [Download](https://drive.google.com/file/d/1kAvAU-qfj9qBz-LGs49AQgrOTjFZaYwG/view) | [Answer key](https://docs.google.com/document/d/1TbgaE_jOj1PaEsjuev1fS_cVyovI7mVHE-7B-AwKtvc/edit?pli=1&tab=t.0#heading=h.td9nsdbna8f6) |  |
+*Each Windows section is sorted by **quality, best first**, using the ratings written by the source spreadsheet's authors (we haven't tested these images ourselves). ★ = quality, not difficulty; **unrated** = no rating in the source.*
+
+| Quality | Image | Difficulty | Download | Answer key | Login / notes |
+|---|---|---|---|---|---|
+| ★★★★ *Good* | PPTH | Hard - Super Hard | [Download](https://drive.google.com/file/d/1kAvAU-qfj9qBz-LGs49AQgrOTjFZaYwG/view) | [Answer key](https://docs.google.com/document/d/1TbgaE_jOj1PaEsjuev1fS_cVyovI7mVHE-7B-AwKtvc/edit?pli=1&tab=t.0#heading=h.td9nsdbna8f6) |  |
 
 ## Windows 10
 
-| Image | Difficulty | Download | Answer key | Login / notes |
-|---|---|---|---|---|
-| Kalis Windows Image | Medium | [Download](https://drive.google.com/file/d/1FzzYG7haDwrz4D69MtKGDifDpqNWcg5q/view?usp=sharing) | [Answer key](https://drive.google.com/file/d/1Zu5Nxr09jM0Y3_DMIdcieuL3tw9LprvU/view?usp=sharing) |  |
-| SKIP BREWER(?) | ??? | [Download](https://drive.google.com/file/d/1eaLxqQpW0osYiEkM_8IgWcoTTSWEcO5R/view?usp=sharing) | — |  |
-| Titan | Easy??? | [Download](https://drive.google.com/file/d/1sPRayHz74vLBL8KrQNO1JdAVzQQ2YpSB/view) | [Answer key](https://drive.google.com/file/d/1abn0JA-o5F9Vtv6CLMxwXqXpIqyimpJq/view?usp=sharing) |  |
-| Santas Workshop | Easy | [Download](https://drive.google.com/file/d/1T7Lj5rHqq3JD2O1tZf_24vTytdOKytXO/view) | [Answer key](https://drive.google.com/file/d/1BiigC1DC6eIlGcItkMLFGCR7_CUqY-YR/view) |  |
-| Pontiac | Easy - Medium | [Download](https://drive.google.com/file/d/1qMPyLA76h2RTUu95IxE3cwRstacT8-HJ/view) | [Answer key](https://drive.google.com/file/d/1WVraEMu7nhGa_dS-SCDDlSG79vNtSXzK/view?usp=sharing) |  |
-| Peppa Pig | ??? | [Download](https://drive.google.com/file/d/1BoaAdeupS_DyUesjsxXuM1-RGyv5z6C2/view?usp=drive_link) | — |  |
-| Aperture Science (WINDOWS) | Hard | [Download](https://drive.google.com/file/d/1mN8yucgD31tVIJgWRkfYyRvegLsFHLS2/view) | [Answer key](https://drive.google.com/file/d/11yk-ylOE7zancN6HCudMC8zP1zb9hCBc/view) |  |
-| Infinity WAR | Easy | [Download](https://drive.google.com/file/d/1ORNNOwuy-PhGVsqR-OFykTS6CsDDL23o/view) | [Answer key](https://drive.google.com/file/d/129t2WfGOe_GJBg8gLrIyX-RpnmxfnGBA/view?usp=sharing) |  |
-| FBI | Medium-Hard | [Download](https://drive.google.com/file/d/17rluTVF1S3bsQfk7Gt0MNKc_76FYbYid/view) | — |  |
-| MY Little PONY | Easy-Medium | [Download](https://drive.google.com/file/d/1Og8lIMVqGKKenFXTpWYhA8X-szXyRtcY/view) | [Answer key](https://cybervoid.me/walkthroughs/my-little-pony-walkthrough/) |  |
-| Cincinnati Zoo | Easy | [Download](https://drive.google.com/file/d/1ai3vff_pS_rABc8hsnE_0uv08MOZiB1W/view) | [Answer key](https://cybervoid.me/walkthroughs) |  |
-| Troy Mock | Cursed Hard | [Download](https://drive.google.com/drive/folders/1dG-Xc7FsrCa_agSrjegMmlY8Ze0LI-jk) | Somewhere inside "random stuff from my t | `Password is password` |
-| Among The Reindeer | Medium | [Download](https://drive.google.com/file/d/1h1P-BAwL5Pdm6l1GwWmbbDb2BnW3M6UE/view) | [Answer key](https://drive.google.com/file/d/1ZsrReAxPCFrLt_cNHadCN25o-WbkBjGs/view?usp=sharing) |  |
-| CyberPatriot Interactive Demo | Easy | [Download](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | it is in the image |  |
-| Alphabet SOUP | Hard - Super Hard | [Download](https://drive.google.com/file/d/1zTLpm26kZowc4mdNwrDv33RsCV-fj4-i/view) | [Answer key](https://drive.google.com/file/d/1ojnR2f1v273GYSWJmcYFvKlYcjMK_nD5/view?usp=sharing) |  |
+| Quality | Image | Difficulty | Download | Answer key | Login / notes |
+|---|---|---|---|---|---|
+| ★★★★ *Good* | Santas Workshop | Easy | [Download](https://drive.google.com/file/d/1T7Lj5rHqq3JD2O1tZf_24vTytdOKytXO/view) | [Answer key](https://drive.google.com/file/d/1BiigC1DC6eIlGcItkMLFGCR7_CUqY-YR/view) |  |
+| ★★★★ *Good* | Alphabet Soup | Hard - Super Hard | [Download](https://drive.google.com/file/d/1zTLpm26kZowc4mdNwrDv33RsCV-fj4-i/view) | [Answer key](https://drive.google.com/file/d/1ojnR2f1v273GYSWJmcYFvKlYcjMK_nD5/view?usp=sharing) |  |
+| ★★★★ *good for beginners* | CyberPatriot Interactive Demo | Easy | [Download](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | — |  |
+| ★★★½ *decent, a lot of app sec* | Aperture Science (Windows) | Hard | [Download](https://drive.google.com/file/d/1mN8yucgD31tVIJgWRkfYyRvegLsFHLS2/view) | [Answer key](https://drive.google.com/file/d/11yk-ylOE7zancN6HCudMC8zP1zb9hCBc/view) |  |
+| ★★★½ *Decent* | My Little Pony | Easy-Medium | [Download](https://drive.google.com/file/d/1Og8lIMVqGKKenFXTpWYhA8X-szXyRtcY/view) | [Answer key](https://cybervoid.me/walkthroughs/my-little-pony-walkthrough/) |  |
+| ★★★ *alright* | Infinity War | Easy | [Download](https://drive.google.com/file/d/1ORNNOwuy-PhGVsqR-OFykTS6CsDDL23o/view) | [Answer key](https://drive.google.com/file/d/129t2WfGOe_GJBg8gLrIyX-RpnmxfnGBA/view?usp=sharing) |  |
+| ★★½ *basic* | Titan | Easy??? | [Download](https://drive.google.com/file/d/1sPRayHz74vLBL8KrQNO1JdAVzQQ2YpSB/view) | [Answer key](https://drive.google.com/file/d/1abn0JA-o5F9Vtv6CLMxwXqXpIqyimpJq/view?usp=sharing) |  |
+| ★★½ *a lot of script checks* | Pontiac | Easy - Medium | [Download](https://drive.google.com/file/d/1qMPyLA76h2RTUu95IxE3cwRstacT8-HJ/view) | [Answer key](https://drive.google.com/file/d/1WVraEMu7nhGa_dS-SCDDlSG79vNtSXzK/view?usp=sharing) |  |
+| ★★ *meh* | Kalis Windows Image | Medium | [Download](https://drive.google.com/file/d/1FzzYG7haDwrz4D69MtKGDifDpqNWcg5q/view?usp=sharing) | [Answer key](https://drive.google.com/file/d/1Zu5Nxr09jM0Y3_DMIdcieuL3tw9LprvU/view?usp=sharing) |  |
+| ★★ *Meh, do after* | FBI | Medium-Hard | [Download](https://drive.google.com/file/d/17rluTVF1S3bsQfk7Gt0MNKc_76FYbYid/view) | — |  |
+| ★ *Realy cursed, priv esc* | Troy Mock | Cursed Hard | [Download](https://drive.google.com/drive/folders/1dG-Xc7FsrCa_agSrjegMmlY8Ze0LI-jk) | — | `Password is password` |
+| unrated | Cincinnati Zoo | Easy | [Download](https://drive.google.com/file/d/1ai3vff_pS_rABc8hsnE_0uv08MOZiB1W/view) | [Answer key](https://cybervoid.me/walkthroughs) |  |
+| unrated | Among The Reindeer | Medium | [Download](https://drive.google.com/file/d/1h1P-BAwL5Pdm6l1GwWmbbDb2BnW3M6UE/view) | [Answer key](https://drive.google.com/file/d/1ZsrReAxPCFrLt_cNHadCN25o-WbkBjGs/view?usp=sharing) |  |
+| unrated | Skip Brewer(?) | ??? | [Download](https://drive.google.com/file/d/1eaLxqQpW0osYiEkM_8IgWcoTTSWEcO5R/view?usp=sharing) | — |  |
+| unrated | Peppa Pig | ??? | [Download](https://drive.google.com/file/d/1BoaAdeupS_DyUesjsxXuM1-RGyv5z6C2/view?usp=drive_link) | — |  |
 
 ## Windows Server (mostly high school)
 
-| Image | Difficulty | Download | Answer key | Login / notes |
-|---|---|---|---|---|
-| MHS LAB | Easy | [Download](https://drive.google.com/file/d/12ACGhITduWI6fRD-aD3b3WzrAE7CiLAN/view?usp=sharing) | walkthroughs( if i finish them lol) | `password is password` |
-| TOKYO-3 Server | Super Hard | [Download](https://drive.google.com/file/d/1ESfNnXQCUSI6tL_WgadnmJjPCG8zcOw_/view?usp=sharing) | [Answer key](https://drive.google.com/file/d/1kqBCfy0KlPxmJ7wt-MlPj3BXuv7_aaEF/view?usp=sharing) | `Login information: sikari:IMu$t(N0t)Run&w4y` |
-| Windows Persistence | Medium? | [Download](https://drive.google.com/file/d/1jgn8CURRoOQzVWZ78LvM2Fzko-7v_D-e/view?usp=sharing) | [Answer key](https://sigma.00.edu.ci/Windows%20Persistence%20Writeup.pdf) |  |
-| DPRoK | Medium | [Download](https://docs.google.com/document/d/1wEWmc1Py3S5duiUzVUpXQ3NERjtU_fdnDR8THc9WTHU/edit?tab=t.0) | [Answer key](https://drive.google.com/file/d/1zHk2_A6-jPre7D4r_fQZIZ0EMW_GPAu2/view?usp=sharing) | `Logon: Kim Jong Un: N0rThKoR3@thEGo@t!!` |
-| Sunrise Foundation | Hard - Super Hard | [Download](https://drive.google.com/file/d/1mm9jIRGv-OeGnywhIZgn4XcJV4fHjJGc/view) | [Answer key](https://docs.google.com/document/d/1TifRcT8Rj9a65CQrDbbVbHklBbf4m2VFQ79576VIX1k/edit?tab=t.0) | `Extr PW: 1658502732 Login information: adminaccount:G0oDLuCK!! Read AL` |
-| Spyxfamily | Easy | [Download](https://drive.google.com/file/d/1hJOqBvrvEIUzyF4J_Y6t0NbGG1aOUgGw/view?usp=sharing) | [Answer key](https://docs.google.com/document/d/1T8nSmvRnehB3fAa_ccuzXgg3rWEdNL2XUXvLMQnbfa8/edit?tab=t.g5lhdrypkzye) | `Login information: Anya: $afeFamilly123!!` |
-| Windows Server 2022 Practice | Medium - Hard | [Download](https://drive.google.com/file/d/1JUQLly7S0m980L1kEm7tH2bKvjwklVcb/view) | [Answer key](https://drive.google.com/file/d/1CPXbHOa8KJi0qTXNiGDy6uyJG5eMiXbP/view?usp=sharing) | `Login Information: dva:enemyspotted` |
-| Hunter Management | Hard | [Download](https://drive.google.com/file/d/1by2aGa7zifXDvJMXKp2F7CEP0Am91Hq3/view?usp=drive_link) | [Answer key](https://drive.google.com/file/d/1KdABOgRVs_ORGS4-gjUkzaDFhFC2V7-n/view?usp=sharing) | `Login Information: Netero:CyberPatriot123!` |
-| System Hardening 9 | Medium - Hard | [Download](https://drive.google.com/file/d/1qPkE62na-Io3lQcCrd0aXMEqt3ItjBpq/view) | [Answer key](https://drive.google.com/file/d/1jMNZqD2KWTQj4vh20NajGeK0_lEeCktd/view?usp=sharing) | `thanks anywheres for the catch` |
-| Beyond JOURNEY'S END | Super Hard | [Download](https://drive.google.com/file/d/1PRe5T9WXljVBh2e9CBqCpzObezsBb-HH/view) | [Answer key](https://drive.google.com/file/d/1kHCHPpEMG0ybMapxwjJfC-PlXTlhfGtW/view?usp=sharing) | `Login information: Frieren:Password1!` |
-| Lobotomy Corporation First Trumpet | Hard | [Download](https://drive.google.com/file/d/1Cs6egjX1yokZRGq8SmdLsHcgx0qwVl90/view) | [Answer key](https://drive.google.com/file/d/1QKmB7hTYibA5WhdeWiI4uWwIqdjT8z2t/view?usp=sharing) | `Extraction Pwd: DH8v@}z79yb2Az]@#U*VCna ; Login Information: sysAdmin:` |
-| Jason | Easy - Medium | [Download](https://drive.google.com/file/d/1hxRrVfQAuopYrDO70Qmm6YPk3NsXQLOu/view?usp=drive_link) | [Answer key](https://drive.google.com/file/d/1c3DPOWFV-bWNtyOcBUmlFOvpb_J5XZ_Z/view?usp=sharing) | `Login Information: Administrator:GoTroyCyber! ; Forensics Questions ar` |
-| KING Arthurs Castle | Super Hard | [Download](https://drive.google.com/file/d/13OBAXsv408TQJ-WtNMc-mUEe2IBvI-UV/view?usp=share_link) | [Answer key](https://docs.google.com/presentation/d/1zO4cRpTY2b6SQK55EVPe7XSQKe2YqA8pwq7TOeYOvxg/edit) | `Login information: Arthur:CyberPatriot1! You will have to make a new p` |
-| Mushroom Kingdom | Super Hard | [Download](https://drive.google.com/file/d/1KR1mnH5k5XGTOEJ-FdnYbZvLl12yMlQO/view) | [Answer key](https://drive.google.com/file/d/16Bggptd-y-WR8CFA2BhkGPrLSV0yzqaO/view) |  |
-| BALDI'S Basics | Super Hard | [Download](https://drive.google.com/file/d/1woYKSkHiBAZI92D2ihTE72LNLABaGtXv/edit) | [Answer key](https://cybervoid.tech/posts/baldis-basics-answer-key/) |  |
-| Cool Cool Mountain | ??? | [Download](https://docs.google.com/document/d/1rnz1jURkhjsfERAS_Rv66EsZYtBjIY0kHB8tkizIrX4/edit?tab=t.0) | — |  |
+| Quality | Image | Difficulty | Download | Answer key | Login / notes |
+|---|---|---|---|---|---|
+| ★★★★★ *The best Practice Image* | King Arthurs Castle | Super Hard | [Download](https://drive.google.com/file/d/13OBAXsv408TQJ-WtNMc-mUEe2IBvI-UV/view?usp=share_link) | [Answer key](https://docs.google.com/presentation/d/1zO4cRpTY2b6SQK55EVPe7XSQKe2YqA8pwq7TOeYOvxg/edit) | `Login information: Arthur:CyberPatriot1! You will have to make a new pw on logon` |
+| ★★★★ *Good, but not good for starting* | Tokyo-3 Server | Super Hard | [Download](https://drive.google.com/file/d/1ESfNnXQCUSI6tL_WgadnmJjPCG8zcOw_/view?usp=sharing) | [Answer key](https://drive.google.com/file/d/1kqBCfy0KlPxmJ7wt-MlPj3BXuv7_aaEF/view?usp=sharing) | `Login information: sikari:IMu$t(N0t)Run&w4y` |
+| ★★★★ *Nice* | Windows Persistence | Medium? | [Download](https://drive.google.com/file/d/1jgn8CURRoOQzVWZ78LvM2Fzko-7v_D-e/view?usp=sharing) | [Answer key](https://sigma.00.edu.ci/Windows%20Persistence%20Writeup.pdf) |  |
+| ★★★★ *Pretty good* | Baldi's Basics | Super Hard | [Download](https://drive.google.com/file/d/1woYKSkHiBAZI92D2ihTE72LNLABaGtXv/edit) | [Answer key](https://cybervoid.tech/posts/baldis-basics-answer-key/) |  |
+| ★★★½ *FQ practice + new vulns* | DPRoK | Medium | [Download](https://docs.google.com/document/d/1wEWmc1Py3S5duiUzVUpXQ3NERjtU_fdnDR8THc9WTHU/edit?tab=t.0) | [Answer key](https://drive.google.com/file/d/1zHk2_A6-jPre7D4r_fQZIZ0EMW_GPAu2/view?usp=sharing) | `Logon: Kim Jong Un: N0rThKoR3@thEGo@t!!` |
+| ★★★½ *Pretty decent* | System Hardening 9 | Medium - Hard | [Download](https://drive.google.com/file/d/1qPkE62na-Io3lQcCrd0aXMEqt3ItjBpq/view) | [Answer key](https://drive.google.com/file/d/1jMNZqD2KWTQj4vh20NajGeK0_lEeCktd/view?usp=sharing) | `thanks anywheres for the catch` |
+| ★★★½ *do it* | MHS Lab | Easy | [Download](https://drive.google.com/file/d/12ACGhITduWI6fRD-aD3b3WzrAE7CiLAN/view?usp=sharing) | — | `password is password` |
+| ★★★ *A collection of other vm vulns* | Sunrise Foundation | Hard - Super Hard | [Download](https://drive.google.com/file/d/1mm9jIRGv-OeGnywhIZgn4XcJV4fHjJGc/view) | [Answer key](https://docs.google.com/document/d/1TifRcT8Rj9a65CQrDbbVbHklBbf4m2VFQ79576VIX1k/edit?tab=t.0) | `Extr PW: 1658502732 Login information: adminaccount:G0oDLuCK!! Read ALL ReadMes` |
+| ★★★ *meh, good practice* | Spyxfamily | Easy | [Download](https://drive.google.com/file/d/1hJOqBvrvEIUzyF4J_Y6t0NbGG1aOUgGw/view?usp=sharing) | [Answer key](https://docs.google.com/document/d/1T8nSmvRnehB3fAa_ccuzXgg3rWEdNL2XUXvLMQnbfa8/edit?tab=t.g5lhdrypkzye) | `Login information: Anya: $afeFamilly123!!` |
+| ★★★ *alright* | Beyond Journey's End | Super Hard | [Download](https://drive.google.com/file/d/1PRe5T9WXljVBh2e9CBqCpzObezsBb-HH/view) | [Answer key](https://drive.google.com/file/d/1kHCHPpEMG0ybMapxwjJfC-PlXTlhfGtW/view?usp=sharing) | `Login information: Frieren:Password1!` |
+| ★★ *Meh.* | Lobotomy Corporation First Trumpet | Hard | [Download](https://drive.google.com/file/d/1Cs6egjX1yokZRGq8SmdLsHcgx0qwVl90/view) | [Answer key](https://drive.google.com/file/d/1QKmB7hTYibA5WhdeWiI4uWwIqdjT8z2t/view?usp=sharing) | `Extraction Pwd: DH8v@}z79yb2Az]@#U*VCna ; Login Information: sysAdmin:Password123!` |
+| ★★ *eh, do after others* | Mushroom Kingdom | Super Hard | [Download](https://drive.google.com/file/d/1KR1mnH5k5XGTOEJ-FdnYbZvLl12yMlQO/view) | [Answer key](https://drive.google.com/file/d/16Bggptd-y-WR8CFA2BhkGPrLSV0yzqaO/view) |  |
+| ★½ *a bit weird* | Windows Server 2022 Practice | Medium - Hard | [Download](https://drive.google.com/file/d/1JUQLly7S0m980L1kEm7tH2bKvjwklVcb/view) | [Answer key](https://drive.google.com/file/d/1CPXbHOa8KJi0qTXNiGDy6uyJG5eMiXbP/view?usp=sharing) | `Login Information: dva:enemyspotted` |
+| ★½ *weird* | Jason | Easy - Medium | [Download](https://drive.google.com/file/d/1hxRrVfQAuopYrDO70Qmm6YPk3NsXQLOu/view?usp=drive_link) | [Answer key](https://drive.google.com/file/d/1c3DPOWFV-bWNtyOcBUmlFOvpb_J5XZ_Z/view?usp=sharing) | `Login Information: Administrator:GoTroyCyber! ; Forensics Questions are located in C:\Users\Jason\Desktop Reinstall VMware tools` |
+| ½ *Don't do it* | Hunter Management | Hard | [Download](https://drive.google.com/file/d/1by2aGa7zifXDvJMXKp2F7CEP0Am91Hq3/view?usp=drive_link) | [Answer key](https://drive.google.com/file/d/1KdABOgRVs_ORGS4-gjUkzaDFhFC2V7-n/view?usp=sharing) | `Login Information: Netero:CyberPatriot123!` |
+| unrated | Cool Cool Mountain | ??? | [Download](https://docs.google.com/document/d/1rnz1jURkhjsfERAS_Rv66EsZYtBjIY0kHB8tkizIrX4/edit?tab=t.0) | — |  |
 
 ## Linux (Ubuntu / Mint / Debian / Fedora)
 
+*The source has no quality ratings for Linux images. Listed in the source's order (newest Ubuntu first).*
+
 | Image | OS | Difficulty | Download | Notes |
 |---|---|---|---|---|
-| X-MEN | UBUNTU 22 | Medium | [Download](https://drive.google.com/file/d/18mJ9lTTc8JR-jRz7eL1cqdJEKGrOFeCv/view?usp=sharing) |  |
+| X-men | UBUNTU 22 | Medium | [Download](https://drive.google.com/file/d/18mJ9lTTc8JR-jRz7eL1cqdJEKGrOFeCv/view?usp=sharing) |  |
 | Narnia Minecraft Server (SYS Hardening 6) | UBUNTU 22 | Easy | [Download](https://drive.google.com/file/d/12x8aYXIpGwO47MIvUCB6G3bqV-8npVUx/view) |  |
-| Rooreaper Strikes BACK (SYS Hardening 7) | UBUNTU 22 | Easy | [Download](https://drive.google.com/file/d/1gyshPKjhQ2o907LQpwB_gq3BeqwmN2ko/view) |  |
+| Rooreaper Strikes Back (SYS Hardening 7) | UBUNTU 22 | Easy | [Download](https://drive.google.com/file/d/1gyshPKjhQ2o907LQpwB_gq3BeqwmN2ko/view) |  |
 | Nevermore | UBUNTU 22 | Hard(?) | [Download](https://drive.google.com/file/d/1EW3hsjZMM--UtoFJuYBVbAMhUwU4Z8gn/view) | `(login: waddams:password)` |
-| ETH007'S Arena (UBUNTU 22) | UBUNTU 22 | Super Hard | [Download](https://drive.google.com/file/d/1qpe6mq5QS0s8ee-Z-fO4Yktm7Bx_Kl79/view?usp=drive_link) |  |
-| Among US(SYS Hardening 10) | UBUNTU 22 | Medium | [Download](https://drive.google.com/file/d/1z64QN-DWQHXQbDGuslJc68pD-ggtJcsx/view) |  |
+| Eth007's Arena (ubuntu 22) | UBUNTU 22 | Super Hard | [Download](https://drive.google.com/file/d/1qpe6mq5QS0s8ee-Z-fO4Yktm7Bx_Kl79/view?usp=drive_link) |  |
+| Among Us(sys Hardening 10) | UBUNTU 22 | Medium | [Download](https://drive.google.com/file/d/1z64QN-DWQHXQbDGuslJc68pD-ggtJcsx/view) |  |
 | Kimetsu no ya | UBUNTU 22 | Hard | [Download](https://drive.google.com/file/d/1O3TSZnGTQf-pgcBOs7-d2XPuqYWgtCWE/view) |  |
 | House On The Borderland | UBUNTU 20 | ? | [Download](https://drive.google.com/file/d/1MaEmGrTFMZIcG2S0DPCLDfWffThndkGk/view?usp=sharing) |  |
 | Kalis Ubuntu Image | UBUNTU 18 | Medium | [Download](https://drive.google.com/file/d/1ZLKf-DAij1VN6aFz6T5Z3fpGEpfxJWzo/view?usp=sharing) | `Additional information can be found here https://discord.com/channels/` |
@@ -103,11 +107,11 @@ Practice images to download and train on. Most come from the community list main
 | Aperture Science Ubuntu | UBUNTU (idk version number) | easy-medium | [Download](https://drive.google.com/file/d/1_ZDn7K4Xy6pQ5YXWroqBkZoIdYfSivkT/view) | `Additional information can be found here https://discord.com/channels/` |
 | Syshardening 11 | MINT 22 | hard | [Download](https://drive.google.com/file/d/1z64QN-DWQHXQbDGuslJc68pD-ggtJcsx/view) | `answer key: Syshardening 11 Retrospective please read the update readm` |
 | More in dudcom folder | multiple | ? | [Download](https://drive.google.com/drive/folders/1dWXpF07oXsRIq3HXHu1H63rQw0KIk-Jz) |  |
-| Fellowship Of The RING (SYS Hardening 8) | FEDORA 38 | Hard | [Download](https://scoreboard.titanturtles.xyz/files/FellowshipOfTheRing/System%20Hardening%208.zip) |  |
-| MR.ROBOT | FEDORA 37 | ??? | [Download](https://ln5.sync.com/dl/3e4ff83c0/u2wyn5b9-yuthhkgw-dqhghbr4-qme8tqjx) | `Corrections for forenics are on the source page` |
+| Fellowship Of The Ring (SYS Hardening 8) | FEDORA 38 | Hard | [Download](https://scoreboard.titanturtles.xyz/files/FellowshipOfTheRing/System%20Hardening%208.zip) |  |
+| Mr.robot | FEDORA 37 | ??? | [Download](https://ln5.sync.com/dl/3e4ff83c0/u2wyn5b9-yuthhkgw-dqhghbr4-qme8tqjx) | `Corrections for forenics are on the source page` |
 | Premier League Fedora | Fedora 36 | ??? | [Download](https://drive.google.com/file/d/1-L0uJp591MvzIF3F25f7TBMQBePP8X0T/view) |  |
 | Space Force Server | DEBIAN 8 | Medium | [Download](https://drive.google.com/file/d/1Eo6FIq9UfWtzyIso62FH9yJ922Kvj54T/view) |  |
-| ETH007'S Arena (DEBIAN 11) | DEBIAN 11 | Super Hard | [Download](https://drive.google.com/file/d/1Q65-3hOYKSssoMtwZBQND_o5BsiX1bjS/view?usp=drive_link) |  |
+| Eth007's Arena (debian 11) | DEBIAN 11 | Super Hard | [Download](https://drive.google.com/file/d/1Q65-3hOYKSssoMtwZBQND_o5BsiX1bjS/view?usp=drive_link) |  |
 | Nintendo Semifinals Practices | DEBIAN (idk version number) | Hard | [Download](https://drive.google.com/file/d/1YEWwGZPPGMZmhno2HVDOk5To4eSbBYiC/view) |  |
 | Seinfield | ??? | ? | [Download](https://mega.nz/#!UJYVjQDC!s4bY7wkNLBqHmG3ZQCfXGe9uQgMG2g5b2LXKQ8AwFMI) | `Very old image, from around CPat 8` |
 | Critical Service Chaos | DEBIAN (idk version number) | N/A | [Download](https://drive.google.com/drive/folders/1v_n7FT-tcrZSNMtm_9SyDPEh8i-5AYEf) | `Login Information: admin-bear:^qpwp4Wr` |
@@ -121,11 +125,11 @@ Practice images to download and train on. Most come from the community list main
 | Blank Windows Server 2012 | Blank image | [Download](https://drive.google.com/file/d/15ZlhfcHLvO0EhsJPaj3CBt9vTAcdz_0N/view) | Password to unzip: Cyb3rPatr1ot!@ Password is Cyb3rPatr1ot!@ |
 | Blank Windows Server 2016 | Blank image | [Download](https://drive.google.com/file/d/1kKYo8C_T0Xs4d_lZWpu-OO1ApYWcenUu/view) | Password to unzip: Cyb3rPatr1ot!@ Password is Cyb3rPatr1ot!@ |
 | Blank Windows Server 2019 | Blank image | [Download](https://drive.google.com/file/d/1yxeHNphxZwmdMr_FFPS08XkvLy1i_a7I/view) | Password to unzip: Cyb3rPatr1ot!@ Password is Cyb3rPatr1ot!@ |
-| BOEING 2.0 | BOEING | [Download](https://drive.google.com/file/d/1j_f3m6KezvvLMhCdUWkW0h_tRAZ-sRtt/view) |  |
+| Boeing 2.0 | BOEING | [Download](https://drive.google.com/file/d/1j_f3m6KezvvLMhCdUWkW0h_tRAZ-sRtt/view) |  |
 | Seth | Scoring Engine | [Open](https://github.com/Eth007/seth) |  |
 | Secure Aeacus | Scoring Engine | [Open](https://github.com/MHS-CyberPatriot/SecureAeacus-Public) |  |
 | Aeacus | Scoring Engine | [Open](https://github.com/elysium-suite/aeacus) |  |
-| Windows 11 evaluation VM (Microsoft, official) | Blank image | [Download](https://developer.microsoft.com/downloads/virtual-machines) | Free ~90-day evaluation, VMware version available |
+| Windows 11 evaluation Vm (Microsoft, official) | Blank image | [Download](https://developer.microsoft.com/downloads/virtual-machines) | Free ~90-day evaluation, VMware version available |
 
 **Build your own:** start from a blank image, plant problems taken from an official answer key (e.g. CP18 Windows 11 Practice), and score them with [Aeacus](https://github.com/elysium-suite/aeacus), the same engine as the Dictator practice image.
 
