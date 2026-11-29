@@ -738,27 +738,33 @@ ipconfig /flushdns
 Get-SmbShare | Select-Object Name, Path, Description
 ```
 
-☐ **11.2** ⭐ **Remove an unauthorized share.**
+☐ **11.2** ⭐ **Remove an unauthorized share by its NAME** (the **Name** column, not the Path). Hidden shares end in **`$`**. Include it, and keep the single quotes (e.g. `'secret$'`).
 
 ```powershell
-Remove-SmbShare -Name '<share>' -Force
+Remove-SmbShare -Name '<share name>' -Force
 ```
 
-☐ **11.3** **Check who can access a required share, and remove Everyone.**
+☐ **11.3** **Or remove a share by its folder PATH** (if you copied the Path column).
 
 ```powershell
-Get-SmbShareAccess -Name '<share>'
-Revoke-SmbShareAccess -Name '<share>' -AccountName 'Everyone' -Force
+Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
 ```
 
-☐ **11.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
+☐ **11.4** **Check who can access a required share, and remove Everyone.**
+
+```powershell
+Get-SmbShareAccess -Name '<share name>'
+Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+```
+
+☐ **11.5** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -Type DWord
 Disable-NetFirewallRule -DisplayGroup 'Remote Desktop'
 ```
 
-☐ **11.5** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
+☐ **11.6** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
 
 ```powershell
 $p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
@@ -767,13 +773,13 @@ Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
 ```
 
-☐ **11.6** **Turn off Remote Assistance.**
+☐ **11.7** **Turn off Remote Assistance.**
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
 ```
 
-☐ **11.7** **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
+☐ **11.8** **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -781,7 +787,7 @@ Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
 Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
 ```
 
-☐ **11.8** **Check DNS servers** (malicious DNS).
+☐ **11.9** **Check DNS servers** (malicious DNS).
 
 ```powershell
 Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
