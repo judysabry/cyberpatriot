@@ -445,7 +445,51 @@ Get-NetFirewallRule -DisplayName '<rule name>' | Get-NetFirewallApplicationFilte
 Disable-NetFirewallRule -DisplayName '<rule name>'
 ```
 
-☐ **6.6** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
+☐ **6.6** ⭐ **No internet? Fix blocked outbound traffic** while keeping the firewall ON. Check first, then fix; test at the end.
+
+<div class="tabs" markdown="1">
+
+**Check**
+
+```powershell
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
+Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, DefaultOutboundAction
+Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Format-Table DisplayName, Profile
+```
+
+**Fix**
+
+```powershell
+Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
+Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Disable-NetFirewallRule
+Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name DefaultOutboundAction -EA 0 }
+gpupdate /force
+```
+
+**Test**
+
+```powershell
+Test-NetConnection 8.8.8.8
+Test-NetConnection google.com -Port 443
+```
+
+**Other network causes**
+
+```powershell
+ipconfig /all
+Get-NetAdapter | Format-Table Name, Status
+Enable-NetAdapter -Name '<adapter name>'
+Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
+Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
+ipconfig /renew; ipconfig /flushdns
+netsh winhttp show proxy
+```
+
+</div>
+
+*No IPv4 address, or one starting `169.254.x.x`? That's the VM: VMware → Settings → Network Adapter → **Connected** + **NAT** ("Share with my Mac" in Fusion).*
+
+☐ **6.7** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
 
 ```powershell
 Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name WUServer,WUStatusServer -EA 0
@@ -454,7 +498,7 @@ Set-Service wuauserv -StartupType Manual; Set-Service BITS -StartupType Manual
 Start-Service wuauserv, BITS
 ```
 
-☐ **6.7** ⭐ **Turn on automatic updates** (auto download and install).
+☐ **6.8** ⭐ **Turn on automatic updates** (auto download and install).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -462,13 +506,13 @@ Set-ItemProperty $p -Name NoAutoUpdate -Value 0 -Type DWord
 Set-ItemProperty $p -Name AUOptions -Value 4 -Type DWord
 ```
 
-☐ **6.8** ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
+☐ **6.9** ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
 
 ```powershell
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **6.9** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
+☐ **6.10** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
 
 <div class="tabs" markdown="1">
 
@@ -521,7 +565,7 @@ Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
 If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? Use the app's own updater (Help → About) or its official installer.
 
-☐ **6.10** **Repair tampered system files.**
+☐ **6.11** **Repair tampered system files.**
 
 ```powershell
 sfc /scannow
