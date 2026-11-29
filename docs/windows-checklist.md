@@ -542,6 +542,19 @@ winget upgrade --name "<app name>" --accept-source-agreements --accept-package-a
 winget upgrade --all --accept-source-agreements --accept-package-agreements
 ```
 
+**winget hangs (spinning)**
+
+```powershell
+# Spinning / \ | - for minutes? Press Ctrl+C, then:
+# A) Refresh the source with visible output (the first run can take 1-3 min)
+winget source update
+# B) Upgrade using ONLY the main source (skips the Microsoft Store source, which often hangs)
+winget upgrade --id <Id> --source winget --accept-source-agreements --accept-package-agreements
+# C) Still hangs? Check that Windows itself (not just Firefox) can reach winget
+Test-NetConnection cdn.winget.microsoft.com -Port 443
+netsh winhttp show proxy
+```
+
 **winget errors**
 
 ```powershell
@@ -561,6 +574,8 @@ Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.
 ```
 
 </div>
+
+**Tip:** add `--source winget` to any winget command if it hangs or the Store source fails.
 
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
 If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? Use the app's own updater (Help → About) or its official installer.
