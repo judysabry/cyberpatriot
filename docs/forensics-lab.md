@@ -14,13 +14,14 @@ Open an **admin PowerShell** in the practice VM, then copy and paste:
 
 ```powershell
 $d = [Environment]::GetFolderPath('Desktop')
+Remove-Item 'C:\Users\Public\Documents\cipher.txt', 'C:\Users\Public\Pictures\trophy.txt', 'C:\Users\Public\Documents\matchplan.txt', 'C:\Users\Public\Documents\lineup.txt', 'C:\Users\Public\Documents\transfer.txt', 'C:\ProgramData\Lockers\secret.txt' -Force -EA 0
+Get-ChildItem $d -Filter 'Practice Forensics Question *.txt' -EA 0 | Remove-Item -Force
 New-Item -ItemType Directory -Force -Path 'C:\Users\Public\Documents', 'C:\Users\Public\Pictures', 'C:\ProgramData\Lockers', 'C:\ProgramData\Trophies' | Out-Null
 function New-FQ($n, $q, $ex) { [IO.File]::WriteAllText((Join-Path $d "Practice Forensics Question $n.txt"), "Practice Forensics Question $n`r`n(Forensics Practice Lab)`r`n`r`n$q`r`n`r`nEXAMPLE: $ex`r`n`r`nANSWER: $([char]60)Type Answer Here>`r`n") }
 [IO.File]::WriteAllText('C:\Users\Public\Documents\cipher.txt', 'Xsncsp tiuk tksgvzgxk epu yivevv wrkxgdw kwkwcekdc!')
 [IO.File]::WriteAllText('C:\Users\Public\Pictures\trophy.txt', 'World Cup 2026 Trophy')
 [IO.File]::WriteAllText('C:\Users\Public\Documents\matchplan.txt', 'Kickoff at 8pm')
 (Get-Item 'C:\Users\Public\Documents\matchplan.txt').CreationTime = [datetime]'2025-11-15 14:03:22'
-Remove-Item 'C:\ProgramData\Lockers\secret.txt' -Force -EA 0
 [IO.File]::WriteAllText('C:\ProgramData\Lockers\secret.txt', 'codeword: OFFSIDE')
 (Get-Item 'C:\ProgramData\Lockers\secret.txt').Attributes = 'Hidden'
 [IO.File]::WriteAllText('C:\Users\Public\Documents\lineup.txt', 'Starting XI posted on the board.')
@@ -29,7 +30,7 @@ if (-not (Get-SmbShare -Name 'trophies$' -EA 0)) { New-SmbShare -Name 'trophies$
 $pw = ConvertTo-SecureString 'Pr@ctice-Only-2026!' -AsPlainText -Force
 'kane', 'lewan' | ForEach-Object { if (-not (Get-LocalUser $_ -EA 0)) { New-LocalUser -Name $_ -Password $pw | Out-Null } }
 if (-not (Get-LocalGroup 'Strikers' -EA 0)) { New-LocalGroup -Name 'Strikers' | Out-Null }
-Add-LocalGroupMember -Group 'Strikers' -Member 'kane', 'lewan' -EA 0
+'kane', 'lewan' | ForEach-Object { try { Add-LocalGroupMember -Group 'Strikers' -Member $_ -EA Stop } catch {} }
 [IO.File]::WriteAllText('C:\Users\Public\Documents\transfer.txt', 'Transfer fee: confidential')
 icacls 'C:\Users\Public\Documents\transfer.txt' /setowner kane | Out-Null
 New-FQ 1 'Decode this message left for mmayfield: 52756e6e696e6720557020546861742048696c6c' 'Hello World'
@@ -48,7 +49,7 @@ New-FQ 13 'Who is the owner of C:\Users\Public\Documents\transfer.txt? (username
 'Lab ready: open the Practice Forensics Question files on the Desktop.'
 ```
 
-*Safe to run again: it replaces the old lab files.*
+*Safe to run as many times as you like: each run resets the lab to exactly the same 13 questions and evidence (your typed answers in the question files are reset too).*
 
 ## Step 2: answer the questions
 
