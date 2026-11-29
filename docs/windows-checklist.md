@@ -328,6 +328,26 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
   `Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | ft Name,DisplayName,State,PathName -AutoSize`
   To remove one: stop it, run `sc.exe delete <name>`, then delete its EXE (after forensics).
 
+- ☐ **Search for a service by keyword.** `-like` isn't case-sensitive, and `*` matches anything:
+  ```powershell
+  # Short name OR display name
+  Get-Service | Where-Object { $_.Name -like '*keyword*' -or $_.DisplayName -like '*keyword*' }
+
+  # Shorter: Get-Service accepts wildcards directly
+  Get-Service -Name '*keyword*'          # short name, e.g. "ftpsvc"
+  Get-Service -DisplayName '*keyword*'   # friendly name, e.g. "Microsoft FTP Service"
+
+  # Also search description and EXE path (good for finding backdoors)
+  Get-CimInstance Win32_Service | Where-Object {
+      $_.Name -like '*keyword*' -or $_.DisplayName -like '*keyword*' -or
+      $_.Description -like '*keyword*' -or $_.PathName -like '*keyword*'
+  } | Select-Object Name, DisplayName, State, StartMode, PathName
+
+  # Services running from user folders (suspicious)
+  Get-CimInstance Win32_Service | Where-Object PathName -like '*Users*' | Select-Object Name, PathName
+  ```
+  Examples: `Get-Service -DisplayName '*remote*'` · `Get-Service -Name '*ftp*'` · `Get-Service -DisplayName '*tel*'` (finds Telnet and Telephony)
+
 ### 8b. Windows Optional Features (`optionalfeatures.exe`)
 - ☐ ⭐ **Turn off SMBv1:** `Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart` and `Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force`
 - ☐ Turn off **Telnet Client, TFTP Client, Simple TCPIP services, and PowerShell 2.0** (a downgrade-attack vector):
