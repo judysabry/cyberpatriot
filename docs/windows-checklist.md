@@ -175,7 +175,13 @@ Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePasswo
 Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
 ```
 
-☐ **3.5** **Delete saved Windows credentials** (list first, then delete each target).
+☐ **3.5** ⭐ **Find users with no password** (scored as "User X has a password" in several keys). An empty `PasswordLastSet` or `PasswordRequired = False` is suspicious. Set a password for each one (3.1).
+
+```powershell
+Get-LocalUser | ? Enabled | Format-Table Name, PasswordRequired, PasswordLastSet
+```
+
+☐ **3.6** **Delete saved Windows credentials** (list first, then delete each target).
 
 ```powershell
 cmdkey /list
@@ -188,7 +194,7 @@ cmdkey /delete:<target>
 
 ☐ **4.1** ⭐ **Apply password policy, lockout policy, and key user rights in one step.**
 Values: history 24 · max age 90 · min age 1 · min length 12 · complexity on · no reversible encryption · lockout after **5** tries (the official key penalizes < 5) for 30 min · Guest disabled · anonymous SID lookup off.
-User rights: debug / take ownership / drivers / backup / restore = Administrators; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users.
+User rights: debug / take ownership / drivers / backup / restore = Administrators; **change system time** = Administrators + LOCAL SERVICE ⭐; **create global objects** = Administrators + SERVICE accounts ⭐; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users.
 ⚠️ **Workstations only.** On a domain controller, use §13.
 
 ```powershell
@@ -219,6 +225,8 @@ SeLoadDriverPrivilege = *S-1-5-32-544
 SeBackupPrivilege = *S-1-5-32-544
 SeRestorePrivilege = *S-1-5-32-544
 SeRemoteShutdownPrivilege = *S-1-5-32-544
+SeSystemtimePrivilege = *S-1-5-32-544,*S-1-5-19
+SeCreateGlobalPrivilege = *S-1-5-32-544,*S-1-5-6,*S-1-5-19,*S-1-5-20
 SeNetworkLogonRight = *S-1-5-32-544,*S-1-5-32-545
 SeInteractiveLogonRight = *S-1-5-32-544,*S-1-5-32-545
 SeDenyNetworkLogonRight = *S-1-5-32-546
@@ -370,27 +378,34 @@ Remove-MpPreference -ExclusionExtension '<extension>'
 Remove-MpPreference -ExclusionProcess '<program.exe>'
 ```
 
-☐ **5.5** **Update signatures and run a quick scan.**
+☐ **5.5** ⭐ **Server only: install Defender if it's missing** (scored in CP17 Server 2022: "Defender Antivirus Service has been installed"). Restart afterwards.
+
+```powershell
+Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+Install-WindowsFeature -Name Windows-Defender
+```
+
+☐ **5.6** **Update signatures and run a quick scan.**
 
 ```powershell
 Update-MpSignature
 Start-MpScan -ScanType QuickScan
 ```
 
-☐ **5.6** **Check that Defender is on.**
+☐ **5.7** **Check that Defender is on.**
 
 ```powershell
 Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
 ```
 
-☐ **5.7** **Turn on SmartScreen.**
+☐ **5.8** **Turn on SmartScreen.**
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
 Set-ItemProperty $p -Name EnableSmartScreen -Value 1 -Type DWord
 ```
 
-☐ **5.8** **Turn on Tamper Protection** (GUI only; this opens the page).
+☐ **5.9** **Turn on Tamper Protection** (GUI only; this opens the page).
 
 ```powershell
 Start-Process windowsdefender://threatsettings
@@ -481,7 +496,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 ☐ **7.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
@@ -506,14 +521,23 @@ Get-AppxPackage | Select-Object Name
 Get-AppxPackage '*<name>*' | Remove-AppxPackage
 ```
 
-☐ **7.6** **Check proxy settings** (malware often sets one).
+☐ **7.6** ⭐ **Firefox: install updates automatically** (scored in a key). Removes a policy that blocks updates.
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Remove-ItemProperty $p -Name DisableAppUpdate -EA 0
+Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
+```
+Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
+
+☐ **7.7** **Check proxy settings** (malware often sets one).
 
 ```powershell
 netsh winhttp show proxy
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
 ```
 
-☐ **7.7** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
+☐ **7.8** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
 
 ---
 
@@ -545,10 +569,11 @@ Add **only if not required**: `W3SVC` (IIS web), `Spooler` (printing), `WinRM` (
 Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 ```
 
-☐ **8.5** **Make sure the security services are running:** Defender, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" was scored): Defender, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
 ```powershell
 Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
+'mpssvc','BFE','EventLog','Schedule','Dnscache' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
 ```
 *(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
 
@@ -698,31 +723,37 @@ Remove-Item '<path>' -Force
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path
 ```
 
-☐ **10.4** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
+☐ **10.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
+
+```powershell
+Get-ChildItem C:\Users, C:\ProgramData, 'C:\Program Files', 'C:\Program Files (x86)' -Recurse -Force -File -EA 0 -Include *brutus*,*metasploit*,*shellshock*,*exploit*,*nmap*,*wireshark*,*cain*,*hashcat*,*hydra*,*ophcrack*,*mimikatz*,*netcat*,*keylog* | Select-Object FullName, Length
+```
+
+☐ **10.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
 
 ```powershell
 Get-ChildItem C:\ -Recurse -Force -EA 0 -Include nc.exe,ncat.exe,netcat*.exe,mimikatz*,psexec* | Select-Object FullName
 ```
 
-☐ **10.5** **Find scripts in user and temp folders.**
+☐ **10.6** **Find scripts in user and temp folders.**
 
 ```powershell
 Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -Force -File -EA 0 -Include *.ps1,*.bat,*.vbs,*.hta,*.exe | ? FullName -notmatch 'AppData\\Local\\Microsoft' | Select-Object FullName, CreationTime
 ```
 
-☐ **10.6** **Check permissions on a folder** (no Everyone / Users Full Control).
+☐ **10.7** **Check permissions on a folder** (no Everyone / Users Full Control).
 
 ```powershell
 (Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
 
-☐ **10.7** **Remove "Everyone" from a folder's permissions.**
+☐ **10.8** **Remove "Everyone" from a folder's permissions.**
 
 ```powershell
 icacls '<path>' /remove:g Everyone
 ```
 
-☐ **10.8** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
+☐ **10.9** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
