@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function () {
     nav.className = 'tab-nav';
     panels.forEach(function (p, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'tab-btn'; b.textContent = p.label;
+      b.type = 'button'; b.className = 'tab-btn'; b.textContent = p.label; b.dataset.label = p.label;
       b.addEventListener('click', function () {
         panels.forEach(function (q, j) {
           q.panel.hidden = (i !== j);
@@ -586,5 +586,68 @@ document.addEventListener('DOMContentLoaded', function () {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     history.replaceState(null, '', a.getAttribute('href'));
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
+});
+
+
+// Turn tab references ("Tab 2a", "2b", "7. Test again", "step 10.10 → winget hangs", "[No winget]") into links that open that tab
+document.addEventListener('DOMContentLoaded', function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('div.tabs'));
+  if (!boxes.length) return;
+  function btns(box) { return Array.prototype.slice.call(box.querySelectorAll('.tab-nav .tab-btn')); }
+  function keyOf(label) { var m = label.match(/^(\d+[a-z]?)\./i); return m ? m[1].toLowerCase() : null; }
+  function nearestBox(node) {
+    var inside = node.closest && node.closest('div.tabs');
+    if (inside) return inside;
+    var before = null;
+    boxes.forEach(function (b) { if (b.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) before = b; });
+    return before;
+  }
+  function boxAfterStep(stepEl) {
+    for (var i = 0; i < boxes.length; i++) if (stepEl.compareDocumentPosition(boxes[i]) & Node.DOCUMENT_POSITION_FOLLOWING) return boxes[i];
+    return null;
+  }
+  function findBtn(box, text, loose) {
+    if (!box) return null;
+    var t = text.trim().replace(/^\[|\]$/g, '').toLowerCase();
+    var m = t.match(/^tabs?\s+(\d+[a-z]?)$/) || t.match(/^(\d+[a-z]?)$/) || t.match(/^(\d+[a-z]?)\.\s/);
+    var list = btns(box);
+    for (var i = 0; i < list.length; i++) {
+      var lab = list[i].dataset.label.toLowerCase();
+      if (m && keyOf(list[i].dataset.label) === m[1]) return list[i];
+      if (!m && (lab === t || (loose && t.length >= 4 && lab.indexOf(t) === 0))) return list[i];
+    }
+    return null;
+  }
+  document.querySelectorAll('strong').forEach(function (st) {
+    if (st.closest('pre, code, .tab-nav, .floatbar, .toc, h1, h2, h3, a, .ph-bar')) return;
+    if (st.parentNode && st.parentNode.classList && st.parentNode.classList.contains('step') && st.parentNode.querySelector('strong') === st) return;
+    var text = st.textContent;
+    var btn = null;
+    // "step 10.10 → **label**": use that step's tabs
+    var prev = st.previousSibling, hops = 0;
+    while (prev && hops < 3 && !btn) {
+      if (prev.nodeType === 1 && prev.classList && prev.classList.contains('step-ref')) {
+        var target = document.getElementById(prev.getAttribute('href').slice(1));
+        if (target) btn = findBtn(boxAfterStep(target), text, true);
+        break;
+      }
+      prev = prev.previousSibling; hops++;
+    }
+    if (!btn) btn = findBtn(nearestBox(st), text, false);
+    if (!btn) return;
+    var a = document.createElement('a');
+    a.href = '#'; a.className = 'step-ref tab-ref'; a.title = 'Open tab: ' + btn.dataset.label;
+    st.parentNode.insertBefore(a, st); a.appendChild(st);
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var box = btn.closest('div.tabs');
+      var stepEl = box && box.previousElementSibling;
+      if (box && box.hidden) box.hidden = false;
+      btn.click();
+      (box || btn).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var nav = btn.closest('.tab-nav');
+      if (nav) { nav.classList.remove('flash-nav'); void nav.offsetWidth; nav.classList.add('flash-nav'); }
+    });
   });
 });

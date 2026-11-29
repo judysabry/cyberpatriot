@@ -183,3 +183,6 @@ a.step-ref{font-weight:600;text-decoration:underline dotted;text-underline-offse
 .step.flash{animation:stepflash 1.6s ease-out;border-radius:4px}
 @keyframes stepflashdark{0%{background:#5a4a00}100%{background:transparent}}
 html[data-theme=dark] .step.flash{animation:stepflashdark 1.6s ease-out}
+.tabs{scroll-margin-top:70px}
+@keyframes navflash{0%{box-shadow:0 0 0 4px #ffd33d}100%{box-shadow:0 0 0 0 transparent}}
+.tab-nav.flash-nav{animation:navflash 1.4s ease-out;border-radius:6px}
