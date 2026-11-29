@@ -175,13 +175,27 @@ Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePasswo
 Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
 ```
 
-☐ **3.5** ⭐ **Find users with no password** (scored as "User X has a password" in several keys). An empty `PasswordLastSet` or `PasswordRequired = False` is suspicious. Set a password for each one (3.1).
+☐ **3.5** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 3.1 to 3.4. Windows can't show password length or complexity, so **reset passwords for all users** anyway.
 
 ```powershell
-Get-LocalUser | ? Enabled | Format-Table Name, PasswordRequired, PasswordLastSet
+Get-LocalUser | Where-Object Enabled | ForEach-Object {
+  $i = @()
+  if (-not $_.PasswordRequired) { $i += 'password NOT required (fix: 3.4)' }
+  if (-not $_.PasswordLastSet) { $i += 'password never set, likely blank (fix: 3.1)' }
+  elseif ($_.PasswordLastSet -lt (Get-Date).AddDays(-90)) { $i += 'password older than 90 days (fix: 3.1)' }
+  if (-not $_.PasswordExpires) { $i += 'password never expires (fix: 3.2)' }
+  if (-not $_.UserMayChangePassword) { $i += 'cannot change password (fix: 3.3)' }
+  [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
+} | Format-Table -AutoSize -Wrap
 ```
 
-☐ **3.6** **Delete saved Windows credentials** (list first, then delete each target).
+☐ **3.6** **Force a user to choose a new password at next login** (optional; new passwords follow the policy).
+
+```powershell
+net user '<user>' /logonpasswordchg:yes
+```
+
+☐ **3.7** **Delete saved Windows credentials** (list first, then delete each target).
 
 ```powershell
 cmdkey /list
