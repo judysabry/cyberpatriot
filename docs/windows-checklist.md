@@ -237,13 +237,48 @@ New-LocalGroup -Name '<group>'
 Add-LocalGroupMember -Group '<group>' -Member '<user>'
 ```
 
-☐ **3.12** **Look for hidden users** (accounts hidden from the login screen).
+☐ **3.12** ⭐ **Remove a user from a group** (any group, e.g. Remote Desktop Users, Backup Operators, or a README group; scored e.g. "X is not a Remote Desktop User member"). List the members first, then remove.
+
+<div class="tabs" markdown="1">
+
+**List members**
+
+```powershell
+Get-LocalGroupMember -Group '<group>'
+```
+
+**Remove user**
+
+```powershell
+Remove-LocalGroupMember -Group '<group>' -Member '<user>'
+Get-LocalGroupMember -Group '<group>'
+```
+
+**Which groups is a user in?**
+
+```powershell
+net user '<user>'
+```
+
+**Domain (Server DC)**
+
+```powershell
+Get-ADGroupMember -Identity '<group>' | Select-Object SamAccountName
+Remove-ADGroupMember -Identity '<group>' -Members '<user>' -Confirm:$false
+```
+
+</div>
+
+- **"Which groups is a user in?"** shows the user's groups under *Local Group Memberships*.
+- If `Get-LocalGroupMember` errors on a group with deleted accounts, use `net localgroup '<group>'` and `net localgroup '<group>' '<user>' /delete` instead.
+
+☐ **3.13** **Look for hidden users** (accounts hidden from the login screen).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -EA 0
 ```
 
-☐ **3.13** **Turn off automatic login** and remove any stored login password.
+☐ **3.14** **Turn off automatic login** and remove any stored login password.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name AutoAdminLogon -Value '0'
