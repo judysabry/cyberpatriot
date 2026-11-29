@@ -115,7 +115,31 @@ Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s
 ipconfig /flushdns
 ```
 
-**5. Test again**
+**5. Other blockers in the image**
+
+```powershell
+Get-NetIPsecRule -PolicyStore ActiveStore -EA 0 | Format-Table DisplayName, Enabled, Action
+netsh ipsec static show policy all
+Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | Select-Object displayName
+Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -EA 0 | Select-Object displayName
+```
+
+- IPsec rules or policies you didn't expect can silently block traffic. Disable them unless the README needs them: `Disable-NetIPsecRule -DisplayName '<rule name>'`
+- A third-party firewall or antivirus (not Windows Defender) can block the internet. Remove it if the README doesn't require it (step 10.4).
+
+**6. VMware / your computer**
+
+```powershell
+Get-Service VMnetDHCP, 'VMware NAT Service' | Format-Table Name, Status
+Start-Service VMnetDHCP, 'VMware NAT Service'
+```
+
+- Run these on **your own computer** (VMware Workstation on Windows, admin PowerShell), not inside the VM. They hand out the VM's IP address in NAT mode.
+- **VM → Settings → Network Adapter:** tick **Connected** and **Connect at power on**, and choose **NAT** (Bridged often fails on school Wi-Fi).
+- Still stuck: **Edit → Virtual Network Editor → Change Settings → Restore Defaults** (Workstation), or reinstall **VMware Tools** in the VM.
+- Check that **your own computer** has internet first.
+
+**7. Test again**
 
 ```powershell
 ipconfig
@@ -134,10 +158,17 @@ Test-NetConnection google.com -Port 443
 | Good IP, but `8.8.8.8` **fails** | Firewall blocking outbound | **Tab 3** |
 | `8.8.8.8` works but `google.com` **fails** | DNS, proxy, or hosts file | **Tab 4** (delete bad hosts lines in Notepad) |
 | Browser works but winget/updates don't | Proxy or winget | **Tab 4**, then step 10.10 → **winget hangs** |
+| Good IP and DNS, but **specific sites or everything fails** with no firewall rules | IPsec rules or third-party security software | **Tab 5** |
+| **Your own computer** has no internet either, or the VM never gets an IP | Host network, VMware NAT/DHCP services, or adapter settings | **Tab 6** |
 
 - Working looks like: **DHCP Enabled: Yes**, IPv4 **192.168.x.x / 172.16.x.x / 10.x.x.x**, a **Default Gateway**, and both tests **True**.
 - If the README gives a **static IP**, set that instead of DHCP.
 - Find `<adapter name>` in `Get-NetAdapter` (often **Ethernet0**).
+
+**Competition network (outside the image):**
+- The scoring client needs **outbound ports 80 and 443** to CyberPatriot's servers. **School filters, firewalls, and proxies** are the most common blocker.
+- Before competition day, ask your coach to run CyberPatriot's **Connection Test** tool on each computer (from the coaches' dashboard). If it fails, contact the CyberPatriot Program Office: cpoc@uscyberpatriot.org.
+- The **scoring report** shows your **connection status**. If the network drops mid-round, **keep working**: progress uploads when it comes back (Rules Book 3006). Have a **phone hotspot** ready as a backup.
 
 ☐ **2.2** ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
 
