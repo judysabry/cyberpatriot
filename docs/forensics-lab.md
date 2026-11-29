@@ -15,7 +15,7 @@ Open an **admin PowerShell** in the practice VM, then copy and paste:
 ```powershell
 $d = [Environment]::GetFolderPath('Desktop')
 New-Item -ItemType Directory -Force -Path 'C:\Users\Public\Documents', 'C:\Users\Public\Pictures', 'C:\ProgramData\Lockers', 'C:\ProgramData\Trophies' | Out-Null
-function New-FQ($n, $q, $ex) { [IO.File]::WriteAllText((Join-Path $d "Practice Forensics Question $n.txt"), "Practice Forensics Question $n`r`n(Forensics Practice Lab)`r`n`r`n$q`r`n`r`nEXAMPLE: $ex`r`n`r`nANSWER: <Type Answer Here>`r`n") }
+function New-FQ($n, $q, $ex) { [IO.File]::WriteAllText((Join-Path $d "Practice Forensics Question $n.txt"), "Practice Forensics Question $n`r`n(Forensics Practice Lab)`r`n`r`n$q`r`n`r`nEXAMPLE: $ex`r`n`r`nANSWER: $([char]60)Type Answer Here>`r`n") }
 [IO.File]::WriteAllText('C:\Users\Public\Documents\cipher.txt', 'Xsncsp tiuk tksgvzgxk epu yivevv wrkxgdw kwkwcekdc!')
 [IO.File]::WriteAllText('C:\Users\Public\Pictures\trophy.txt', 'World Cup 2026 Trophy')
 [IO.File]::WriteAllText('C:\Users\Public\Documents\matchplan.txt', 'Kickoff at 8pm')
@@ -46,6 +46,8 @@ New-FQ 12 'List the members of the group Strikers (one username per line).' 'use
 New-FQ 13 'Who is the owner of C:\Users\Public\Documents\transfer.txt? (username only)' 'Administrator'
 'Lab ready: open the Practice Forensics Question files on the Desktop.'
 ```
+
+*Running it again? Run the cleanup block (step 4) first.*
 
 ## Step 2: answer the questions
 
