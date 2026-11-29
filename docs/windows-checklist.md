@@ -611,12 +611,52 @@ winget list
 winget uninstall --id <Id>
 ```
 
-☐ **7.4** **Uninstall a program winget doesn't know** (runs its own uninstaller).
+☐ **7.4** ⭐ **Uninstall a program from the registry list** (works without winget). Find it, run its uninstaller, then confirm it's gone. ⚠️ Check the README first (e.g. Python may be required).
+
+<div class="tabs" markdown="1">
+
+**1. Find**
 
 ```powershell
-(Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<name>*').UninstallString
+$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
+$app | Format-List DisplayName, UninstallString, QuietUninstallString
 ```
-Run the string it prints, or use `appwiz.cpl`.
+
+**2. Uninstall**
+
+```powershell
+# Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
+Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
+foreach ($a in $app) {
+  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
+  elseif ($a.UninstallString -match 'msiexec') {
+    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
+    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
+  }
+  else { cmd /c $a.UninstallString }
+}
+```
+
+**3. Confirm**
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
+```
+
+**Other ways**
+
+```powershell
+# GUI: Programs and Features
+appwiz.cpl
+# MSI programs
+Get-Package '*<app name>*' | Uninstall-Package -Force
+# Leftover folder after uninstalling
+Remove-Item '<path>' -Recurse -Force
+```
+
+</div>
+
+*Silent switches for EXE uninstallers: add **`/S`** (NSIS) or **`/VERYSILENT`** (Inno Setup). No output in "3. Confirm" = removed; then check the scoring report.*
 
 ☐ **7.5** **Remove Store games and apps.**
 
