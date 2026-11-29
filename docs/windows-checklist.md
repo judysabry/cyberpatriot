@@ -1,7 +1,7 @@
 # CyberPatriot Windows Checklist (CP-XIX, 2026-27 season)
 [← All resources](index.md)
 
-**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: §0–12; §13 is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
+**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: every section except §13, which is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
 
 **How to use:** each step says **what we're doing**, followed by the **PowerShell command** for it (click **Copy**). Run everything in an **admin PowerShell**: `Win+X` → **Terminal (Admin)** / **Windows PowerShell (Admin)**. File and folder commands include **`-Force`** so they also find **hidden and system** items. Add it yourself to any command you write.
 
@@ -9,7 +9,7 @@
 >
 > ⭐ = scored in past official keys · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
 >
-> **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §12 before disabling services.
+> **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
 > **Never touch `C:\CyberPatriot` or the "CCS Client" scoring service.** Don't delete, disable, or exclude them (Rules Book 3011.4.4).
 >
@@ -23,13 +23,13 @@
 
 ☐ **0.2** **Answer the forensics questions first.** Fixes can destroy evidence. See the [Forensics guide](forensics-guide.md).
 
-☐ **0.3** **Start Windows Update now.** It runs in the background (§6).
+☐ **0.3** **Start Windows Update now.** It runs in the background (§2).
 
 ```powershell
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **0.4** **Take a snapshot of the system** (§1). Then work through §2 → §12 in order.
+☐ **0.4** **Take a snapshot of the system** (§1). Then work through the sections in order (§2 → §12, then §14).
 
 ☐ **0.5** **Check the scoring report after every few changes.** If points go **down**, undo the last change.
 
@@ -65,141 +65,189 @@ On a **domain controller**, local-user commands don't work. Use the AD commands 
 
 ---
 
-## 2. Users & Groups
+## 2. Network, Firewall & Windows Update (start early)
 
-☐ **2.1** **List all local users** (compare with the README).
+> Do this section first: check the internet, turn on the firewall, and start Windows Update, which runs in the background while you work on the rest.
+
+☐ **2.1** ⭐ **No internet? Fix blocked outbound traffic** while keeping the firewall ON. Check first, then fix; test at the end.
+
+<div class="tabs" markdown="1">
+
+**Check**
+
+```powershell
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
+Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, DefaultOutboundAction
+$r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
+```
+
+**Fix**
+
+```powershell
+Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
+Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Disable-NetFirewallRule
+Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name DefaultOutboundAction -EA 0 }
+gpupdate /force
+```
+
+**Test**
+
+```powershell
+Test-NetConnection 8.8.8.8
+Test-NetConnection google.com -Port 443
+```
+
+**Other network causes**
+
+```powershell
+ipconfig /all
+Get-NetAdapter | Format-Table Name, Status
+Enable-NetAdapter -Name '<adapter name>'
+Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
+Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
+ipconfig /renew; ipconfig /flushdns
+netsh winhttp show proxy
+```
+
+</div>
+
+*No IPv4 address, or one starting `169.254.x.x`? That's the VM: VMware → Settings → Network Adapter → **Connected** + **NAT** ("Share with my Mac" in Fusion).*
+
+☐ **2.2** ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
+
+```powershell
+Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow -NotifyOnListen True -LogBlocked True -LogAllowed True -LogMaxSizeKilobytes 16384
+```
+
+☐ **2.3** **Remove a policy that forces the firewall off.**
+
+```powershell
+Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
+```
+
+☐ **2.4** **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
+
+```powershell
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
+```
+
+☐ **2.5** **See which program a rule allows.**
+
+```powershell
+Get-NetFirewallRule -DisplayName '<rule name>' | Get-NetFirewallApplicationFilter
+```
+
+☐ **2.6** **Disable a bad rule.**
+
+```powershell
+Disable-NetFirewallRule -DisplayName '<rule name>'
+```
+
+☐ **2.7** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
+
+```powershell
+Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name WUServer,WUStatusServer -EA 0
+Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name NoAutoUpdate -EA 0
+Set-Service wuauserv -StartupType Manual; Set-Service BITS -StartupType Manual
+Start-Service wuauserv, BITS
+```
+
+☐ **2.8** ⭐ **Turn on automatic updates** (auto download and install).
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name NoAutoUpdate -Value 0 -Type DWord
+Set-ItemProperty $p -Name AUOptions -Value 4 -Type DWord
+```
+
+☐ **2.9** ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
+
+```powershell
+Start-Process ms-settings:windowsupdate
+```
+
+---
+
+## 3. Users & Groups
+
+☐ **3.1** **List all local users** (compare with the README).
 
 ```powershell
 Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword
 ```
 
-☐ **2.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (next step).
+☐ **3.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (next step).
 
 ```powershell
 Remove-LocalUser -Name '<user>'
 ```
 
-☐ **2.3** **Disable a user** (safer than deleting).
+☐ **3.3** **Disable a user** (safer than deleting).
 
 ```powershell
 Disable-LocalUser -Name '<user>'
 ```
 
-☐ **2.4** ⭐ **Create a user the README lists but is missing.** It asks for a password.
+☐ **3.4** ⭐ **Create a user the README lists but is missing.** It asks for a password.
 
 ```powershell
 New-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'Password')
 ```
 
-☐ **2.5** ⭐ **Disable the Guest account.**
+☐ **3.5** ⭐ **Disable the Guest account.**
 
 ```powershell
 Disable-LocalUser -Name 'Guest'
 ```
 
-☐ **2.6** **Disable the built-in Administrator** (only if you are NOT logged in as it).
+☐ **3.6** **Disable the built-in Administrator** (only if you are NOT logged in as it).
 
 ```powershell
 Disable-LocalUser -Name 'Administrator'
 ```
 
-☐ **2.7** ⭐ **List administrators** (compare with the README's admin list).
+☐ **3.7** ⭐ **List administrators** (compare with the README's admin list).
 
 ```powershell
 Get-LocalGroupMember -Group 'Administrators'
 ```
 
-☐ **2.8** ⭐ **Remove admin rights from a user who shouldn't have them.**
+☐ **3.8** ⭐ **Remove admin rights from a user who shouldn't have them.**
 
 ```powershell
 Remove-LocalGroupMember -Group 'Administrators' -Member '<user>'
 ```
 
-☐ **2.9** **Give admin rights to a README admin who lacks them.**
+☐ **3.9** **Give admin rights to a README admin who lacks them.**
 
 ```powershell
 Add-LocalGroupMember -Group 'Administrators' -Member '<user>'
 ```
 
-☐ **2.10** **Check other sensitive groups** (Remote Desktop Users, Remote Management Users, Backup Operators, Power Users, Event Log Readers, Guests).
+☐ **3.10** **Check other sensitive groups** (Remote Desktop Users, Remote Management Users, Backup Operators, Power Users, Event Log Readers, Guests).
 
 ```powershell
 'Remote Desktop Users','Remote Management Users','Backup Operators','Power Users','Event Log Readers','Guests' | % { "--- $_"; Get-LocalGroupMember $_ -EA 0 | % Name }
 ```
 
-☐ **2.11** **Create a group / add a user to a group** (from the README).
+☐ **3.11** **Create a group / add a user to a group** (from the README).
 
 ```powershell
 New-LocalGroup -Name '<group>'
 Add-LocalGroupMember -Group '<group>' -Member '<user>'
 ```
 
-☐ **2.12** **Look for hidden users** (accounts hidden from the login screen).
+☐ **3.12** **Look for hidden users** (accounts hidden from the login screen).
 
 ```powershell
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -EA 0
 ```
 
-☐ **2.13** **Turn off automatic login** and remove any stored login password.
+☐ **3.13** **Turn off automatic login** and remove any stored login password.
 
 ```powershell
 Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name AutoAdminLogon -Value '0'
 Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name DefaultPassword -EA 0
-```
-
----
-
-## 3. Passwords
-
-☐ **3.1** ⭐ **Set a strong password for a user** (everyone except yourself). It asks for the password, so length doesn't matter. Write it down.
-
-```powershell
-Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
-```
-
-☐ **3.2** ⭐ **Make passwords expire** (clear "Password never expires") for all users.
-
-```powershell
-Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -PasswordNeverExpires $false }
-```
-
-☐ **3.3** ⭐ **Let users change their password** (clear "User cannot change password").
-
-```powershell
-Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePassword $true }
-```
-
-☐ **3.4** **Require a password on every account.**
-
-```powershell
-Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
-```
-
-☐ **3.5** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 3.1 to 3.4. Windows can't show password length or complexity, so **reset passwords for all users** anyway.
-
-```powershell
-Get-LocalUser | Where-Object Enabled | ForEach-Object {
-  $i = @()
-  if (-not $_.PasswordRequired) { $i += 'password NOT required (fix: 3.4)' }
-  if (-not $_.PasswordLastSet) { $i += 'password never set, likely blank (fix: 3.1)' }
-  elseif ($_.PasswordLastSet -lt (Get-Date).AddDays(-90)) { $i += 'password older than 90 days (fix: 3.1)' }
-  if (-not $_.PasswordExpires) { $i += 'password never expires (fix: 3.2)' }
-  if (-not $_.UserMayChangePassword) { $i += 'cannot change password (fix: 3.3)' }
-  [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
-} | Format-Table -AutoSize -Wrap
-```
-
-☐ **3.6** **Force a user to choose a new password at next login** (optional; new passwords follow the policy).
-
-```powershell
-net user '<user>' /logonpasswordchg:yes
-```
-
-☐ **3.7** **Delete saved Windows credentials** (list first, then delete each target).
-
-```powershell
-cmdkey /list
-cmdkey /delete:<target>
 ```
 
 ---
@@ -254,7 +302,7 @@ secedit /configure /db "$env:TEMP\sec.sdb" /cfg "$env:TEMP\sec.inf" /areas SECUR
 ```
 *(SIDs: `S-1-5-32-544` = Administrators, `-545` = Users, `-546` = Guests. If the README requires RDP for non-admins, don't apply the RDP deny line to them.)*
 
-☐ **4.2** ⭐ **Check all policies** (current value vs recommended). Run these before and after 4.1 to 4.9. Anything marked **FIX** or outside the recommended range needs attention.
+☐ **4.2** ⭐ **Check all policies** (current value vs recommended). Run these before and after the rest of this section. Anything marked **FIX** or outside the recommended range needs attention.
 
 <div class="tabs" markdown="1">
 
@@ -441,9 +489,64 @@ bcdedit /set nx OptOut
 
 ---
 
-## 5. Windows Defender
+## 5. Passwords (after the policy, so new passwords follow it)
 
-☐ **5.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick.
+☐ **5.1** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length or complexity, so **reset passwords for all users** anyway.
+
+```powershell
+Get-LocalUser | Where-Object Enabled | ForEach-Object {
+  $i = @()
+  if (-not $_.PasswordRequired) { $i += 'password NOT required (fix: 5.5)' }
+  if (-not $_.PasswordLastSet) { $i += 'password never set, likely blank (fix: 5.2)' }
+  elseif ($_.PasswordLastSet -lt (Get-Date).AddDays(-90)) { $i += 'password older than 90 days (fix: 5.2)' }
+  if (-not $_.PasswordExpires) { $i += 'password never expires (fix: 5.3)' }
+  if (-not $_.UserMayChangePassword) { $i += 'cannot change password (fix: 5.4)' }
+  [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
+} | Format-Table -AutoSize -Wrap
+```
+
+☐ **5.2** ⭐ **Set a strong password for a user** (everyone except yourself). It asks for the password, so length doesn't matter. Write it down.
+
+```powershell
+Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
+```
+
+☐ **5.3** ⭐ **Make passwords expire** (clear "Password never expires") for all users.
+
+```powershell
+Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -PasswordNeverExpires $false }
+```
+
+☐ **5.4** ⭐ **Let users change their password** (clear "User cannot change password").
+
+```powershell
+Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePassword $true }
+```
+
+☐ **5.5** **Require a password on every account.**
+
+```powershell
+Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
+```
+
+☐ **5.6** **Force a user to choose a new password at next login** (optional; new passwords follow the policy).
+
+```powershell
+net user '<user>' /logonpasswordchg:yes
+```
+
+☐ **5.7** **Delete saved Windows credentials** (list first, then delete each target).
+
+```powershell
+cmdkey /list
+cmdkey /delete:<target>
+```
+
+---
+
+## 6. Windows Defender
+
+☐ **6.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick.
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
@@ -453,19 +556,19 @@ New-Item "$p\Real-Time Protection" -Force | Out-Null
 Set-ItemProperty "$p\Real-Time Protection" -Name DisableRealtimeMonitoring -Value 0 -Type DWord
 ```
 
-☐ **5.2** ⭐ **Turn on real-time protection and the other shields.**
+☐ **6.2** ⭐ **Turn on real-time protection and the other shields.**
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -DisableBlockAtFirstSeen $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
 ```
 
-☐ **5.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips).
+☐ **6.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips).
 
 ```powershell
 Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
 ```
 
-☐ **5.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`.
+☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ Don't remove anything for `C:\CyberPatriot`.
 
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
@@ -473,27 +576,27 @@ Remove-MpPreference -ExclusionExtension '<extension>'
 Remove-MpPreference -ExclusionProcess '<program.exe>'
 ```
 
-☐ **5.5** ⭐ **Server only: install Defender if it's missing** (scored in CP17 Server 2022: "Defender Antivirus Service has been installed"). Restart afterwards.
+☐ **6.5** ⭐ **Server only: install Defender if it's missing** (scored in CP17 Server 2022: "Defender Antivirus Service has been installed"). Restart afterwards.
 
 ```powershell
 Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
 Install-WindowsFeature -Name Windows-Defender
 ```
 
-☐ **5.6** **Update signatures and run a quick scan.**
+☐ **6.6** **Update signatures and run a quick scan.**
 
 ```powershell
 Update-MpSignature
 Start-MpScan -ScanType QuickScan
 ```
 
-☐ **5.7** **Check that Defender is on.**
+☐ **6.7** **Check that Defender is on.**
 
 ```powershell
 Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
 ```
 
-☐ **5.8** **Turn on SmartScreen.**
+☐ **6.8** **Turn on SmartScreen.**
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -501,7 +604,7 @@ Set-ItemProperty $p -Name EnableSmartScreen -Value 1 -Type DWord
 Set-ItemProperty $p -Name ShellSmartScreenLevel -Value 'Warn' -Type String
 ```
 
-☐ **5.9** **Turn on Tamper Protection** (GUI only; this opens the page).
+☐ **6.9** **Turn on Tamper Protection** (GUI only; this opens the page).
 
 ```powershell
 Start-Process windowsdefender://threatsettings
@@ -509,106 +612,492 @@ Start-Process windowsdefender://threatsettings
 
 ---
 
-## 6. Firewall & Updates
+## 7. Critical Services (decide what the README requires before disabling anything)
 
-☐ **6.1** ⭐ **Turn the firewall on for all profiles, block inbound, allow outbound, and log.**
+> **If the README calls a service "critical" or "required": keep it running and harden it.** Never disable or remove it.
+> From 28 official keys: **Remote Desktop** on Server images cost **−5 when disabled in 6 of 7 keys**, and deleting files from a required **SMB share** cost **−5**. **FTP** was the most common service to *disable* when it was **not** required (16 keys).
 
-```powershell
-Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow -NotifyOnListen True -LogBlocked True -LogAllowed True -LogMaxSizeKilobytes 16384
-```
-
-☐ **6.2** **Remove a policy that forces the firewall off.**
+☐ **7.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.3).
 
 ```powershell
-Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
+Get-Service LanmanServer, TermService, ftpsvc, W3SVC, SMTPSVC, DNS, WinRM, sshd, Spooler, Apache* -EA 0 | Format-Table Name, DisplayName, Status, StartType
 ```
 
-☐ **6.3** **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
-
-```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
-```
-
-☐ **6.4** **See which program a rule allows.**
-
-```powershell
-Get-NetFirewallRule -DisplayName '<rule name>' | Get-NetFirewallApplicationFilter
-```
-
-☐ **6.5** **Disable a bad rule.**
-
-```powershell
-Disable-NetFirewallRule -DisplayName '<rule name>'
-```
-
-☐ **6.6** ⭐ **No internet? Fix blocked outbound traffic** while keeping the firewall ON. Check first, then fix; test at the end.
+☐ **7.2** ⭐ **File sharing (SMB).** Make sure required shares work and are secure. ⚠️ Never delete files inside a required share (−5).
 
 <div class="tabs" markdown="1">
 
-**Check**
+**Check it works**
 
 ```powershell
-Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
-Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, DefaultOutboundAction
-$r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
+Set-Service LanmanServer -StartupType Automatic; Start-Service LanmanServer
+Enable-NetFirewallRule -DisplayName 'File and Printer Sharing (SMB-In)'
+Test-NetConnection localhost -Port 445
+net view \\localhost
+Get-ChildItem -Force '\\localhost\<share name>'
 ```
 
-**Fix**
+**Grant access**
 
 ```powershell
-Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
-Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Disable-NetFirewallRule
-Get-ChildItem 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name DefaultOutboundAction -EA 0 }
-gpupdate /force
+Get-SmbShareAccess -Name '<share name>'
+Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -AccessRight Change -Force
+(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
 
-**Test**
+**Harden**
 
 ```powershell
-Test-NetConnection 8.8.8.8
-Test-NetConnection google.com -Port 443
+Set-SmbServerConfiguration -EnableSMB1Protocol $false -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
+Set-SmbShare -Name '<share name>' -EncryptData $true -Force
+auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
+auditpol /set /subcategory:"File Share" /success:enable /failure:enable
 ```
 
-**Other network causes**
+**SMB compression**
 
 ```powershell
-ipconfig /all
-Get-NetAdapter | Format-Table Name, Status
-Enable-NetAdapter -Name '<adapter name>'
-Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
-Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
-ipconfig /renew; ipconfig /flushdns
-netsh winhttp show proxy
+Get-SmbServerConfiguration | Select-Object DisableCompression
+Set-SmbServerConfiguration -DisableCompression $false -Force
+```
+
+- Scored in CP17 Server 2022: "SMB compression is no longer disabled" (Server 2022 / Windows 11 only)
+
+</div>
+
+☐ **7.3** ⭐ **Remote Desktop.** Usually **critical on Server images**. Keep it on and secure it there. On workstations, if the README doesn't require it, turn it off (step 9.4).
+
+<div class="tabs" markdown="1">
+
+**Check it works**
+
+```powershell
+Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -Type DWord
+Set-Service TermService -StartupType Automatic; Start-Service TermService
+Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'
+Test-NetConnection localhost -Port 3389
+```
+
+**Harden**
+
+```powershell
+$p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
+Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
+Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
+Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
+Get-LocalGroupMember 'Remote Desktop Users'
+```
+
+- Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
+
+</div>
+
+☐ **7.4** ⭐ **FTP.** The most common service item: **disable it unless the README requires it.** If it's required, harden it.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service ftpsvc -Force; Set-Service ftpsvc -StartupType Disabled
+```
+
+**Check it works**
+
+```powershell
+Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc
+Enable-NetFirewallRule -DisplayGroup 'FTP Server' -EA 0
+Test-NetConnection localhost -Port 21
+Import-Module WebAdministration; Get-ChildItem IIS:\Sites | Format-Table Name, State, Bindings
+```
+
+**Harden (IIS FTP)**
+
+```powershell
+Import-Module WebAdministration
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $false
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.controlChannelPolicy -Value 1
+Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChannelPolicy -Value 1
+```
+
+- No anonymous login
+- Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
+
+</div>
+
+*FileZilla Server:* open its admin interface, turn off anonymous login, and require TLS. Update it with `winget upgrade`. ⚠️ Don't delete files the README says belong on the FTP server.
+
+☐ **7.5** **Web server (IIS / Apache).** Disable it if it isn't required (World Wide Web Publishing was scored for disabling). If it's required, hide version info and turn off directory listing.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service W3SVC -Force; Set-Service W3SVC -StartupType Disabled
+```
+
+**Check it works**
+
+```powershell
+Set-Service W3SVC -StartupType Automatic; Start-Service W3SVC
+Test-NetConnection localhost -Port 80
+(Invoke-WebRequest http://localhost -UseBasicParsing).StatusCode
+```
+
+**Harden IIS**
+
+```powershell
+Import-Module WebAdministration
+Set-WebConfigurationProperty -PSPath 'IIS:\Sites\<site>' -Filter /system.webServer/directoryBrowse -Name enabled -Value $false
+Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Filter system.webServer/security/requestFiltering -Name removeServerHeader -Value $true
+Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+```
+
+**Harden Apache**
+
+```powershell
+Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName
+notepad '<path to httpd.conf>'
+Get-Service Apache* | Restart-Service
+```
+
+- Scored in CP18 Win11: "Disable Apache server signature". Find httpd.conf, then set ServerSignature Off / ServerTokens Prod
+- In the file: ServerSignature Off   and   ServerTokens Prod   then restart the Apache service:
+
+</div>
+
+☐ **7.6** **DNS Server.** Disable it on images that don't need it (scored in 2 Server 2022 keys). On a domain controller it's required, so harden it instead.
+
+<div class="tabs" markdown="1">
+
+**Not required: disable**
+
+```powershell
+Stop-Service DNS -Force; Set-Service DNS -StartupType Disabled
+```
+
+**Required: harden**
+
+```powershell
+Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
+Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
 ```
 
 </div>
 
-*No IPv4 address, or one starting `169.254.x.x`? That's the VM: VMware → Settings → Network Adapter → **Connected** + **NAT** ("Share with my Mac" in Fusion).*
-
-☐ **6.7** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
+☐ **7.7** **Mail (SMTP).** Disable it unless the README requires it (scored in 2 Server keys).
 
 ```powershell
-Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name WUServer,WUStatusServer -EA 0
-Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' -Name NoAutoUpdate -EA 0
-Set-Service wuauserv -StartupType Manual; Set-Service BITS -StartupType Manual
-Start-Service wuauserv, BITS
+Stop-Service SMTPSVC -Force -EA 0; Set-Service SMTPSVC -StartupType Disabled -EA 0
 ```
 
-☐ **6.8** ⭐ **Turn on automatic updates** (auto download and install).
+☐ **7.8** **Remote management (WinRM).** If it's required, keep it encrypted (scored in CP18 Win11). If it isn't, disable it.
+
+<div class="tabs" markdown="1">
+
+**Required: harden**
 
 ```powershell
-$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
-Set-ItemProperty $p -Name NoAutoUpdate -Value 0 -Type DWord
-Set-ItemProperty $p -Name AUOptions -Value 4 -Type DWord
+$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
+Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
 ```
 
-☐ **6.9** ⭐ **Install Windows updates** (opens Windows Update; click "Check for updates").
+**Not required: disable**
 
 ```powershell
-Start-Process ms-settings:windowsupdate
+Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 ```
 
-☐ **6.10** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
+</div>
+
+---
+
+## 8. Services & Features
+
+☐ **8.1** **Search for a service by keyword** (short name or display name).
+
+```powershell
+Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }
+```
+
+☐ **8.2** **Search services by description or EXE path** (finds backdoors).
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
+```
+
+☐ **8.3** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
+
+<div class="svc-picker" markdown="1">
+
+```powershell
+$svc = 'TlntSvr','ftpsvc','SNMP','SNMPTRAP','RemoteRegistry','RemoteAccess','SSDPSRV','upnphost','WebClient','SharedAccess','simptcp','RpcLocator','Fax'
+foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0; Set-Service $s -StartupType Disabled; "disabled $s" } }
+```
+
+</div>
+
+☐ **8.4** **Disable one service.**
+
+```powershell
+Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
+```
+
+☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+
+```powershell
+Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
+'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
+```
+*(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
+
+☐ **8.6** **Find services running from unusual folders** (not Windows or Program Files).
+
+```powershell
+Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
+```
+⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
+
+☐ **8.7** **Delete a malicious service** (after forensics).
+
+```powershell
+Stop-Service '<name>' -Force; sc.exe delete '<name>'
+```
+
+☐ **8.8** ⭐ **Turn off SMBv1.**
+
+```powershell
+Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
+Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
+```
+
+☐ **8.9** **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
+
+```powershell
+'TelnetClient','TFTP','SimpleTCP','MicrosoftWindowsPowerShellV2Root','MicrosoftWindowsPowerShellV2' | % { Disable-WindowsOptionalFeature -Online -FeatureName $_ -NoRestart -EA 0 }
+```
+
+☐ **8.10** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
+
+```powershell
+Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName
+Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
+```
+
+---
+
+## 9. Shares & Remote Access
+
+☐ **9.1** ⭐ **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+
+```powershell
+Get-SmbShare | Select-Object Name, Path, Description
+```
+
+☐ **9.2** ⭐ **Remove an unauthorized share.** Pick a tab: use the share's **Name** (hidden shares end in **`$`**, so include it and keep the single quotes, e.g. `'secret$'`), or the folder **Path** from 9.1.
+
+<div class="tabs" markdown="1">
+
+**By share name**
+
+```powershell
+Remove-SmbShare -Name '<share name>' -Force
+```
+
+**By folder path**
+
+```powershell
+Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
+```
+
+</div>
+
+☐ **9.3** **Check who can access a required share, and remove Everyone.**
+
+```powershell
+Get-SmbShareAccess -Name '<share name>'
+Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+```
+
+☐ **9.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
+
+```powershell
+Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -Type DWord
+Disable-NetFirewallRule -DisplayGroup 'Remote Desktop'
+```
+
+☐ **9.5** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
+
+```powershell
+$p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
+Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
+Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
+Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
+```
+
+☐ **9.6** **Turn off Remote Assistance.**
+
+```powershell
+Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
+```
+
+☐ **9.7** **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
+Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
+```
+
+☐ **9.8** **Check DNS servers** (malicious DNS).
+
+```powershell
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+```
+
+---
+
+## 10. Software & App Updates (remove bad apps first, then update the rest)
+
+☐ **10.1** **List all installed programs.** The **winget** tab shows the **Id** to use with `winget upgrade/uninstall --id`. The **registry** tab also finds programs hidden from Control Panel and winget.
+
+<div class="tabs" markdown="1">
+
+**With winget Ids**
+
+```powershell
+winget list --source winget
+winget list
+```
+
+- "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
+
+**Registry list (finds hidden programs)**
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher, @{n='Key (winget ARP Id)';e={$_.PSChildName}} -AutoSize
+```
+
+</div>
+
+*A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 10.4.*
+
+☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+```
+*(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
+
+☐ **10.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
+
+```powershell
+winget list --name <app name>
+winget uninstall --id "<Id>" --source winget
+```
+*Id cut off with `…`? Maximize the PowerShell window and run it again. Ids like `ARP\Machine\X64\{…}` still work for **uninstall** (keep the quotes). If the program isn't listed or winget hangs, use step 10.4.*
+
+☐ **10.4** ⭐ **Uninstall a program from the registry list** (works without winget). Find it, run its uninstaller, then confirm it's gone. ⚠️ Check the README first (e.g. Python may be required).
+
+<div class="tabs" markdown="1">
+
+**1. Find**
+
+```powershell
+$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
+$app | Format-List DisplayName, UninstallString, QuietUninstallString
+```
+
+**2. Uninstall**
+
+```powershell
+Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
+foreach ($a in $app) {
+  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
+  elseif ($a.UninstallString -match 'msiexec') {
+    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
+    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
+  }
+  else { cmd /c $a.UninstallString }
+}
+```
+
+- Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
+
+**3. Confirm**
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
+```
+
+**Run the string yourself**
+
+```powershell
+& "<path to uninstaller.exe>"
+msiexec /x '<GUID with braces>'
+```
+
+- Easiest: copy the **UninstallString**, press **Win+R**, paste it, and press **Enter**.
+- MsiExec strings: change **/I** to **/x** and keep the **\{GUID\}** (add /qn for silent).
+- Quoted path: put **&** in front in PowerShell. Add options (e.g. /SILENT) after the closing quote.
+- "File not found": the program is already removed and only its leftover registry entry remains.
+
+**Other ways**
+
+```powershell
+appwiz.cpl
+Get-Package '*<app name>*' | Uninstall-Package -Force
+Remove-Item '<path>' -Recurse -Force
+```
+
+- GUI: Programs and Features
+- MSI programs
+- Leftover folder after uninstalling
+
+</div>
+
+*Silent switches for EXE uninstallers: add **`/S`** (NSIS) or **`/VERYSILENT`** (Inno Setup). No output in "3. Confirm" = removed; then check the scoring report.*
+
+☐ **10.5** **Remove Store games and apps.**
+
+```powershell
+Get-AppxPackage | Select-Object Name
+Get-AppxPackage '*<name>*' | Remove-AppxPackage
+```
+
+☐ **10.6** ⭐ **Firefox: install updates automatically** (scored in a key). Removes a policy that blocks updates.
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Remove-ItemProperty $p -Name DisableAppUpdate -EA 0
+Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
+```
+Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
+
+☐ **10.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (both scored in a practice image).
+
+```powershell
+$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
+Set-ItemProperty $p -Name HttpsOnlyMode -Value 'force_enabled' -Type String
+New-Item "$p\PopupBlocking" -Force | Out-Null
+Set-ItemProperty "$p\PopupBlocking" -Name Default -Value 1 -Type DWord
+```
+
+- Also set it in Firefox itself: **Settings → Privacy & Security → HTTPS-Only Mode → Enable in all windows**, and **Permissions → Block pop-up windows** ✔. Then restart Firefox.
+
+☐ **10.8** **Check proxy settings** (malware often sets one).
+
+```powershell
+netsh winhttp show proxy
+Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
+```
+
+☐ **10.9** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
+
+☐ **10.10** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
 
 <div class="tabs" markdown="1">
 
@@ -705,7 +1194,98 @@ Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
 If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? See the **[No winget]** tab: use the app's own updater or its official installer. Don't uninstall first; install over the old version.
 
-☐ **6.11** **Repair tampered system files.**
+---
+
+## 11. Backdoors & Persistence
+
+☐ **11.1** ⭐ **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
+
+```powershell
+'sethc','utilman','osk','magnify','narrator','displayswitch' | % { Get-AuthenticodeSignature "C:\Windows\System32\$_.exe" | Select-Object Path, Status }
+```
+If one isn't `Valid`, repair it with `sfc /scannow`.
+
+☐ **11.2** ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
+
+```powershell
+Get-ChildItem -Force 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
+```
+
+☐ **11.3** **Remove a Debugger hijack.**
+
+```powershell
+Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<program.exe>' -Name Debugger
+```
+
+☐ **11.4** **Check that Winlogon is normal** (Shell = `explorer.exe`, Userinit = `C:\Windows\system32\userinit.exe,`).
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
+```
+
+☐ **11.5** ⭐ **List startup programs** (Run / RunOnce keys).
+
+```powershell
+'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | Select-Object * -ExcludeProperty PS* }
+```
+
+☐ **11.6** **Remove a startup entry.**
+
+```powershell
+Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name '<entry name>'
+```
+
+☐ **11.7** **List the startup folders.**
+
+```powershell
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
+```
+
+☐ **11.8** ⭐ **List non-Microsoft scheduled tasks** and what they run.
+
+```powershell
+Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+```
+
+☐ **11.9** **Delete a malicious scheduled task.**
+
+```powershell
+Unregister-ScheduledTask -TaskName '<name>' -Confirm:$false
+```
+
+☐ **11.10** ⭐ **Find programs listening on ports** (nc.exe, unknown EXEs).
+
+```powershell
+Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Sort-Object LocalPort
+```
+
+☐ **11.11** **Kill a malicious process** (then delete its file and whatever starts it).
+
+```powershell
+Stop-Process -Id <PID> -Force
+```
+
+☐ **11.12** **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
+
+```powershell
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System' -Name DisableTaskMgr,DisableRegistryTools -EA 0
+Remove-ItemProperty 'HKCU:\Software\Policies\Microsoft\Windows\System' -Name DisableCMD -EA 0
+Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Name NoControlPanel -EA 0
+```
+
+☐ **11.13** **Check that AppInit_DLLs is empty** (a DLL-injection backdoor).
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | Select-Object AppInit_DLLs, LoadAppInit_DLLs
+```
+
+☐ **11.14** **Check PowerShell profiles** (they run on every launch).
+
+```powershell
+$PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | % { "--- $_"; Get-Content -Force $_ }
+```
+
+☐ **11.15** **Repair tampered system files.**
 
 ```powershell
 sfc /scannow
@@ -714,362 +1294,58 @@ DISM /Online /Cleanup-Image /RestoreHealth
 
 ---
 
-## 7. Software
+## 12. Files
 
-☐ **7.1** **List all installed programs.** The **winget** tab shows the **Id** to use with `winget upgrade/uninstall --id`. The **registry** tab also finds programs hidden from Control Panel and winget.
-
-<div class="tabs" markdown="1">
-
-**With winget Ids**
-
-```powershell
-winget list --source winget
-winget list
-```
-
-- "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
-
-**Registry list (finds hidden programs)**
-
-```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher, @{n='Key (winget ARP Id)';e={$_.PSChildName}} -AutoSize
-```
-
-</div>
-
-*A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 7.4.*
-
-☐ **7.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
-
-```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
-```
-*(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
-
-☐ **7.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
-
-```powershell
-winget list --name <app name>
-winget uninstall --id "<Id>" --source winget
-```
-*Id cut off with `…`? Maximize the PowerShell window and run it again. Ids like `ARP\Machine\X64\{…}` still work for **uninstall** (keep the quotes). If the program isn't listed or winget hangs, use step 7.4.*
-
-☐ **7.4** ⭐ **Uninstall a program from the registry list** (works without winget). Find it, run its uninstaller, then confirm it's gone. ⚠️ Check the README first (e.g. Python may be required).
-
-<div class="tabs" markdown="1">
-
-**1. Find**
-
-```powershell
-$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
-$app | Format-List DisplayName, UninstallString, QuietUninstallString
-```
-
-**2. Uninstall**
-
-```powershell
-Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
-foreach ($a in $app) {
-  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
-  elseif ($a.UninstallString -match 'msiexec') {
-    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
-    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
-  }
-  else { cmd /c $a.UninstallString }
-}
-```
-
-- Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
-
-**3. Confirm**
-
-```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
-```
-
-**Run the string yourself**
-
-```powershell
-& "<path to uninstaller.exe>"
-msiexec /x '<GUID with braces>'
-```
-
-- Easiest: copy the **UninstallString**, press **Win+R**, paste it, and press **Enter**.
-- MsiExec strings: change **/I** to **/x** and keep the **\{GUID\}** (add /qn for silent).
-- Quoted path: put **&** in front in PowerShell. Add options (e.g. /SILENT) after the closing quote.
-- "File not found": the program is already removed and only its leftover registry entry remains.
-
-**Other ways**
-
-```powershell
-appwiz.cpl
-Get-Package '*<app name>*' | Uninstall-Package -Force
-Remove-Item '<path>' -Recurse -Force
-```
-
-- GUI: Programs and Features
-- MSI programs
-- Leftover folder after uninstalling
-
-</div>
-
-*Silent switches for EXE uninstallers: add **`/S`** (NSIS) or **`/VERYSILENT`** (Inno Setup). No output in "3. Confirm" = removed; then check the scoring report.*
-
-☐ **7.5** **Remove Store games and apps.**
-
-```powershell
-Get-AppxPackage | Select-Object Name
-Get-AppxPackage '*<name>*' | Remove-AppxPackage
-```
-
-☐ **7.6** ⭐ **Firefox: install updates automatically** (scored in a key). Removes a policy that blocks updates.
-
-```powershell
-$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
-Remove-ItemProperty $p -Name DisableAppUpdate -EA 0
-Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
-```
-Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
-
-☐ **7.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (both scored in a practice image).
-
-```powershell
-$p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
-Set-ItemProperty $p -Name HttpsOnlyMode -Value 'force_enabled' -Type String
-New-Item "$p\PopupBlocking" -Force | Out-Null
-Set-ItemProperty "$p\PopupBlocking" -Name Default -Value 1 -Type DWord
-```
-
-- Also set it in Firefox itself: **Settings → Privacy & Security → HTTPS-Only Mode → Enable in all windows**, and **Permissions → Block pop-up windows** ✔. Then restart Firefox.
-
-☐ **7.8** **Check proxy settings** (malware often sets one).
-
-```powershell
-netsh winhttp show proxy
-Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
-```
-
-☐ **7.9** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
-
----
-
-## 8. Services & Features
-
-☐ **8.1** **Search for a service by keyword** (short name or display name).
-
-```powershell
-Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }
-```
-
-☐ **8.2** **Search services by description or EXE path** (finds backdoors).
-
-```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
-```
-
-☐ **8.3** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
-
-<div class="svc-picker" markdown="1">
-
-```powershell
-$svc = 'TlntSvr','ftpsvc','SNMP','SNMPTRAP','RemoteRegistry','RemoteAccess','SSDPSRV','upnphost','WebClient','SharedAccess','simptcp','RpcLocator','Fax'
-foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0; Set-Service $s -StartupType Disabled; "disabled $s" } }
-```
-
-</div>
-
-☐ **8.4** **Disable one service.**
-
-```powershell
-Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
-```
-
-☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
-
-```powershell
-Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
-'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
-```
-*(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
-
-☐ **8.6** **Find services running from unusual folders** (not Windows or Program Files).
-
-```powershell
-Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
-```
-⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
-
-☐ **8.7** **Delete a malicious service** (after forensics).
-
-```powershell
-Stop-Service '<name>' -Force; sc.exe delete '<name>'
-```
-
-☐ **8.8** ⭐ **Turn off SMBv1.**
-
-```powershell
-Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
-Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
-```
-
-☐ **8.9** **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
-
-```powershell
-'TelnetClient','TFTP','SimpleTCP','MicrosoftWindowsPowerShellV2Root','MicrosoftWindowsPowerShellV2' | % { Disable-WindowsOptionalFeature -Online -FeatureName $_ -NoRestart -EA 0 }
-```
-
-☐ **8.10** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
-
-```powershell
-Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName
-Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
-```
-
----
-
-## 9. Backdoors & Persistence
-
-☐ **9.1** ⭐ **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
-
-```powershell
-'sethc','utilman','osk','magnify','narrator','displayswitch' | % { Get-AuthenticodeSignature "C:\Windows\System32\$_.exe" | Select-Object Path, Status }
-```
-If one isn't `Valid`, repair it with `sfc /scannow`.
-
-☐ **9.2** ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
-
-```powershell
-Get-ChildItem -Force 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
-```
-
-☐ **9.3** **Remove a Debugger hijack.**
-
-```powershell
-Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<program.exe>' -Name Debugger
-```
-
-☐ **9.4** **Check that Winlogon is normal** (Shell = `explorer.exe`, Userinit = `C:\Windows\system32\userinit.exe,`).
-
-```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
-```
-
-☐ **9.5** ⭐ **List startup programs** (Run / RunOnce keys).
-
-```powershell
-'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | Select-Object * -ExcludeProperty PS* }
-```
-
-☐ **9.6** **Remove a startup entry.**
-
-```powershell
-Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name '<entry name>'
-```
-
-☐ **9.7** **List the startup folders.**
-
-```powershell
-Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
-```
-
-☐ **9.8** ⭐ **List non-Microsoft scheduled tasks** and what they run.
-
-```powershell
-Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
-```
-
-☐ **9.9** **Delete a malicious scheduled task.**
-
-```powershell
-Unregister-ScheduledTask -TaskName '<name>' -Confirm:$false
-```
-
-☐ **9.10** ⭐ **Find programs listening on ports** (nc.exe, unknown EXEs).
-
-```powershell
-Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Sort-Object LocalPort
-```
-
-☐ **9.11** **Kill a malicious process** (then delete its file and whatever starts it).
-
-```powershell
-Stop-Process -Id <PID> -Force
-```
-
-☐ **9.12** **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
-
-```powershell
-Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System' -Name DisableTaskMgr,DisableRegistryTools -EA 0
-Remove-ItemProperty 'HKCU:\Software\Policies\Microsoft\Windows\System' -Name DisableCMD -EA 0
-Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' -Name NoControlPanel -EA 0
-```
-
-☐ **9.13** **Check that AppInit_DLLs is empty** (a DLL-injection backdoor).
-
-```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | Select-Object AppInit_DLLs, LoadAppInit_DLLs
-```
-
-☐ **9.14** **Check PowerShell profiles** (they run on every launch).
-
-```powershell
-$PROFILE.AllUsersAllHosts, $PROFILE.CurrentUserAllHosts | ? { Test-Path $_ } | % { "--- $_"; Get-Content -Force $_ }
-```
-
----
-
-## 10. Files
-
-☐ **10.1** ⭐ **Find prohibited media** (delete after forensics, if the README prohibits it).
+☐ **12.1** ⭐ **Find prohibited media** (delete after forensics, if the README prohibits it).
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.flac,*.aac,*.m4a,*.ogg,*.wma,*.avi,*.mov,*.mkv,*.wmv | Select-Object FullName, Length
 ```
 
-☐ **10.2** **Delete a file.**
+☐ **12.2** **Delete a file.**
 
 ```powershell
 Remove-Item '<path>' -Force
 ```
 
-☐ **10.3** **Find files with passwords or sensitive data**, including **hidden files with credit card numbers** (the second command finds 13 to 16 digit numbers; scored in a practice image). Text files only; open Office files by hand.
+☐ **12.3** **Find files with passwords or sensitive data**, including **hidden files with credit card numbers** (the second command finds 13 to 16 digit numbers; scored in a practice image). Text files only; open Office files by hand.
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml,*.json | Select-String -Pattern '\b(?:\d[ -]?){13,16}\b' -List | Select-Object Path, Line
 ```
 
-☐ **10.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
+☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
 
 ```powershell
 Get-ChildItem C:\Users, C:\ProgramData, 'C:\Program Files', 'C:\Program Files (x86)' -Recurse -Force -File -EA 0 -Include *brutus*,*metasploit*,*shellshock*,*exploit*,*nmap*,*wireshark*,*cain*,*hashcat*,*hydra*,*ophcrack*,*mimikatz*,*netcat*,*keylog*,*ripper*,*crack* | Select-Object FullName, Length
 ```
 
-☐ **10.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
+☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
 
 ```powershell
 Get-ChildItem C:\ -Recurse -Force -EA 0 -Include nc.exe,ncat.exe,netcat*.exe,mimikatz*,psexec* | Select-Object FullName
 ```
 
-☐ **10.6** **Find scripts in user and temp folders.**
+☐ **12.6** **Find scripts in user and temp folders.**
 
 ```powershell
 Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -Force -File -EA 0 -Include *.ps1,*.bat,*.vbs,*.hta,*.exe | ? FullName -notmatch 'AppData\\Local\\Microsoft' | Select-Object FullName, CreationTime
 ```
 
-☐ **10.7** **Check permissions on a folder** (no Everyone / Users Full Control).
+☐ **12.7** **Check permissions on a folder** (no Everyone / Users Full Control).
 
 ```powershell
 (Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
 
-☐ **10.8** **Remove "Everyone" from a folder's permissions.**
+☐ **12.8** **Remove "Everyone" from a folder's permissions.**
 
 ```powershell
 icacls '<path>' /remove:g Everyone
 ```
 
-☐ **10.9** ⭐ **Stop a specific user from writing to a folder** (scored: "User X can't write to the folder"). Check first, then pick a tab.
+☐ **12.9** ⭐ **Stop a specific user from writing to a folder** (scored: "User X can't write to the folder"). Check first, then pick a tab.
 
 <div class="tabs" markdown="1">
 
@@ -1096,287 +1372,13 @@ icacls '<path>' /deny '<user>:(OI)(CI)W'
 
 - If the user gets write access through a **group** (e.g. Users or Everyone), removing them alone won't help. Use **Deny write**, or fix the group's permission.
 
-☐ **10.10** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
+☐ **12.10** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
 notepad C:\Windows\System32\drivers\etc\hosts
 ipconfig /flushdns
 ```
-
----
-
-## 11. Shares & Remote Access
-
-☐ **11.1** ⭐ **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
-
-```powershell
-Get-SmbShare | Select-Object Name, Path, Description
-```
-
-☐ **11.2** ⭐ **Remove an unauthorized share.** Pick a tab: use the share's **Name** (hidden shares end in **`$`**, so include it and keep the single quotes, e.g. `'secret$'`), or the folder **Path** from 11.1.
-
-<div class="tabs" markdown="1">
-
-**By share name**
-
-```powershell
-Remove-SmbShare -Name '<share name>' -Force
-```
-
-**By folder path**
-
-```powershell
-Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
-```
-
-</div>
-
-☐ **11.3** **Check who can access a required share, and remove Everyone.**
-
-```powershell
-Get-SmbShareAccess -Name '<share name>'
-Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
-```
-
-☐ **11.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
-
-```powershell
-Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -Type DWord
-Disable-NetFirewallRule -DisplayGroup 'Remote Desktop'
-```
-
-☐ **11.5** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
-
-```powershell
-$p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
-Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
-Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
-Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
-```
-
-☐ **11.6** **Turn off Remote Assistance.**
-
-```powershell
-Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
-```
-
-☐ **11.7** **Make WinRM refuse unencrypted traffic and basic auth** (scored in the CP18 Win11 key).
-
-```powershell
-$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
-Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
-Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
-```
-
-☐ **11.8** **Check DNS servers** (malicious DNS).
-
-```powershell
-Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
-```
-
----
-
-## 12. Critical Services (README-required)
-
-> **If the README calls a service "critical" or "required": keep it running and harden it.** Never disable or remove it.
-> From 28 official keys: **Remote Desktop** on Server images cost **−5 when disabled in 6 of 7 keys**, and deleting files from a required **SMB share** cost **−5**. **FTP** was the most common service to *disable* when it was **not** required (16 keys).
-
-☐ **12.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.3).
-
-```powershell
-Get-Service LanmanServer, TermService, ftpsvc, W3SVC, SMTPSVC, DNS, WinRM, sshd, Spooler, Apache* -EA 0 | Format-Table Name, DisplayName, Status, StartType
-```
-
-☐ **12.2** ⭐ **File sharing (SMB).** Make sure required shares work and are secure. ⚠️ Never delete files inside a required share (−5).
-
-<div class="tabs" markdown="1">
-
-**Check it works**
-
-```powershell
-Set-Service LanmanServer -StartupType Automatic; Start-Service LanmanServer
-Enable-NetFirewallRule -DisplayName 'File and Printer Sharing (SMB-In)'
-Test-NetConnection localhost -Port 445
-net view \\localhost
-Get-ChildItem -Force '\\localhost\<share name>'
-```
-
-**Grant access**
-
-```powershell
-Get-SmbShareAccess -Name '<share name>'
-Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
-Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -AccessRight Change -Force
-(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
-```
-
-**Harden**
-
-```powershell
-Set-SmbServerConfiguration -EnableSMB1Protocol $false -RequireSecuritySignature $true -EnableSecuritySignature $true -Force
-Set-SmbShare -Name '<share name>' -EncryptData $true -Force
-auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
-auditpol /set /subcategory:"File Share" /success:enable /failure:enable
-```
-
-**SMB compression**
-
-```powershell
-Get-SmbServerConfiguration | Select-Object DisableCompression
-Set-SmbServerConfiguration -DisableCompression $false -Force
-```
-
-- Scored in CP17 Server 2022: "SMB compression is no longer disabled" (Server 2022 / Windows 11 only)
-
-</div>
-
-☐ **12.3** ⭐ **Remote Desktop.** Usually **critical on Server images**. Keep it on and secure it there. On workstations, if the README doesn't require it, turn it off (step 11.4).
-
-<div class="tabs" markdown="1">
-
-**Check it works**
-
-```powershell
-Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -Type DWord
-Set-Service TermService -StartupType Automatic; Start-Service TermService
-Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'
-Test-NetConnection localhost -Port 3389
-```
-
-**Harden**
-
-```powershell
-$p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
-Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
-Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
-Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
-Get-LocalGroupMember 'Remote Desktop Users'
-```
-
-- Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
-
-</div>
-
-☐ **12.4** ⭐ **FTP.** The most common service item: **disable it unless the README requires it.** If it's required, harden it.
-
-<div class="tabs" markdown="1">
-
-**Not required: disable**
-
-```powershell
-Stop-Service ftpsvc -Force; Set-Service ftpsvc -StartupType Disabled
-```
-
-**Check it works**
-
-```powershell
-Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc
-Enable-NetFirewallRule -DisplayGroup 'FTP Server' -EA 0
-Test-NetConnection localhost -Port 21
-Import-Module WebAdministration; Get-ChildItem IIS:\Sites | Format-Table Name, State, Bindings
-```
-
-**Harden (IIS FTP)**
-
-```powershell
-Import-Module WebAdministration
-Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.authentication.anonymousAuthentication.enabled -Value $false
-Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.controlChannelPolicy -Value 1
-Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChannelPolicy -Value 1
-```
-
-- No anonymous login
-- Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
-
-</div>
-
-*FileZilla Server:* open its admin interface, turn off anonymous login, and require TLS. Update it with `winget upgrade`. ⚠️ Don't delete files the README says belong on the FTP server.
-
-☐ **12.5** **Web server (IIS / Apache).** Disable it if it isn't required (World Wide Web Publishing was scored for disabling). If it's required, hide version info and turn off directory listing.
-
-<div class="tabs" markdown="1">
-
-**Not required: disable**
-
-```powershell
-Stop-Service W3SVC -Force; Set-Service W3SVC -StartupType Disabled
-```
-
-**Check it works**
-
-```powershell
-Set-Service W3SVC -StartupType Automatic; Start-Service W3SVC
-Test-NetConnection localhost -Port 80
-(Invoke-WebRequest http://localhost -UseBasicParsing).StatusCode
-```
-
-**Harden IIS**
-
-```powershell
-Import-Module WebAdministration
-Set-WebConfigurationProperty -PSPath 'IIS:\Sites\<site>' -Filter /system.webServer/directoryBrowse -Name enabled -Value $false
-Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Filter system.webServer/security/requestFiltering -Name removeServerHeader -Value $true
-Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
-```
-
-**Harden Apache**
-
-```powershell
-Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName
-notepad '<path to httpd.conf>'
-Get-Service Apache* | Restart-Service
-```
-
-- Scored in CP18 Win11: "Disable Apache server signature". Find httpd.conf, then set ServerSignature Off / ServerTokens Prod
-- In the file: ServerSignature Off   and   ServerTokens Prod   then restart the Apache service:
-
-</div>
-
-☐ **12.6** **DNS Server.** Disable it on images that don't need it (scored in 2 Server 2022 keys). On a domain controller it's required, so harden it instead.
-
-<div class="tabs" markdown="1">
-
-**Not required: disable**
-
-```powershell
-Stop-Service DNS -Force; Set-Service DNS -StartupType Disabled
-```
-
-**Required: harden**
-
-```powershell
-Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
-Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
-```
-
-</div>
-
-☐ **12.7** **Mail (SMTP).** Disable it unless the README requires it (scored in 2 Server keys).
-
-```powershell
-Stop-Service SMTPSVC -Force -EA 0; Set-Service SMTPSVC -StartupType Disabled -EA 0
-```
-
-☐ **12.8** **Remote management (WinRM).** If it's required, keep it encrypted (scored in CP18 Win11). If it isn't, disable it.
-
-<div class="tabs" markdown="1">
-
-**Required: harden**
-
-```powershell
-$p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
-Set-ItemProperty $p -Name AllowUnencryptedTraffic -Value 0 -Type DWord
-Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
-```
-
-**Not required: disable**
-
-```powershell
-Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
-```
-
-</div>
 
 ---
 
