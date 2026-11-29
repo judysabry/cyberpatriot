@@ -470,3 +470,44 @@ document.addEventListener('DOMContentLoaded', function () {
     build();
   });
 });
+
+// "Sections" menu button in the bottom toolbar: jump to any section
+document.addEventListener('DOMContentLoaded', function () {
+  var bar = document.querySelector('.floatbar');
+  var heads = Array.prototype.filter.call(document.querySelectorAll('h2'), function (h) { return !h.closest('blockquote'); });
+  if (!bar || heads.length < 2) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'sec-wrap';
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'fb-btn'; btn.textContent = '☰ Sections';
+  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+  var menu = document.createElement('nav');
+  menu.className = 'sec-menu'; menu.hidden = true;
+  var title = document.createElement('div'); title.className = 'sec-title'; title.textContent = 'Jump to section';
+  menu.appendChild(title);
+  var top = document.createElement('a'); top.href = '#'; top.textContent = '↑ Top of page';
+  top.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); close(); });
+  menu.appendChild(top);
+  heads.forEach(function (h) {
+    if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.trim();
+    a.addEventListener('click', function () { close(); });
+    menu.appendChild(a);
+  });
+  function open() { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); highlight(); }
+  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  function highlight() {
+    var cur = null;
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top < 120) cur = h; });
+    Array.prototype.forEach.call(menu.querySelectorAll('a'), function (a) {
+      a.classList.toggle('current', !!cur && a.getAttribute('href') === '#' + cur.id);
+    });
+  }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) open(); else close(); });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  wrap.appendChild(menu); wrap.appendChild(btn);
+  bar.insertBefore(wrap, bar.firstChild);
+});
