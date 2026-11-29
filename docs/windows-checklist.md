@@ -81,18 +81,28 @@ Test-NetConnection 8.8.8.8
 Test-NetConnection google.com -Port 443
 ```
 
-**2. DHCP (169.254 / no IP)**
+**2a. DHCP service (try first)**
 
 ```powershell
 Get-Service Dhcp | Format-Table Name, Status, StartType
 Set-Service Dhcp -StartupType Automatic; Start-Service Dhcp
-Get-NetAdapter | Format-Table Name, Status
+ipconfig /renew
+```
+
+- Often this alone fixes it. Run **7. Test again**. Still **169.254**? Go to **2b**.
+
+**2b. DHCP on the adapter**
+
+```powershell
+Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
 Enable-NetAdapter -Name '<adapter name>'
 Set-NetIPInterface -InterfaceAlias '<adapter name>' -Dhcp Enabled
 Set-DnsClientServerAddress -InterfaceAlias '<adapter name>' -ResetServerAddresses
 Restart-NetAdapter -Name '<adapter name>'
 ipconfig /renew
 ```
+
+- **adapter name** = the **Name** column from the first line (often **Ethernet0**). Type it in the fill-in box.
 
 **3. Firewall blocking**
 
@@ -153,8 +163,8 @@ Test-NetConnection google.com -Port 443
 
 | You see | Cause | Go to |
 |---|---|---|
-| **DHCP Enabled: No** and IPv4 **169.254.x.x**, or no IPv4, or no Default Gateway | DHCP is off inside Windows (adapter or DHCP Client service) | **Tab 2** |
-| Still **169.254** after tab 2 | The VM's network adapter | VMware → VM **Settings → Network Adapter → Connected + NAT** ("Share with my Mac" in Fusion), then `ipconfig /renew` |
+| **DHCP Enabled: No** and IPv4 **169.254.x.x**, or no IPv4, or no Default Gateway | DHCP is off inside Windows | **Tab 2a** (service), then **2b** (adapter) |
+| Still **169.254** after 2a and 2b | The VM's network adapter | VMware → VM **Settings → Network Adapter → Connected + NAT** ("Share with my Mac" in Fusion), then `ipconfig /renew` |
 | Good IP, but `8.8.8.8` **fails** | Firewall blocking outbound | **Tab 3** |
 | `8.8.8.8` works but `google.com` **fails** | DNS, proxy, or hosts file | **Tab 4** (delete bad hosts lines in Notepad) |
 | Browser works but winget/updates don't | Proxy or winget | **Tab 4**, then step 10.10 → **winget hangs** |
