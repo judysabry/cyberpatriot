@@ -117,6 +117,13 @@ document.addEventListener('DOMContentLoaded', function () {
     try { document.execCommand('copy'); } finally { t.remove(); }
     return Promise.resolve();
   }
+  // Trim whitespace/newlines and strip one pair of surrounding quotes ("C:\path" from "Copy as path")
+  function clean(v) {
+    v = v.replace(/^\s+|\s+$/g, '');
+    var m = v.match(/^(["'\u201C\u2018])([\s\S]*)(["'\u201D\u2019])$/);
+    if (m) v = m[2].replace(/^\s+|\s+$/g, '');
+    return v;
+  }
   function btn(text, cls) { var b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ph-btn'; b.textContent = text; return b; }
   function plainOnlySupported() { try { var d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; } catch (e) { return false; } }
 
@@ -146,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
         PH.lastIndex = 0;
         while ((mm = PH.exec(original))) {
           html += esc(original.slice(last, mm.index));
-          var v = inputs[mm[1]].value;
+          var v = clean(inputs[mm[1]].value);
           html += v ? '<span class="ph-val">' + esc(v) + '</span>' : '<span class="ph-empty">' + esc(mm[0]) + '</span>';
           last = PH.lastIndex;
         }
@@ -184,6 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
           var inp = document.createElement('input');
           inp.type = 'text'; inp.placeholder = n; inp.spellcheck = false; inp.autocomplete = 'off';
           inp.addEventListener('input', function () { render(); pre.classList.add('edited'); });
+          inp.addEventListener('paste', function () { setTimeout(function () { inp.value = clean(inp.value); render(); }, 0); });
+          inp.addEventListener('blur', function () { var c = clean(inp.value); if (c !== inp.value) { inp.value = c; render(); } });
           inputs[n] = inp;
           lab.appendChild(s); lab.appendChild(inp); bar.appendChild(lab);
         });
