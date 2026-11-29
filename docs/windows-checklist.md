@@ -454,7 +454,7 @@ Disable-NetFirewallRule -DisplayName '<rule name>'
 ```powershell
 Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
 Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, DefaultOutboundAction
-Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True | Format-Table DisplayName, Profile
+$r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
 ```
 
 **Fix**
