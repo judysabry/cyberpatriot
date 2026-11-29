@@ -20,6 +20,7 @@ function New-FQ($n, $q, $ex) { [IO.File]::WriteAllText((Join-Path $d "Practice F
 [IO.File]::WriteAllText('C:\Users\Public\Pictures\trophy.txt', 'World Cup 2026 Trophy')
 [IO.File]::WriteAllText('C:\Users\Public\Documents\matchplan.txt', 'Kickoff at 8pm')
 (Get-Item 'C:\Users\Public\Documents\matchplan.txt').CreationTime = [datetime]'2025-11-15 14:03:22'
+Remove-Item 'C:\ProgramData\Lockers\secret.txt' -Force -EA 0
 [IO.File]::WriteAllText('C:\ProgramData\Lockers\secret.txt', 'codeword: OFFSIDE')
 (Get-Item 'C:\ProgramData\Lockers\secret.txt').Attributes = 'Hidden'
 [IO.File]::WriteAllText('C:\Users\Public\Documents\lineup.txt', 'Starting XI posted on the board.')
@@ -47,7 +48,7 @@ New-FQ 13 'Who is the owner of C:\Users\Public\Documents\transfer.txt? (username
 'Lab ready: open the Practice Forensics Question files on the Desktop.'
 ```
 
-*Running it again? Run the cleanup block (step 4) first.*
+*Safe to run again: it replaces the old lab files.*
 
 ## Step 2: answer the questions
 
