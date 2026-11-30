@@ -840,16 +840,26 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
 ```
 
-☐ **5.3** ⭐ **Make passwords expire** (clear "Password never expires") for all users.
+☐ **5.3** ⭐ **Make passwords expire** (clear "Password never expires") for all users. Each user is shown as **OK**; **"backup method"** means that user's password is weak or blank, so give them a strong one with **5.2**.
 
 ```powershell
-Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -PasswordNeverExpires $false }
+Get-LocalUser | Where-Object Enabled | ForEach-Object {
+  $n = $_.Name
+  try { Set-LocalUser -Name $n -PasswordNeverExpires $false -EA Stop; "${n}: OK" }
+  catch { $u = [ADSI]"WinNT://$env:COMPUTERNAME/$n,user"; $u.Put('UserFlags', ($u.UserFlags.Value -band (-bnot 0x10000))); $u.SetInfo(); "${n}: OK (backup method; set a strong password with 5.2)" }
+}
 ```
 
-☐ **5.4** ⭐ **Let users change their password** (clear "User cannot change password").
+- *InvalidPasswordException* with the plain `Set-LocalUser` command means a user's current password doesn't meet the new policy. This version handles it.
+
+☐ **5.4** ⭐ **Let users change their password** (clear "User cannot change password"). **"backup method"** means a weak or blank password: fix it with **5.2**.
 
 ```powershell
-Get-LocalUser | ? Enabled | % { Set-LocalUser -Name $_.Name -UserMayChangePassword $true }
+Get-LocalUser | Where-Object Enabled | ForEach-Object {
+  $n = $_.Name
+  try { Set-LocalUser -Name $n -UserMayChangePassword $true -EA Stop; "${n}: OK" }
+  catch { $u = [ADSI]"WinNT://$env:COMPUTERNAME/$n,user"; $u.Put('UserFlags', ($u.UserFlags.Value -band (-bnot 0x40))); $u.SetInfo(); "${n}: OK (backup method; set a strong password with 5.2)" }
+}
 ```
 
 ☐ **5.5** **Require a password on every account.**
