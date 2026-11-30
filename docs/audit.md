@@ -98,6 +98,12 @@ Get-Item -LiteralPath '<path>' -Force -Stream *
 Get-ChildItem 'C:\$Recycle.Bin' -Recurse -Force -File -EA 0 | Select-Object FullName, LastWriteTime
 ```
 
+▸ Every user's Downloads folder (who downloaded what, and when) *(no typing)*
+
+```powershell
+Get-ChildItem C:\Users\*\Downloads -Force -File -EA 0 | Sort-Object CreationTime -Descending | Select-Object FullName, CreationTime
+```
+
 Fix it: [§12 Files](windows-checklist.md#12-files)
 
 ## Users
@@ -160,6 +166,12 @@ Get-ChildItem C:\Users -Force -Directory | Select-Object Name, CreationTime
 
 ```powershell
 Get-Content -LiteralPath 'C:\Users\<user>\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt' -Force
+```
+
+▸ Every user's PowerShell command history at once (forensics) *(no typing)*
+
+```powershell
+Get-ChildItem C:\Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt -Force -EA 0 | ForEach-Object { "--- $($_.FullName)"; Get-Content $_.FullName }
 ```
 
 Fix it: [§3 Users & Groups](windows-checklist.md#3-users--groups) · [§5 Passwords](windows-checklist.md#5-passwords-after-the-policy-so-new-passwords-follow-it)
@@ -518,6 +530,26 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -EA 0 | Format-List T
 ```powershell
 Get-WinEvent -LogName Security -MaxEvents 2000 -EA 0 | Where-Object Message -like '*<user>*' | Select-Object -First 20 TimeCreated, Id
 ```
+
+▸ Software installed or removed, and by whom (1033/11707 = installed, 1034/11724 = removed; MSI installers) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object Id -in 1033,1034,11707,11724 | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
+```
+
+▸ One program: when it was installed or removed, and by whom *(fill in)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object { $_.Id -in 1033,1034,11707,11724 -and $_.Message -like '*<app name>*' } | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
+```
+
+▸ Programs that were started (4688; needs process auditing) *(fill in)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} -EA 0 | Where-Object Message -like '*<program name>*' | Format-List TimeCreated, Message
+```
+
+*"The RPC server is unavailable"? The **Windows Event Log** service is stopped: `Set-Service EventLog -StartupType Automatic; Start-Service EventLog` (checklist §8). Software installed with an EXE installer may not log: check the Downloads folders and PowerShell history above.*
 
 *Most event searches only find something if auditing was already on before the event happened.*
 
