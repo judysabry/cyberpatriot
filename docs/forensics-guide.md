@@ -89,6 +89,52 @@ Get-FileHash -Algorithm RIPEMD160 C:\path\file
 
 ### 📁 Files and shares
 
+#### 🔍 Find a file by name
+
+Type **part of the name** once: the `*` around it means "anything before/after", so `trophy` finds `trophy.txt`, `my_trophy.jpg`, etc. `-Force` includes **hidden** files.
+
+Step 1: search **user folders** (fastest; most forensics files are here) *(fill in the box)*.
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+```
+
+Step 2: search the **whole C: drive** (slower, a minute or two) *(fill in the box)*.
+
+```powershell
+Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+```
+
+Step 3: find **folders** by name *(fill in the box)*.
+
+```powershell
+Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName
+```
+
+Step 4: find files by **type** (e.g. `mp3`, `txt`, `jpg`) in user folders *(fill in the box)*.
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length
+```
+
+Step 5: find files that **contain a word** (text files) *(fill in the box)*.
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line
+```
+
+Step 6: files changed in the **last 7 days** in user folders *(no typing needed)*.
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+```
+
+- Found it? Copy the **FullName** into the *File & folder attributes* steps below for its owner, dates, hash, etc.
+- Nothing found? Try a **shorter part** of the name, then search the **whole C: drive** (step 2). Also check the **Recycle Bin** (`C:\$Recycle.Bin`).
+
+#### Quick reference
+
+
 | Question | Fastest way |
 |---|---|
 | Find a file | `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter password.txt | select FullName` |
