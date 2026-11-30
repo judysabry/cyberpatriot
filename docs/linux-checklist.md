@@ -132,6 +132,7 @@ On the `pam_unix.so` line, **delete the word `nullok`**.
 - ☐ **4.1** ⭐⭐ **Change insecure passwords** for every user except yourself: `sudo passwd <user>`
 - ☐ **4.2** ⭐ **Root:** the root password must not be blank. Lock root: `sudo passwd -l root`
 - ☐ **4.3** A per-user maximum password age: `sudo chage -M 90 <user>` (check: `sudo chage -l <user>`)
+- ☐ **4.4** ⭐ **User must change password at next login** (if the README asks, e.g. for a new user; scored in the official CP-18 Round 1 Mint image): `sudo chage -d 0 <user>`
 
 ---
 

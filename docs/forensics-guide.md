@@ -23,6 +23,8 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
 
 ## 2. The 6 question types (from all 33 official forensics questions)
 
+> **In a real scored round** (official CP-18 Round 1, Windows 11) the 2 forensics questions were: **decode a hidden message** (answer: a sentence) and **list several usernames** (answer: 4 users, comma-separated). Both are covered below: *Decoding* and *Users, groups, system info*.
+
 | Type | How often | Examples from the keys |
 |---|---|---|
 | 🔐 **Decode a message** | ★★★★★ | Hex → ASCII, Base64, Vigenère (key "secret"), Affine (a=1, b=3), Playfair (keyword) |

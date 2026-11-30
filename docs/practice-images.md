@@ -32,6 +32,7 @@ Practice images to download and train on. Most come from the community list main
 | Current season training / practice / exhibition images | Win 10/11, Server, Linux | **Your coach**, from the coaches' dashboard (free, no registration fee) |
 | Released round images + answers (e.g. Middle School Introductory Round) | Varies | **Your coach** (Rules Book 3009) |
 | [CyberPatriot Interactive Demo](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | Windows 10 | Public copy |
+| **CP-18 Round 1 answers & vulnerabilities** (a real **scored round**, Windows 11 + Mint 21) | Win 11, Linux | [Course Hero copy](https://www.coursehero.com/file/253011559/CP-18-Round-1-Answers-and-Vulnerabilitiespdf/) (account may be needed; also on Studocu) · or ask your coach |
 | Official answer keys (CP-XIII → CP-18) | Win, Server, Linux | [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) |
 
 ---

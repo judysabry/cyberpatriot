@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in an **official** CyberPatriot answer key (35 released keys, CP-XII → CP-18); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
@@ -34,6 +34,8 @@ Start-Process ms-settings:windowsupdate
 ☐ **0.5** **Check the scoring report after every few changes.** If points go **down**, undo the last change.
 
 ☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score.
+
+> **What a real scored round looks like** (official CP-18 Round 1, Windows 11): **2 forensics questions + 20 items**. **User Auditing was 7 of the 20** (remove users, remove admins, create a user, update the Remote Desktop Users group), so do **§3 Users & Groups early and carefully**. The rest were 1–2 each: password/lockout policy, security options, firewall, Remote Assistance off, FTP off, Windows Update, app updates (Notepad++, Chrome), removing Wireshark/CCleaner, and RDP NLA. Every one is a ⭐ step below.
 
 ---
 
@@ -1941,6 +1943,28 @@ Restart-Computer
 ```
 
 ☐ **14.4** **Re-run the §1 snapshot and compare it with the first one.**
+
+---
+
+## Official vulnerability categories → checklist sections
+
+CyberPatriot reports scores by these categories (from the official CP-18 Round 1 release). Use this to see where your missing points are.
+
+| Category | What it covers | Checklist |
+|---|---|---|
+| **User Auditing** | Authorized users, admins, groups, per-user settings | §3, §5 |
+| **Account Policies** | Password policy, lockout policy | §4.1 |
+| **Local Policies** | Audit policy, user rights, security options, UAC | §4 |
+| **Defensive Countermeasures** | Firewall, antivirus, encryption | §2, §6 |
+| **Service Auditing** | Enable/disable services | §7, §8 |
+| **Operating System Updates** | Windows Update, automatic update settings | §2.7–2.9 |
+| **Application Updates** | App updates, app auto-update settings | §10 (10.6, 10.10) |
+| **Application Security Settings** | Critical service settings, required app settings, app permissions | §7, §10.7 |
+| **Policy Violation: Unwanted Software** | Games, servers, scareware, adware, hacking tools | §10 |
+| **Policy Violation: Prohibited Files** | Media files, software archives, confidential files | §12 |
+| **Policy Violation: Malware** | Backdoors, remote admin tools, keyloggers, password sniffers | §11, §12 |
+| **Uncategorized OS Settings** | Remote access, file sharing, screen locking, group policy, OS permissions | §9, §4.10–4.12 |
+| **Forensic Questions** | The Desktop question files | [Forensics guide](forensics-guide.md) |
 
 ---
 
