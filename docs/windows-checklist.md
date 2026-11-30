@@ -1295,7 +1295,7 @@ Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp
 **Start all security services**
 
 ```powershell
-'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp','WinDefend','wscsvc' | ForEach-Object { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
+'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp','WinDefend','wscsvc' | ForEach-Object { $n = $_; if (-not (Get-Service $n -EA 0)) { return }; try { Set-Service $n -StartupType Automatic -EA Stop } catch { "${n}: could not set Automatic: $($_.Exception.Message)" }; try { Start-Service $n -EA Stop } catch { "${n}: could not start: $($_.Exception.Message)" } }
 Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, Status, StartType
 ```
 
