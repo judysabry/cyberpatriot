@@ -1050,17 +1050,17 @@ Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 
 ## 8. Services & Features
 
-☐ **8.1** **Search for a service by keyword**, with its **description**. Pick a tab: **By name** is quick (you know roughly what it's called, e.g. `ftp`, `telnet`); **Name, description or path** digs deeper to find hidden or backdoor services (e.g. keyword `Users` or `Temp` finds a service whose EXE runs from a user or temp folder).
+☐ **8.1** **Search for a service by keyword**, with its **description**. Pick a tab: **Name or description** searches the service name, display name, **and** description (e.g. `ftp`, `telnet`, `smb`, `sharing`, `lanman`); **+ EXE path** also searches where the service's program lives, to find hidden or backdoor services (e.g. keyword `Users` or `Temp` finds a service whose EXE runs from a user or temp folder).
 
 <div class="tabs" markdown="1">
 
-**By name**
+**Name or description**
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
-**Name, description or path**
+**+ EXE path (backdoors)**
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, State, StartMode, Description, PathName
