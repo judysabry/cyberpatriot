@@ -802,3 +802,16 @@ document.addEventListener('DOMContentLoaded', function () {
   inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { inp.value = ''; apply(); } });
   apply();
 });
+
+// Arriving from another page with #step-x-y: scroll to it once step anchors exist (and show it if filtered)
+window.addEventListener('load', function () {
+  var h = decodeURIComponent(location.hash || '').slice(1);
+  if (!h) return;
+  var el = document.getElementById(h);
+  if (!el) return;
+  if (el.hidden) el.hidden = false;
+  setTimeout(function () {
+    el.scrollIntoView({ block: 'start' });
+    if (el.classList.contains('step')) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }, 50);
+});
