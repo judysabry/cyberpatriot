@@ -850,7 +850,7 @@ Start-Process windowsdefender://threatsettings
 > **If the README calls a service "critical" or "required": keep it running and harden it.** Never disable or remove it.
 > From 28 official keys: **Remote Desktop** on Server images cost **−5 when disabled in 6 of 7 keys**, and deleting files from a required **SMB share** cost **−5**. **FTP** was the most common service to *disable* when it was **not** required (16 keys).
 
-☐ **7.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.3).
+☐ **7.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.2).
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|Apache.*)$' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
@@ -1050,19 +1050,25 @@ Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 
 ## 8. Services & Features
 
-☐ **8.1** **Search for a service by keyword** (short name or display name), with its **description**.
+☐ **8.1** **Search for a service by keyword**, with its **description**. Pick a tab: **By name** is quick (you know roughly what it's called, e.g. `ftp`, `telnet`); **Name, description or path** digs deeper to find hidden or backdoor services (e.g. keyword `Users` or `Temp` finds a service whose EXE runs from a user or temp folder).
+
+<div class="tabs" markdown="1">
+
+**By name**
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
-☐ **8.2** **Search services by description or EXE path** (finds backdoors).
+**Name, description or path**
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, State, StartMode, Description, PathName
 ```
 
-☐ **8.3** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
+</div>
+
+☐ **8.2** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
 
 <div class="svc-picker" markdown="1">
 
@@ -1073,13 +1079,13 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 
 </div>
 
-☐ **8.4** **Disable one service.**
+☐ **8.3** **Disable one service.**
 
 ```powershell
 Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 ```
 
-☐ **8.5** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+☐ **8.4** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
 ```powershell
 Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
@@ -1087,33 +1093,33 @@ Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | For
 ```
 *(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
 
-☐ **8.6** **Find services running from unusual folders** (not Windows or Program Files).
+☐ **8.5** **Find services running from unusual folders** (not Windows or Program Files).
 
 ```powershell
 Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
 ```
 ⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
 
-☐ **8.7** **Delete a malicious service** (after forensics).
+☐ **8.6** **Delete a malicious service** (after forensics).
 
 ```powershell
 Stop-Service '<name>' -Force; sc.exe delete '<name>'
 ```
 
-☐ **8.8** ⭐ **Turn off SMBv1.**
+☐ **8.7** ⭐ **Turn off SMBv1.**
 
 ```powershell
 Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart
 Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 ```
 
-☐ **8.9** **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
+☐ **8.8** **Turn off Telnet Client, TFTP, Simple TCP/IP, and PowerShell 2.0.**
 
 ```powershell
 'TelnetClient','TFTP','SimpleTCP','MicrosoftWindowsPowerShellV2Root','MicrosoftWindowsPowerShellV2' | % { Disable-WindowsOptionalFeature -Online -FeatureName $_ -NoRestart -EA 0 }
 ```
 
-☐ **8.10** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
+☐ **8.9** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
 
 ```powershell
 Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName
