@@ -194,3 +194,10 @@ code.inline-fill::after{content:' ✏️';font-size:85%}
 html[data-theme=dark] .inline-pop{background:#0c2d4a;border-color:#1f6feb}
 html[data-theme=dark] code.inline-fill{border-bottom-color:#4493f8}
 @media print{.inline-pop{display:none}code.inline-fill::after{content:''}}
+.pf-wrap{position:sticky;top:52px;z-index:15;display:flex;gap:10px;align-items:center;margin:1em 0;padding:8px 0;background:#fff}
+.pf-input{flex:1;font:15px -apple-system,BlinkMacSystemFont,sans-serif;padding:9px 12px;border:2px solid #0969da;border-radius:8px;background:#fff;color:#1f2328}
+.pf-count{font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;color:#57606a;white-space:nowrap}
+html[data-theme=dark] .pf-wrap{background:#0d1117}
+html[data-theme=dark] .pf-input{background:#0d1117;color:#e6edf3;border-color:#1f6feb}
+html[data-theme=dark] .pf-count{color:#9198a1}
+@media print{.pf-wrap{display:none}}

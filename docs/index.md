@@ -5,6 +5,7 @@
 - [Linux Checklist (Ubuntu / Mint)](linux-checklist.md)
 - [How to Solve Forensics Questions](forensics-guide.md)
 - [Encryption & Encoding Guide](encryption-guide.md)
+- [Audit & Lookup](audit.md): read-only commands to find files, users, groups, services, software, ports, startup items, policies and events, with a search box
 
 ## Practice
 - [Practice Images (download list)](practice-images.md): official and community images for Windows 11/10, Server, and Linux, with answer keys and a recommended order

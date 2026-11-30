@@ -1,0 +1,532 @@
+# Audit & Lookup
+
+[← All resources](index.md)
+
+**Read-only commands** for looking things up fast: files, users, groups, services, software, network, startup, policies, Defender and event logs. **Nothing here changes the system**, so every command is safe to run anytime. Type in the **search box** to filter the page; boxes with the same name in a section fill in together. Each section links to the checklist step that **fixes** what you find.
+
+<div id="page-filter"></div>
+
+## Files & folders
+
+▸ Find files by part of the name, in user folders (fastest) *(fill in)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+```
+
+▸ Find files by part of the name, whole C: drive (slower) *(fill in)*
+
+```powershell
+Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+```
+
+▸ Find folders by part of the name *(fill in)*
+
+```powershell
+Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName
+```
+
+▸ Find files by type (e.g. mp3, txt, exe) in user folders *(fill in)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length
+```
+
+▸ Find text files that contain a word *(fill in)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line
+```
+
+▸ Hidden files in a folder and its subfolders *(fill in)*
+
+```powershell
+Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -File -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, LastWriteTime
+```
+
+▸ Files changed in the last N days, user folders *(fill in)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-<days>) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+```
+
+▸ Biggest files in user folders (media, archives) *(no typing)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Sort-Object Length -Descending | Select-Object -First 20 FullName, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}
+```
+
+▸ Everything about one file or folder (dates, attributes, size) *(fill in)*
+
+```powershell
+Get-Item -LiteralPath '<path>' -Force | Format-List FullName, CreationTime, LastWriteTime, LastAccessTime, Attributes, Length
+```
+
+▸ Owner of a file or folder *(fill in)*
+
+```powershell
+(Get-Acl -LiteralPath '<path>').Owner
+```
+
+▸ Who has access (permissions) *(fill in)*
+
+```powershell
+(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+```
+
+▸ Hash of a file (SHA256) *(fill in)*
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '<path>'
+```
+
+▸ Read a file *(fill in)*
+
+```powershell
+Get-Content -LiteralPath '<path>' -Force
+```
+
+▸ Hidden data streams in a file *(fill in)*
+
+```powershell
+Get-Item -LiteralPath '<path>' -Force -Stream *
+```
+
+▸ Files in the Recycle Bin *(no typing)*
+
+```powershell
+Get-ChildItem 'C:\$Recycle.Bin' -Recurse -Force -File -EA 0 | Select-Object FullName, LastWriteTime
+```
+
+Fix it: [§12 Files](windows-checklist.md#12-files)
+
+## Users
+
+▸ All users and their password status *(no typing)*
+
+```powershell
+Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordLastSet, PasswordExpires, UserMayChangePassword, LastLogon
+```
+
+▸ Everything about one user (groups, last logon, password) *(fill in)*
+
+```powershell
+net user '<user>'
+```
+
+▸ Administrators *(no typing)*
+
+```powershell
+Get-LocalGroupMember -Group 'Administrators'
+```
+
+▸ Which account am I using? *(no typing)*
+
+```powershell
+whoami
+```
+
+▸ Users who break the password policy *(no typing)*
+
+```powershell
+Get-LocalUser | Where-Object Enabled | ForEach-Object { $i = @(); if (-not $_.PasswordRequired) { $i += 'password NOT required' }; if (-not $_.PasswordExpires) { $i += 'never expires' }; if (-not $_.UserMayChangePassword) { $i += 'cannot change password' }; [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) } } | Format-Table -AutoSize -Wrap
+```
+
+▸ Users hidden from the login screen *(no typing)*
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList' -EA 0
+```
+
+▸ User SIDs (find look-alike or renamed accounts) *(no typing)*
+
+```powershell
+Get-LocalUser | Select-Object Name, SID
+```
+
+▸ Who is logged on right now *(no typing)*
+
+```powershell
+quser
+```
+
+▸ User profile folders (leftovers from deleted users) *(no typing)*
+
+```powershell
+Get-ChildItem C:\Users -Force -Directory | Select-Object Name, CreationTime
+```
+
+▸ A user's PowerShell command history (forensics) *(fill in)*
+
+```powershell
+Get-Content -LiteralPath 'C:\Users\<user>\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt' -Force
+```
+
+Fix it: [§3 Users & Groups](windows-checklist.md#3-users--groups)
+
+· 
+Fix it: [§5 Passwords](windows-checklist.md#5-passwords-after-the-policy-so-new-passwords-follow-it)
+
+## Groups
+
+▸ All groups *(no typing)*
+
+```powershell
+Get-LocalGroup | Select-Object Name, Description
+```
+
+▸ Members of a group *(fill in)*
+
+```powershell
+Get-LocalGroupMember -Group '<group>'
+```
+
+▸ Members of a group (works even with deleted accounts) *(fill in)*
+
+```powershell
+net localgroup '<group>'
+```
+
+▸ Every group with its members *(no typing)*
+
+```powershell
+Get-LocalGroup | ForEach-Object { "--- $($_.Name)"; Get-LocalGroupMember $_ -EA 0 | ForEach-Object Name }
+```
+
+▸ Which groups is a user in? *(fill in)*
+
+```powershell
+Get-LocalGroup | Where-Object { Get-LocalGroupMember $_ -EA 0 | Where-Object { $_.Name -like '*\<user>' } } | Select-Object Name
+```
+
+▸ Sensitive groups at a glance *(no typing)*
+
+```powershell
+'Administrators','Remote Desktop Users','Remote Management Users','Backup Operators','Power Users','Event Log Readers','Guests' | ForEach-Object { "--- $_"; Get-LocalGroupMember $_ -EA 0 | ForEach-Object Name }
+```
+
+Fix it: [§3 Users & Groups (3.11 Groups)](windows-checklist.md#3-users--groups)
+
+## Services
+
+▸ Search services by name or description *(fill in)*
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
+```
+
+▸ Search services by name, description, or EXE path (backdoors) *(fill in)*
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, State, StartMode, Description, PathName
+```
+
+▸ Everything about one service *(fill in)*
+
+```powershell
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-List Name, DisplayName, Description, State, StartMode, PathName, StartName
+```
+
+▸ Running services *(no typing)*
+
+```powershell
+Get-CimInstance Win32_Service -Filter "State='Running'" | Sort-Object Name | Format-Table Name, DisplayName, StartMode -AutoSize
+```
+
+▸ Services running from unusual folders (not Windows / Program Files) *(no typing)*
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
+```
+
+▸ File sharing and remote services status *(no typing)*
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|LanmanWorkstation|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|RemoteRegistry|Dhcp)$' } | Format-Table Name, DisplayName, State, StartMode -AutoSize
+```
+
+Fix it: [§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything)
+
+· 
+Fix it: [§8 Services & Features](windows-checklist.md#8-services--features)
+
+## Software
+
+▸ All installed programs *(no typing)*
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher -AutoSize
+```
+
+▸ Find a program and its uninstall command *(fill in)*
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName -like '*<app name>*' | Format-List DisplayName, DisplayVersion, InstallLocation, UninstallString
+```
+
+▸ Recently installed programs *(no typing)*
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object { $_.DisplayName -and $_.InstallDate } | Sort-Object InstallDate -Descending | Select-Object -First 20 InstallDate, DisplayName
+```
+
+▸ A program with its winget Id *(fill in)*
+
+```powershell
+winget list --name <app name>
+```
+
+▸ Store apps *(fill in)*
+
+```powershell
+Get-AppxPackage | Where-Object Name -like '*<app name>*' | Select-Object Name, Version
+```
+
+Fix it: [§10 Software & App Updates](windows-checklist.md#10-software--app-updates-remove-bad-apps-first-then-update-the-rest)
+
+## Network
+
+▸ IP address, DHCP, gateway, DNS *(no typing)*
+
+```powershell
+ipconfig /all
+```
+
+▸ Network adapters *(no typing)*
+
+```powershell
+Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
+```
+
+▸ Listening ports and the program behind each *(no typing)*
+
+```powershell
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+```
+
+▸ Which program uses a port? *(fill in)*
+
+```powershell
+Get-NetTCPConnection -LocalPort <port> -EA 0 | Select-Object LocalPort, State, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+```
+
+▸ Active outside connections *(no typing)*
+
+```powershell
+Get-NetTCPConnection -State Established | Select-Object LocalPort, RemoteAddress, RemotePort, @{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}
+```
+
+▸ Shares and their folders *(no typing)*
+
+```powershell
+Get-SmbShare | Select-Object Name, Path, Description
+```
+
+▸ Who can access a share *(fill in)*
+
+```powershell
+Get-SmbShareAccess -Name '<share name>'
+```
+
+▸ Firewall on/off per profile *(no typing)*
+
+```powershell
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction, DefaultOutboundAction
+```
+
+▸ Inbound allow rules *(no typing)*
+
+```powershell
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
+```
+
+▸ Search firewall rules by name *(fill in)*
+
+```powershell
+Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, Enabled, Direction, Action -AutoSize
+```
+
+▸ Hosts file (non-comment lines) *(no typing)*
+
+```powershell
+Get-Content -Force C:\Windows\System32\drivers\etc\hosts | Where-Object { $_ -notmatch '^\s*#' -and $_.Trim() }
+```
+
+▸ Proxy *(no typing)*
+
+```powershell
+netsh winhttp show proxy
+```
+
+▸ DNS servers *(no typing)*
+
+```powershell
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+```
+
+Fix it: [§2 Network & Firewall](windows-checklist.md#2-network-firewall--windows-update-start-early)
+
+· 
+Fix it: [§9 Shares & Remote Access](windows-checklist.md#9-shares--remote-access)
+
+## Processes & startup
+
+▸ Running programs with their EXE path *(no typing)*
+
+```powershell
+Get-Process | Sort-Object Name | Select-Object Name, Id, Path
+```
+
+▸ Find a running program by name *(fill in)*
+
+```powershell
+Get-Process '*<program name>*' -EA 0 | Select-Object Name, Id, Path, StartTime
+```
+
+▸ A program by its PID *(fill in)*
+
+```powershell
+Get-Process -Id <PID> | Select-Object Name, Id, Path, StartTime
+```
+
+▸ Programs with their full command line *(no typing)*
+
+```powershell
+Get-CimInstance Win32_Process | Select-Object Name, ProcessId, CommandLine | Format-Table -Wrap
+```
+
+▸ Non-Microsoft scheduled tasks and what they run *(no typing)*
+
+```powershell
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | ForEach-Object { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+```
+
+▸ Startup programs (Run keys) *(no typing)*
+
+```powershell
+'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | ForEach-Object { "--- $_"; Get-ItemProperty $_ -EA 0 | Select-Object * -ExcludeProperty PS* }
+```
+
+▸ Startup folders *(no typing)*
+
+```powershell
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
+```
+
+▸ Debugger hijacks (Sticky Keys style) *(no typing)*
+
+```powershell
+Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | Where-Object { $_.GetValue('Debugger') } | ForEach-Object { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
+```
+
+▸ Winlogon shell and userinit *(no typing)*
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
+```
+
+Fix it: [§11 Backdoors & Persistence](windows-checklist.md#11-backdoors--persistence)
+
+## Policies
+
+▸ Password and lockout policy *(no typing)*
+
+```powershell
+net accounts
+```
+
+▸ Audit policy (should be Success and Failure) *(no typing)*
+
+```powershell
+auditpol /get /category:*
+```
+
+▸ Security options: OK or FIX *(no typing)*
+
+```powershell
+$L='HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+@(@($L,'LimitBlankPasswordUse',1),@($L,'RestrictAnonymousSAM',1),@($L,'RestrictAnonymous',1),@($L,'EveryoneIncludesAnonymous',0),@($L,'NoLMHash',1),@($L,'LmCompatibilityLevel',5),@($S,'DisableCAD',0),@($S,'DontDisplayLastUserName',1),@($S,'EnableLUA',1),@($S,'ConsentPromptBehaviorAdmin',2)) | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[1]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -AutoSize
+```
+
+▸ Group Policy applied to this computer *(no typing)*
+
+```powershell
+gpresult /r
+```
+
+Fix it: [§4 Security Policy (4.2 has the full check)](windows-checklist.md#4-security-policy-password-lockout-audit-rights-options)
+
+## Defender
+
+▸ Defender status *(no typing)*
+
+```powershell
+Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
+```
+
+▸ Exclusions (what Defender skips) *(no typing)*
+
+```powershell
+Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
+```
+
+▸ Threats Defender found *(no typing)*
+
+```powershell
+Get-MpThreatDetection | Select-Object InitialDetectionTime, Resources
+```
+
+▸ Policies that turn Defender off *(no typing)*
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection' -EA 0
+```
+
+Fix it: [§6 Windows Defender](windows-checklist.md#6-windows-defender)
+
+## Event logs
+
+▸ Recent successful logons (4624) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624} -MaxEvents 10 -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Recent failed logons (4625) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 10 -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Users created (4720) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Users added to a group (4732) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4732} -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Shares added (5142) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Services installed (7045) *(no typing)*
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -EA 0 | Format-List TimeCreated, Message
+```
+
+▸ Recent security events that mention a name *(fill in)*
+
+```powershell
+Get-WinEvent -LogName Security -MaxEvents 2000 -EA 0 | Where-Object Message -like '*<user>*' | Select-Object -First 20 TimeCreated, Id
+```
+
+*Most event searches only find something if auditing was already on before the event happened.*
+

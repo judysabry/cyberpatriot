@@ -763,3 +763,42 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+// Page filter (Audit & Lookup): type to show only matching commands
+document.addEventListener('DOMContentLoaded', function () {
+  var host = document.getElementById('page-filter');
+  if (!host) return;
+  var wrap = document.createElement('div'); wrap.className = 'pf-wrap';
+  var inp = document.createElement('input'); inp.type = 'search'; inp.className = 'pf-input';
+  inp.placeholder = '🔎 Filter commands… (e.g. group, hidden, port, password, share)';
+  var count = document.createElement('span'); count.className = 'pf-count';
+  wrap.appendChild(inp); wrap.appendChild(count); host.appendChild(wrap);
+  var kids = Array.prototype.slice.call(document.body.children);
+  var groups = [], sections = [], curSec = null;
+  kids.forEach(function (el) {
+    if (el.tagName === 'H2') { curSec = { head: el, groups: [], fixes: [] }; sections.push(curSec); return; }
+    if (!curSec) return;
+    var t = el.textContent.trim();
+    if (el.tagName === 'P' && t.charAt(0) === '▸') { var g = { els: [el], sec: curSec }; groups.push(g); curSec.groups.push(g); curSec.cur = g; return; }
+    if (el.tagName === 'P' && /^Fix it:/.test(t)) { curSec.fixes.push(el); curSec.cur = null; return; }
+    if (curSec.cur) curSec.cur.els.push(el);
+  });
+  function apply() {
+    var words = inp.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    groups.forEach(function (g) {
+      var text = (g.sec.head.textContent + ' ' + g.els.map(function (e) { return e.textContent; }).join(' ')).toLowerCase();
+      var ok = words.every(function (w) { return text.indexOf(w) !== -1; });
+      g.els.forEach(function (e) { e.hidden = !ok; });
+      if (ok) shown++;
+    });
+    sections.forEach(function (sec) {
+      var any = sec.groups.some(function (g) { return !g.els[0].hidden; });
+      sec.head.hidden = !any; sec.fixes.forEach(function (f) { f.hidden = !any; });
+    });
+    count.textContent = words.length ? shown + ' of ' + groups.length + ' commands' : groups.length + ' commands';
+  }
+  inp.addEventListener('input', apply);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { inp.value = ''; apply(); } });
+  apply();
+});
