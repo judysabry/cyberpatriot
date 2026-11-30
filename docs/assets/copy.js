@@ -815,3 +815,63 @@ window.addEventListener('load', function () {
     if (el.classList.contains('step')) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }, 50);
 });
+
+// Firewall group picker: tick groups, every $groups line in the box updates (check / disable / undo)
+document.addEventListener('DOMContentLoaded', function () {
+  var CATALOG = [
+    ['Remote Assistance', 'remote help (scored)', true],
+    ['Remote Service Management', 'manage services remotely', true],
+    ['Remote Event Log Management', 'read event logs remotely', true],
+    ['Remote Scheduled Tasks Management', 'create tasks remotely', true],
+    ['Remote Volume Management', 'manage disks remotely', true],
+    ['Windows Management Instrumentation (WMI)', 'remote WMI', true],
+    ['Telnet Server', 'insecure remote shell', true],
+    ['FTP Server', 'file transfer (scored in 16 keys)', true],
+    ['SNMP Trap', 'network management', true],
+    ['Routing and Remote Access', 'VPN / routing', true],
+    ['Network Discovery', 'makes the PC visible on the network', true],
+    ['Remote Desktop', 'RDP port 3389: often REQUIRED on Server', false],
+    ['File and Printer Sharing', 'SMB shares: keep if a share is required', false],
+    ['Windows Remote Management', 'WinRM / PowerShell remoting: may be required', false]
+  ];
+  document.querySelectorAll('div.fw-picker').forEach(function (box) {
+    var codes = Array.prototype.slice.call(box.querySelectorAll('pre code'));
+    if (!codes.length) return;
+    var list = document.createElement('div'); list.className = 'svc-list';
+    var checks = [];
+    var count = document.createElement('span'); count.className = 'svc-count';
+    function build() {
+      var sel = checks.filter(function (c) { return c.cb.checked; }).map(function (c) { return "'" + c.id + "'"; });
+      var line = '$groups = ' + (sel.length ? sel.join(',') : '@()');
+      codes.forEach(function (code) {
+        var lines = code.textContent.split('\n');
+        for (var i = 0; i < lines.length; i++) if (/^\$groups\s*=/.test(lines[i])) { lines[i] = line; break; }
+        code.textContent = lines.join('\n');
+      });
+      count.textContent = sel.length + ' selected';
+    }
+    var tools = document.createElement('div'); tools.className = 'svc-tools';
+    function tbtn(t, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ph-btn'; b.textContent = t; b.addEventListener('click', function () { fn(); build(); }); tools.appendChild(b); }
+    tbtn('Defaults', function () { checks.forEach(function (c) { c.cb.checked = c.def; }); });
+    tbtn('Select all', function () { checks.forEach(function (c) { c.cb.checked = true; }); });
+    tbtn('Select none', function () { checks.forEach(function (c) { c.cb.checked = false; }); });
+    tools.appendChild(count);
+    var title = document.createElement('div'); title.className = 'svc-group'; title.textContent = '🛡️ Tick the firewall groups to check / disable';
+    list.appendChild(title); list.appendChild(tools);
+    CATALOG.forEach(function (c, i) {
+      if (i === 11) { var h = document.createElement('div'); h.className = 'svc-group'; h.textContent = 'Often required: tick only if the README does NOT need it'; list.appendChild(h); }
+      var lab = document.createElement('label'); lab.className = 'svc-item';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c[2]; cb.addEventListener('change', build);
+      var name = document.createElement('strong'); name.textContent = c[0];
+      var desc = document.createElement('span'); desc.textContent = ' (' + c[1] + ')';
+      lab.appendChild(cb); lab.appendChild(name); lab.appendChild(desc); list.appendChild(lab);
+      checks.push({ id: c[0], cb: cb, def: c[2] });
+    });
+    list.style.borderBottom = '1px solid #b6d4fe'; list.style.borderRadius = '6px'; list.style.marginBottom = '1em';
+    box.insertBefore(list, box.firstChild);
+    box.querySelectorAll('.cp-reset').forEach(function (r) {
+      r.addEventListener('click', function () { setTimeout(function () { checks.forEach(function (c) { c.cb.checked = c.def; }); build(); }, 0); });
+    });
+    build();
+  });
+});

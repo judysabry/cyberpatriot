@@ -319,11 +319,32 @@ $rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $a
 
 **Risky built-in groups**
 
+<div class="fw-picker" markdown="1">
+
+Step 1: **check** which ticked groups are switched on *(no typing)*.
+
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object DisplayGroup -match 'Remote|File and Printer|Telnet|FTP|SNMP|Network Discovery|Windows Management|Routing' | Group-Object DisplayGroup | Select-Object Count, Name
+$groups = 'Remote Assistance'
+Get-NetFirewallRule -DisplayGroup $groups -EA 0 | Group-Object DisplayGroup | ForEach-Object { [pscustomobject]@{ Group = $_.Name; Rules = $_.Count; SwitchedOn = @($_.Group | Where-Object Enabled -eq 'True').Count } } | Format-Table -AutoSize
 ```
 
-- Windows' own groups that let others in: **Remote Desktop**, **Remote Assistance**, **File and Printer Sharing**, **Windows Remote Management**, Remote Service/Event Log/Scheduled Tasks Management, **WMI**, **Telnet/FTP Server**, Network Discovery, SNMP, Routing. Turn off the ones the README doesn't need with **2.6 → Disable a whole group**. ⚠️ Remote Desktop and File and Printer Sharing are often **required**.
+Step 2: **disable** the ticked groups *(no typing)*. Only groups with *SwitchedOn* above 0 matter.
+
+```powershell
+$groups = 'Remote Assistance'
+foreach ($g in $groups) { Disable-NetFirewallRule -DisplayGroup $g -EA 0; "disabled: $g" }
+```
+
+Step 3: **undo**, switching the ticked groups back on, if you disabled one the README needs *(no typing)*.
+
+```powershell
+$groups = 'Remote Assistance'
+foreach ($g in $groups) { Enable-NetFirewallRule -DisplayGroup $g -EA 0; "enabled: $g" }
+```
+
+</div>
+
+- ⚠️ **Remote Desktop** and **File and Printer Sharing** start **unticked** because they're often **required** (check the README). Groups that aren't installed are skipped.
 
 **All allow rules**
 
