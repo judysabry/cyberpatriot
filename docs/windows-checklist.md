@@ -1116,10 +1116,12 @@ $p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
 Set-ItemProperty $p -Name UserAuthentication -Value 1 -Type DWord
 Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
+$t='HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'; if(!(Test-Path $t)){New-Item $t -Force | Out-Null}
+Set-ItemProperty $t -Name fDisablePNPRedir -Value 1 -Type DWord
 Get-LocalGroupMember 'Remote Desktop Users'
 ```
 
-- Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption
+- Network Level Authentication (scored in 2 keys), TLS security layer (scored), high encryption, and **no Plug and Play device redirection** (`fDisablePNPRedir`, scored in the official CP-XV Windows 10 Training key)
 
 </div>
 
@@ -1153,6 +1155,17 @@ Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChanne
 
 - No anonymous login
 - Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
+
+**FTP folder permissions**
+
+```powershell
+Import-Module WebAdministration
+$root = (Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath).Replace('%SystemDrive%', $env:SystemDrive)
+(Get-Acl -LiteralPath $root).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+icacls $root /remove:g Everyone
+```
+
+- Scored in the official CP-XV Windows 10 Training key ("Set permissions for the FTP directory"): the FTP folder shouldn't give **Everyone** (or anonymous users) write access. Grant only the README's FTP users.
 
 </div>
 
@@ -1399,7 +1412,7 @@ Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
 ```
 
-☐ **9.6** **Turn off Remote Assistance.**
+☐ **9.6** ⭐ **Turn off Remote Assistance.** (scored in the official CP-XV and CP-XVI Windows 10 keys)
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
@@ -1449,7 +1462,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 ☐ **10.2** **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
@@ -1538,7 +1551,7 @@ Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
 ```
 Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
 
-☐ **10.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (pop-up blocker scored in an official key; HTTPS-Only only in a practice image).
+☐ **10.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (pop-up blocker scored in the official CP-XV Windows 10 key; HTTPS-Only only in a practice image).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
