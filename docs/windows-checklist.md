@@ -1040,6 +1040,15 @@ Get-ChildItem -Force '\\localhost\<share name>'
 
 - *"Cannot find path"* on the last line? Check the share name includes its **`$`** if hidden, that the first line started the service, and that the share allows your account (see **Grant access**). The files themselves are in the folder shown by **List shares → Path**.
 
+**List users & groups**
+
+```powershell
+Get-LocalGroup | Select-Object Name, Description
+Get-LocalUser | Where-Object Enabled | Select-Object Name, FullName
+```
+
+- Copy a **Name** from here into the **user or group** box in **Grant access** (e.g. a README group like `Sales`, or a username).
+
 **Grant access**
 
 ```powershell
