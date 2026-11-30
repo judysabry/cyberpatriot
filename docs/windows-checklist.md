@@ -834,11 +834,25 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 } | Format-Table -AutoSize -Wrap
 ```
 
-☐ **5.2** ⭐ **Set a strong password for a user** (everyone except yourself). It asks for the password, so length doesn't matter. Write it down.
+☐ **5.2** ⭐ **Set a strong password for a user** (everyone except yourself). Click **🔑 Password** (top bar) to copy a policy-safe password, run the command, and **paste it at the prompt** (don't type it into the command). **Write it down.**
+
+<div class="tabs" markdown="1">
+
+**PowerShell**
 
 ```powershell
 Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
 ```
+
+**net user (clearer errors)**
+
+```powershell
+net user '<user>' *
+```
+
+</div>
+
+- **InvalidPasswordException** = the password breaks the policy: too short, not complex, contains part of the username, or was used before for that user. Generate a **new** one, or use the **net user** tab, which explains the error. Check the policy with `net accounts`.
 
 ☐ **5.3** ⭐ **Make passwords expire** (clear "Password never expires") for all users. Each user is shown as **OK**; **"backup method"** means that user's password is weak or blank, so give them a strong one with **5.2**.
 
