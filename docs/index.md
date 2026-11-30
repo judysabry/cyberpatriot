@@ -8,6 +8,7 @@
 - [Audit & Lookup](audit.md): read-only commands to find files, users, groups, services, software, ports, startup items, policies and events, with a search box
 
 ## Practice
+- [How to Study for the State Round](state-round-study.md): what a Middle School State Round contains, skills to master, a day-by-day plan to Dec 10, setup and competition-day routine
 - [Practice Images (download list)](practice-images.md): official and community images for Windows 11/10, Server, and Linux, with answer keys and a recommended order
 - [Forensics Practice Lab](forensics-lab.md): one setup block plants 13 official-style forensics questions on a practice VM, with an answer key and cleanup
 
