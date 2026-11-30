@@ -123,6 +123,7 @@ Official **CP-XVI Middle School State Round** category list (December 2023):
 ☐ **5.8** **Before any restart:** write down a login you can **type** by hand.
 
 **Team roles (2–3 people per image):**
+
 | Person | Focus |
 |---|---|
 | A | README, forensics, users & groups, passwords |
