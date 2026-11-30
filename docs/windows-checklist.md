@@ -304,23 +304,86 @@ Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOu
 Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
 ```
 
-☐ **2.4** **List inbound allow rules.** Look for nc, telnet, unknown EXEs, FTP, remote tools.
+☐ **2.4** **Find suspicious inbound allow rules** (rules that let other computers connect in). Start with **Custom rules only**: rules someone added by hand have **no group**, and planted rules are usually there.
+
+<div class="tabs" markdown="1">
+
+**Custom rules only**
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { $pf = $_ | Get-NetFirewallPortFilter; [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = ($_ | Get-NetFirewallApplicationFilter).Program; Protocol = $pf.Protocol; Port = $pf.LocalPort } } | Where-Object { -not $_.Group } | Format-Table -AutoSize -Wrap
 ```
 
-☐ **2.5** **See which program a rule allows.**
+**All allow rules**
 
 ```powershell
-Get-NetFirewallRule -DisplayName '<rule name>' | Get-NetFirewallApplicationFilter
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { $pf = $_ | Get-NetFirewallPortFilter; [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = ($_ | Get-NetFirewallApplicationFilter).Program; Protocol = $pf.Protocol; Port = $pf.LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
 ```
 
-☐ **2.6** **Disable a bad rule.**
+**Search by name**
+
+```powershell
+Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -AutoSize
+```
+
+**GUI**
+
+```powershell
+wf.msc
+```
+
+</div>
+
+**Red flags** (disable unless the README needs them):
+
+| Look for | Example |
+|---|---|
+| **Program** in a user, Temp, or Downloads folder | `C:\Users\bob\AppData\…\nc.exe` |
+| Hacking or remote tools | **nc / ncat / netcat**, **telnet**, VNC, TeamViewer, AnyDesk |
+| **Program = Any and Port = Any** | An "allow everything" rule |
+| Suspicious ports | **4444**, **1337/31337** (backdoors), **23** (Telnet), **21** (FTP), **5900** (VNC), **3389** (RDP, only if not required) |
+| Odd or misspelled names | "Windows Updater", "svchost" rules not from Microsoft |
+
+*In the GUI (`wf.msc` → Inbound Rules): sort by **Group** (custom rules have none) and add the **Program** and **Local Port** columns (View → Add/Remove Columns).*
+
+☐ **2.5** **Inspect one rule** (program, port, and where it applies) *(fill in the rule name from 2.4)*.
+
+```powershell
+$r = Get-NetFirewallRule -DisplayName '<rule name>'; $r | Format-List DisplayName, DisplayGroup, Enabled, Direction, Action, Profile; $r | Get-NetFirewallApplicationFilter | Format-List Program; $r | Get-NetFirewallPortFilter | Format-List Protocol, LocalPort
+```
+
+☐ **2.6** **Turn off a bad rule.** **Disable** is safest (you can undo it); **Delete** removes it for good. Pick a tab.
+
+<div class="tabs" markdown="1">
+
+**Disable (recommended)**
 
 ```powershell
 Disable-NetFirewallRule -DisplayName '<rule name>'
 ```
+
+**Delete**
+
+```powershell
+Remove-NetFirewallRule -DisplayName '<rule name>'
+```
+
+**Disable a whole group**
+
+```powershell
+Disable-NetFirewallRule -DisplayGroup '<group name>'
+```
+
+**Undo (turn back on)**
+
+```powershell
+Enable-NetFirewallRule -DisplayName '<rule name>'
+```
+
+</div>
+
+- ⚠️ Don't disable rules for services the README requires (e.g. **Remote Desktop** or **File and Printer Sharing**, see §7).
+- Run **2.4 → Custom rules only** again afterwards to check that the rule shows as gone (it only lists **enabled** rules).
 
 ☐ **2.7** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
 
