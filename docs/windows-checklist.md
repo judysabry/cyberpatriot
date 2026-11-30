@@ -973,11 +973,48 @@ Start-Process windowsdefender://threatsettings
 > **If the README calls a service "critical" or "required": keep it running and harden it.** Never disable or remove it.
 > From 28 official keys: **Remote Desktop** on Server images cost **−5 when disabled in 6 of 7 keys**, and deleting files from a required **SMB share** cost **−5**. **FTP** was the most common service to *disable* when it was **not** required (16 keys).
 
-☐ **7.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.2).
+☐ **7.1** **Check the services that usually matter, and stop the ones the README doesn't need.** Run **Check status**, compare each **Running** service with the README (table below), then use **Stop & disable** for the ones you decided against. Type the **Name** column value (e.g. `ftpsvc`).
+
+<div class="tabs" markdown="1">
+
+**Check status**
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|Apache.*)$' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
+
+**Stop & disable a service**
+
+```powershell
+Stop-Service -Name '<service name>' -Force
+Set-Service -Name '<service name>' -StartupType Disabled
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode
+```
+
+**Undo (turn back on)**
+
+```powershell
+Set-Service -Name '<service name>' -StartupType Automatic
+Start-Service -Name '<service name>'
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode
+```
+
+</div>
+
+| Name | What it is | README needs it → | Not mentioned → |
+|---|---|---|---|
+| **ftpsvc** | FTP server | keep + harden (7.4) | **stop** ⭐ (16 keys) |
+| **W3SVC** | IIS web server | keep + harden (7.5) | **stop** ⭐ |
+| **SMTPSVC** | Mail server | keep | **stop** ⭐ |
+| **DNS** | DNS server | keep + harden (7.6) | **stop** ⭐ (keep on a domain controller) |
+| **WinRM** | Remote PowerShell | keep + harden (7.8) | stop |
+| **sshd** | SSH server | keep | stop |
+| **Apache…** | Apache web server | keep + harden (7.5) | stop |
+| **Spooler** | Printing | keep | stop |
+| **TermService** | Remote Desktop | keep + harden (7.3), **usually required on Server** | stop on workstations (also 9.4) |
+| **LanmanServer** | File sharing (SMB) | keep + secure (7.2) | ⚠️ usually **leave it**; remove bad **shares** instead (9.2) |
+
+- To stop **several at once**, use the service picker in **8.2**.
 
 ☐ **7.2** ⭐ **File sharing (SMB).** Make sure required shares work and are secure. ⚠️ Never delete files inside a required share (−5).
 
