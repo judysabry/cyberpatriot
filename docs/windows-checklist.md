@@ -1284,11 +1284,34 @@ Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 
 ☐ **8.4** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
+<div class="tabs" markdown="1">
+
+**Check status**
+
 ```powershell
-Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache | Format-Table Name, Status, StartType
-'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp' | % { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
+Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, DisplayName, Status, StartType
 ```
-*(On Windows 10/11, also check `wscsvc` (Security Center), which doesn't exist on Server.)*
+
+**Start all security services**
+
+```powershell
+'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp','WinDefend','wscsvc' | ForEach-Object { Set-Service $_ -StartupType Automatic -EA 0; Start-Service $_ -EA 0 }
+Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, Status, StartType
+```
+
+**Start one service**
+
+```powershell
+Set-Service -Name '<service name>' -StartupType Automatic
+Start-Service -Name '<service name>'
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, DisplayName, State, StartMode
+```
+
+</div>
+
+- Type the service's **Name** (e.g. `EventLog`), not its display name. Not sure of the name? Search it in **8.1**.
+- `WinDefend` may refuse to change its startup type (it's protected); that's fine if it's **Running**. `wscsvc` (Security Center) doesn't exist on Server.
+- A service that won't start usually needs another service first: `Get-Service '<service name>' -RequiredServices`
 
 ☐ **8.5** **Find services running from unusual folders** (not Windows or Program Files).
 
