@@ -13,4 +13,4 @@
 
 **Quick tool:** [🔍 dcode Cipher Identifier](https://www.dcode.fr/cipher-identifier): paste the encrypted text and click **Analyze** to find out which cipher it is.
 
-**Middle School Division:** all four guides apply. In the Windows Checklist, §13 (Server) is usually high-school only. Path: Introductory Round → State Round → Semifinals (top 60%) → National Finals (top 3). Ask your coach for the **Introductory Round answers**: the Program Office publishes them (Rules Book 3009).
+**Middle School Division:** all four guides apply. The official CP-XVI Middle School State Round had **Windows 10, Windows Server 2022, and Ubuntu 20** images, so be ready for a Server image too (Windows Checklist §13). Path: Introductory Round → State Round → Semifinals (top 60%) → National Finals (top 3). Ask your coach for the **Introductory Round answers**: the Program Office publishes them (Rules Book 3009).

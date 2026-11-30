@@ -1,7 +1,7 @@
 # CyberPatriot Windows Checklist (CP-XIX, 2026-27 season)
 [← All resources](index.md)
 
-**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School** (Middle School: every section except §13, which is Server-only). For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
+**Covers:** Windows 10 / 11 and Windows Server 2019 / 2022, for **all divisions, including Middle School**. Note: the official CP-XVI **Middle School State Round** included a **Windows Server 2022** image, so §13 can matter for middle school too. For Ubuntu/Mint, see the [Linux Checklist](linux-checklist.md).
 
 **How to use:** each step says **what we're doing**, followed by the **PowerShell command** for it (click **Copy**). Run everything in an **admin PowerShell**: `Win+X` → **Terminal (Admin)** / **Windows PowerShell (Admin)**. File and folder commands include **`-Force`** so they also find **hidden and system** items. Add it yourself to any command you write.
 
@@ -35,6 +35,8 @@ Start-Process ms-settings:windowsupdate
 
 ☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score.
 
+> **Middle School State Round profile** (official CP-XVI category list, Windows 10): **2 forensics questions + 23 items**: User Auditing **6**, Local Policy **3**, Account Policy **2**, Unwanted Software **2**, and **1 each** of Application Security, Application Updates, Defensive Countermeasures, **Malware** (backdoors, §11), OS Updates, **Prohibited Files** (§12), Service Auditing, Uncategorized OS Settings. That round also had **Windows Server 2022** and **Ubuntu 20** images.
+>
 > **What a real scored round looks like** (official CP-18 Round 1, Windows 11): **2 forensics questions + 20 items**. **User Auditing was 7 of the 20** (remove users, remove admins, create a user, update the Remote Desktop Users group), so do **§3 Users & Groups early and carefully**. The rest were 1–2 each: password/lockout policy, security options, firewall, Remote Assistance off, FTP off, Windows Update, app updates (Notepad++, Chrome), removing Wireshark/CCleaner, and RDP NLA. Every one is a ⭐ step below.
 
 ---
@@ -1860,7 +1862,7 @@ ipconfig /flushdns
 
 ## 13. Windows Server 2019 / 2022 (Server images only)
 
-> **Middle School:** Server images appear mainly in high-school rounds. Skip this section unless your round includes a Windows Server image.
+> **Middle School:** the official CP-XVI **Middle School State Round** included a **Windows Server 2022** image (30 items, 6 of them **Application Security**: critical-service settings, see §7). Use this section whenever your round includes a Server image.
 
 ☐ **13.1** **List installed roles and features.**
 
@@ -1948,7 +1950,7 @@ Restart-Computer
 
 ## Official vulnerability categories → checklist sections
 
-CyberPatriot reports scores by these categories (from the official CP-18 Round 1 release). Use this to see where your missing points are.
+CyberPatriot reports scores by these categories (from the official CP-18 Round 1 and CP-XVI Middle School State Round releases). Use this to see where your missing points are.
 
 | Category | What it covers | Checklist |
 |---|---|---|
