@@ -178,6 +178,8 @@ Fix it: [§3 Users & Groups](windows-checklist.md#3-users--groups) · [§5 Passw
 
 ## Groups
 
+Fix it: **`Get-LocalGroupMember` shows an error?** The group has a deleted account in it. Use the `net localgroup` command below instead.
+
 ▸ All groups *(no typing)*
 
 ```powershell
@@ -258,6 +260,8 @@ Fix it: [§7 Critical Services](windows-checklist.md#7-critical-services-decide-
 
 ## Software
 
+Fix it: **winget not working (hangs or errors)?** See the **winget hangs** and **winget errors** tabs in [checklist 10.10](windows-checklist.md#step-10-10)
+
 ▸ All installed programs *(no typing)*
 
 ```powershell
@@ -291,6 +295,8 @@ Get-AppxPackage | Where-Object Name -like '*<app name>*' | Select-Object Name, V
 Fix it: [§10 Software & App Updates](windows-checklist.md#10-software--app-updates-remove-bad-apps-first-then-update-the-rest)
 
 ## Network
+
+Fix it: **not working?** Firewall commands fail → `Start-Service BFE, mpssvc` ([checklist 2.2](windows-checklist.md#step-2-2)) · Share commands fail → `Start-Service LanmanServer` ([7.2](windows-checklist.md#step-7-2)) · No IP / 169.254 → [2.1 troubleshooter](windows-checklist.md#step-2-1)
 
 ▸ IP address, DHCP, gateway, DNS *(no typing)*
 
@@ -461,6 +467,8 @@ Fix it: [§4 Security Policy (4.2 has the full check)](windows-checklist.md#4-se
 
 ## Defender
 
+Fix it: **not working, or Defender shows as off?** Start it: `Start-Service WinDefend` · remove the policies that turn it off: [checklist 6.1](windows-checklist.md#step-6-1) · turn protection on: [6.2](windows-checklist.md#step-6-2)
+
 ▸ Defender status *(no typing)*
 
 ```powershell
@@ -488,6 +496,8 @@ Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender', 'HKLM:\SO
 Fix it: [§6 Windows Defender](windows-checklist.md#6-windows-defender)
 
 ## Event logs
+
+Fix it: **not working?** *"The RPC server is unavailable"* means the **Windows Event Log** service is stopped. Start it: `Set-Service EventLog -StartupType Automatic; Start-Service EventLog` · [checklist 8.4](windows-checklist.md#step-8-4)
 
 ▸ Recent successful logons (4624) *(no typing)*
 
@@ -555,7 +565,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} -EA 0 | Where-Objec
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.msi,*setup*.exe,*install*.exe | Select-Object FullName, CreationTime, @{n='Owner';e={(Get-Acl -LiteralPath $_.FullName).Owner}}
 ```
 
-*"The RPC server is unavailable"? The **Windows Event Log** service is stopped: `Set-Service EventLog -StartupType Automatic; Start-Service EventLog` (checklist §8). Software installed with an EXE installer may not log: check the Downloads folders and PowerShell history above.*
+*Software installed with an EXE installer may not log: check the Downloads folders and PowerShell history above.*
 
 *Most event searches only find something if auditing was already on before the event happened.*
 
