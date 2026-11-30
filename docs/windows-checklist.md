@@ -952,7 +952,7 @@ Start-MpScan -ScanType QuickScan
 Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, IsTamperProtected, AntivirusSignatureLastUpdated
 ```
 
-☐ **6.8** **Turn on SmartScreen.**
+☐ **6.8** ⭐ **Turn on SmartScreen, set to Warn** (scored in an official key and the Dictator practice image).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
