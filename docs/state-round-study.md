@@ -2,7 +2,7 @@
 
 [← All resources](index.md)
 
-**State Round: December 10–13, 2026** (confirm your team's time with your coach). It's an **elimination round**: the top 60% of teams (Introductory + State scores combined) go on to Semifinals. Tick the boxes as you go; your progress is saved.
+**State Round: December 10–13, 2026** (confirm your team's time with your coach). You get **one continuous 4-hour block** that starts when you power on the first image and can't be paused. **Cisco counts inside the same 4 hours** (Rules Book 3003.2). It's an **elimination round**: the top 60% of teams (Introductory + State scores combined) go on to Semifinals. Tick the boxes as you go; your progress is saved.
 
 > **Nobody knows the exact problems in advance.** The image and answers are secret until the round ends, and looking for leaked answers can get your team disqualified. What you *can* do is get fast and thorough at the kinds of problems that are always scored. That's this plan.
 
@@ -84,7 +84,7 @@ Official **CP-XVI Middle School State Round** category list (December 2023):
 
 ☐ **3.8** **Day 8: Weak spots.** Re-practice your missed items from Days 4–7. Run the Forensics Lab again (aim: under 15 minutes). If time: a Server practice image (e.g. MHS Lab or SpyxFamily, both easy).
 
-☐ **3.9** **Day 9: Full mock round with your team.** A fresh image, real timing, roles split (see §5), README first, forensics first. Practice Cisco (NetAcad quiz + Packet Tracer) if your team covers it.
+☐ **3.9** **Day 9: Full mock round with your team.** A fresh image, a **4-hour timer** (Cisco included), roles split (see §5), README first, forensics first. Practice Cisco (NetAcad quiz + Packet Tracer) if your team covers it.
 
 ☐ **3.10** **Day 10 (Dec 9): Light review + setup.** Read the checklist once with ⭐ Scored only, check your computer (§4), rest.
 
