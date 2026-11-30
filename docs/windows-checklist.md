@@ -1028,6 +1028,16 @@ Get-SmbShare | Select-Object Name, Path, Description
 
 - **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk (you don't need to type it). Ignore `ADMIN$`, `C$`, `IPC$`.
 
+**Who has access**
+
+```powershell
+Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -AutoSize
+(Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+```
+
+- **First table = share permissions** (who may connect over the network: Read / Change / Full). **Second table = folder (NTFS) permissions** (who may read or write the files). A user needs **both**, and the **stricter** one wins.
+- Look for **Everyone**, **Guests**, or users the README doesn't mention, then fix them in **Grant access**.
+
 **Check it works**
 
 ```powershell
