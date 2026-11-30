@@ -819,20 +819,20 @@ window.addEventListener('load', function () {
 // Firewall group picker: tick groups, every $groups line in the box updates (check / disable / undo)
 document.addEventListener('DOMContentLoaded', function () {
   var CATALOG = [
-    ['Remote Assistance', 'remote help (scored)', true],
-    ['Remote Service Management', 'manage services remotely', true],
-    ['Remote Event Log Management', 'read event logs remotely', true],
-    ['Remote Scheduled Tasks Management', 'create tasks remotely', true],
-    ['Remote Volume Management', 'manage disks remotely', true],
-    ['Windows Management Instrumentation (WMI)', 'remote WMI', true],
-    ['Telnet Server', 'insecure remote shell', true],
-    ['FTP Server', 'file transfer (scored in 16 keys)', true],
-    ['SNMP Trap', 'network management', true],
-    ['Routing and Remote Access', 'VPN / routing', true],
-    ['Network Discovery', 'makes the PC visible on the network', true],
-    ['Remote Desktop', 'RDP port 3389: often REQUIRED on Server', false],
-    ['File and Printer Sharing', 'SMB shares: keep if a share is required', false],
-    ['Windows Remote Management', 'WinRM / PowerShell remoting: may be required', false]
+    ['Remote Assistance', 'lets someone see and control your screen to "help" you (scored in official keys)', true],
+    ['Remote Service Management', 'lets other computers start, stop, or create services on this PC', true],
+    ['Remote Event Log Management', "lets other computers read this PC's event logs", true],
+    ['Remote Scheduled Tasks Management', 'lets other computers create scheduled tasks here (an attacker favorite)', true],
+    ['Remote Volume Management', "lets other computers manage this PC's disks", true],
+    ['Windows Management Instrumentation (WMI)', 'lets other computers run management commands and queries on this PC', true],
+    ['Telnet Server', 'old remote command line that sends passwords in plain text', true],
+    ['FTP Server', 'file-transfer server with plain-text passwords (scored in 16 keys)', true],
+    ['SNMP Trap', 'old network-monitoring messages', true],
+    ['Routing and Remote Access', 'lets this PC act as a VPN server or router', true],
+    ['Network Discovery', 'makes this PC visible to other computers on the network', true],
+    ['Remote Desktop', "lets people log in to this PC's desktop from another computer (port 3389). Often REQUIRED on Server", false],
+    ['File and Printer Sharing', "lets others open this PC's shared folders and printers (SMB). Keep if a share is required", false],
+    ['Windows Remote Management', 'lets admins run PowerShell on this PC from another computer (WinRM). May be required', false]
   ];
   document.querySelectorAll('div.fw-picker').forEach(function (box) {
     var codes = Array.prototype.slice.call(box.querySelectorAll('pre code'));
@@ -863,8 +863,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var lab = document.createElement('label'); lab.className = 'svc-item';
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c[2]; cb.addEventListener('change', build);
       var name = document.createElement('strong'); name.textContent = c[0];
-      var desc = document.createElement('span'); desc.textContent = ' (' + c[1] + ')';
-      lab.appendChild(cb); lab.appendChild(name); lab.appendChild(desc); list.appendChild(lab);
+      var desc = document.createElement('span'); desc.className = 'fw-desc'; desc.textContent = c[1];
+      var txt = document.createElement('span'); txt.className = 'fw-txt'; txt.appendChild(name); txt.appendChild(desc);
+      lab.appendChild(cb); lab.appendChild(txt); list.appendChild(lab);
       checks.push({ id: c[0], cb: cb, def: c[2] });
     });
     list.style.borderBottom = '1px solid #b6d4fe'; list.style.borderRadius = '6px'; list.style.marginBottom = '1em';
