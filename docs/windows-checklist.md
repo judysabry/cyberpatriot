@@ -311,13 +311,19 @@ Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 |
 **Custom rules only**
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { $pf = $_ | Get-NetFirewallPortFilter; [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = ($_ | Get-NetFirewallApplicationFilter).Program; Protocol = $pf.Protocol; Port = $pf.LocalPort } } | Where-Object { -not $_.Group } | Format-Table -AutoSize -Wrap
+$rules = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object { -not $_.DisplayGroup }
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }
+$port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }
+$rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -AutoSize -Wrap
 ```
 
 **All allow rules**
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { $pf = $_ | Get-NetFirewallPortFilter; [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = ($_ | Get-NetFirewallApplicationFilter).Program; Protocol = $pf.Protocol; Port = $pf.LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
+$rules = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }
+$port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }
+$rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
 ```
 
 **Search by name**
