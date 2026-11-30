@@ -1026,7 +1026,7 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 Get-SmbShare | Select-Object Name, Path, Description
 ```
 
-- **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk, for the **path** box. Ignore `ADMIN$`, `C$`, `IPC$`.
+- **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk (you don't need to type it). Ignore `ADMIN$`, `C$`, `IPC$`.
 
 **Check it works**
 
@@ -1038,14 +1038,18 @@ net view \\localhost
 Get-ChildItem -Force '\\localhost\<share name>'
 ```
 
+- *"Cannot find path"* on the last line? Check the share name includes its **`$`** if hidden, that the first line started the service, and that the share allows your account (see **Grant access**). The files themselves are in the folder shown by **List shares → Path**.
+
 **Grant access**
 
 ```powershell
 Get-SmbShareAccess -Name '<share name>'
 Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
 Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -AccessRight Change -Force
-(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+(Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
+
+- The last line finds the share's folder by itself and shows its **folder (NTFS) permissions**, so you only type the **share name**.
 
 **Harden**
 
