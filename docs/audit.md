@@ -531,22 +531,28 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045} -EA 0 | Format-List T
 Get-WinEvent -LogName Security -MaxEvents 2000 -EA 0 | Where-Object Message -like '*<user>*' | Select-Object -First 20 TimeCreated, Id
 ```
 
-▸ Software installed or removed, and by whom (1033/11707 = installed, 1034/11724 = removed; MSI installers) *(no typing)*
+▸ Software installed, **attempted (failed)**, or removed, and by whom (11707 = installed, **11708 = install failed**, 1033 = finished: error status 0 = success, other = failed, 1034/11724 = removed; MSI installers) *(no typing)*
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object Id -in 1033,1034,11707,11724 | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object Id -in 1033,1034,11707,11708,11724 | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
 ```
 
 ▸ One program: when it was installed or removed, and by whom *(fill in)*
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object { $_.Id -in 1033,1034,11707,11724 -and $_.Message -like '*<app name>*' } | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='MsiInstaller'} -EA 0 | Where-Object { $_.Id -in 1033,1034,11707,11708,11724 -and $_.Message -like '*<app name>*' } | Format-List TimeCreated, Id, @{n='User';e={ try { $_.UserId.Translate([System.Security.Principal.NTAccount]).Value } catch { $_.UserId } }}, Message
 ```
 
 ▸ Programs that were started (4688; needs process auditing) *(fill in)*
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} -EA 0 | Where-Object Message -like '*<program name>*' | Format-List TimeCreated, Message
+```
+
+▸ Installer files in user folders, and who owns them (finds attempted installs) *(no typing)*
+
+```powershell
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.msi,*setup*.exe,*install*.exe | Select-Object FullName, CreationTime, @{n='Owner';e={(Get-Acl -LiteralPath $_.FullName).Owner}}
 ```
 
 *"The RPC server is unavailable"? The **Windows Event Log** service is stopped: `Set-Service EventLog -StartupType Automatic; Start-Service EventLog` (checklist §8). Software installed with an EXE installer may not log: check the Downloads folders and PowerShell history above.*
