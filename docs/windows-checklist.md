@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in an **official** CyberPatriot answer key (28 released keys, CP-XIII → CP-18); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+> ⭐ = scored in an **official** CyberPatriot answer key (35 released keys, CP-XII → CP-18); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
