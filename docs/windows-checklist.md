@@ -838,21 +838,22 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 
 <div class="tabs" markdown="1">
 
+**net user (recommended)**
+
+```powershell
+net user '<user>' *
+```
+
 **PowerShell**
 
 ```powershell
 Set-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'New password')
 ```
 
-**net user (clearer errors)**
-
-```powershell
-net user '<user>' *
-```
-
 </div>
 
-- **InvalidPasswordException** = the password breaks the policy: too short, not complex, contains part of the username, or was used before for that user. Generate a **new** one, or use the **net user** tab, which explains the error. Check the policy with `net accounts`.
+- **Use net user first.** It resets the password as an administrator, and gives a clear error if the password breaks the policy. `Set-LocalUser` can be rejected with **InvalidPasswordException** even for a good password (e.g. because of the 1-day *minimum password age* set in 4.1).
+- Paste the password at **both** prompts (nothing shows as you type). Check the policy with `net accounts`.
 
 ☐ **5.3** ⭐ **Make passwords expire** (clear "Password never expires") for all users. Each user is shown as **OK**; **"backup method"** means that user's password is weak or blank, so give them a strong one with **5.2**.
 
