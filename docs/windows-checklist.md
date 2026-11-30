@@ -1047,7 +1047,13 @@ Get-LocalGroup | Select-Object Name, Description
 Get-LocalUser | Where-Object Enabled | Select-Object Name, FullName
 ```
 
-- Copy a **Name** from here into the **user or group** box in **Grant access** (e.g. a README group like `Sales`, or a username).
+Members of one group *(fill in the group)*:
+
+```powershell
+Get-LocalGroupMember -Group '<group>'
+```
+
+- Copy a **Name** from here into the **user or group** box in **Grant access** (e.g. a README group like `Sales`, or a username). If `Get-LocalGroupMember` errors, use `net localgroup '<group>'`.
 
 **Grant access**
 
