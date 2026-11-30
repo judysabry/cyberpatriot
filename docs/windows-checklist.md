@@ -304,7 +304,7 @@ Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOu
 Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 | % { Remove-ItemProperty $_.PSPath -Name EnableFirewall -EA 0 }
 ```
 
-☐ **2.4** **Find suspicious inbound allow rules** (rules that let other computers connect in). Start with **Custom rules only**: rules someone added by hand have **no group**, and planted rules are usually there.
+☐ **2.4** **Find suspicious inbound allow rules** (rules that let other computers connect in). Start with **Custom rules only** (rules added by hand have **no group**; planted rules are usually there), then **Risky built-in groups** (Windows' own rules for remote access and sharing). Also watch the **Program** column in *All allow rules*: a backdoor can be disguised with a real group name.
 
 <div class="tabs" markdown="1">
 
@@ -316,6 +316,14 @@ $app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.Instance
 $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }
 $rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -AutoSize -Wrap
 ```
+
+**Risky built-in groups**
+
+```powershell
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object DisplayGroup -match 'Remote|File and Printer|Telnet|FTP|SNMP|Network Discovery|Windows Management|Routing' | Group-Object DisplayGroup | Select-Object Count, Name
+```
+
+- Windows' own groups that let others in: **Remote Desktop**, **Remote Assistance**, **File and Printer Sharing**, **Windows Remote Management**, Remote Service/Event Log/Scheduled Tasks Management, **WMI**, **Telnet/FTP Server**, Network Discovery, SNMP, Routing. Turn off the ones the README doesn't need with **2.6 → Disable a whole group**. ⚠️ Remote Desktop and File and Printer Sharing are often **required**.
 
 **All allow rules**
 
