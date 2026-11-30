@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in past official keys · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+> ⭐ = scored in an **official** CyberPatriot answer key (28 released keys, CP-XIII → CP-18); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
@@ -69,7 +69,7 @@ On a **domain controller**, local-user commands don't work. Use the AD commands 
 
 > Do this section first: check the internet, turn on the firewall, and start Windows Update, which runs in the background while you work on the rest.
 
-☐ **2.1** ⭐ **No internet? Troubleshoot step by step** (the DHCP Client service being off was scored in a practice image). Work through the tabs **left to right**, testing after each fix. Keep the firewall **on** throughout.
+☐ **2.1** **No internet? Troubleshoot step by step** (the DHCP Client service being off was scored in a practice image). Work through the tabs **left to right**, testing after each fix. Keep the firewall **on** throughout.
 
 <div class="tabs" markdown="1">
 
@@ -420,7 +420,7 @@ Enable-NetFirewallRule -DisplayName '<rule name>'
 - ⚠️ Don't disable rules for services the README requires (e.g. **Remote Desktop** or **File and Printer Sharing**, see §7).
 - Run **2.4 → Custom rules only** again afterwards to check that the rule shows as gone (it only lists **enabled** rules).
 
-☐ **2.7** ⭐ **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
+☐ **2.7** **Make sure Windows Update isn't blocked** (fake update server, auto-update turned off).
 
 ```powershell
 Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name WUServer,WUStatusServer -EA 0
@@ -483,7 +483,7 @@ Disable-LocalUser -Name 'Guest'
 Disable-LocalUser -Name 'Administrator'
 ```
 
-☐ **3.7** ⭐ **List administrators** (compare with the README's admin list).
+☐ **3.7** **List administrators** (compare with the README's admin list).
 
 ```powershell
 Get-LocalGroupMember -Group 'Administrators'
@@ -630,7 +630,7 @@ secedit /configure /db "$env:TEMP\sec.sdb" /cfg "$env:TEMP\sec.inf" /areas SECUR
 ```
 *(SIDs: `S-1-5-32-544` = Administrators, `-545` = Users, `-546` = Guests. If the README requires RDP for non-admins, don't apply the RDP deny line to them.)*
 
-☐ **4.2** ⭐ **Check all policies** (current value vs recommended). Run these before and after the rest of this section. Anything marked **FIX** or outside the recommended range needs attention.
+☐ **4.2** **Check all policies** (current value vs recommended). Run these before and after the rest of this section. Anything marked **FIX** or outside the recommended range needs attention.
 
 <div class="tabs" markdown="1">
 
@@ -778,7 +778,7 @@ Set-ItemProperty $p -Name AllowInsecureGuestAuth -Value 0 -Type DWord
 
 - Last 3 lines: **Enable insecure guest logons = Disabled** (scored in a practice image).
 
-☐ **4.9** ⭐ **SMB: require version 3.1.1 minimum and enable SMB over QUIC** (both scored in a practice image). Needs **Windows 11 24H2 / Server 2025**; on older Windows these parameters don't exist (red error = skip).
+☐ **4.9** **SMB: require version 3.1.1 minimum and enable SMB over QUIC** (both scored in a practice image). Needs **Windows 11 24H2 / Server 2025**; on older Windows these parameters don't exist (red error = skip).
 
 ```powershell
 Set-SmbServerConfiguration -Smb2DialectMin SMB311 -Force
@@ -819,7 +819,7 @@ bcdedit /set nx OptOut
 
 ## 5. Passwords (after the policy, so new passwords follow it)
 
-☐ **5.1** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
+☐ **5.1** **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
@@ -867,7 +867,7 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 
 - *InvalidPasswordException* with the plain `Set-LocalUser` command means a user's current password doesn't meet the new policy. This version handles it.
 
-☐ **5.4** ⭐ **Let users change their password** (clear "User cannot change password"). **"backup method"** means a weak or blank password: fix it with **5.2**.
+☐ **5.4** **Let users change their password** (clear "User cannot change password"). **"backup method"** means a weak or blank password: fix it with **5.2**.
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
@@ -902,7 +902,7 @@ cmdkey /delete:<target>
 
 > ⚠️ **Do the steps in order, and leave Tamper Protection (6.9) for LAST.** Once Tamper Protection is on, it **blocks your own fixes** (6.1 to 6.4): removing Defender policy keys, `Set-MpPreference`, and removing exclusions. If one of those commands fails or "doesn't stick", Tamper Protection is probably already on. Turn it **off**, make the fix, then turn it back **on**.
 
-☐ **6.1** ⭐ **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
+☐ **6.1** **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
@@ -912,13 +912,13 @@ New-Item "$p\Real-Time Protection" -Force | Out-Null
 Set-ItemProperty "$p\Real-Time Protection" -Name DisableRealtimeMonitoring -Value 0 -Type DWord
 ```
 
-☐ **6.2** ⭐ **Turn on real-time protection and the other shields.** *(Do before 6.9 Tamper Protection.)*
+☐ **6.2** **Turn on real-time protection and the other shields.** *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -DisableBlockAtFirstSeen $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
 ```
 
-☐ **6.3** ⭐ **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
+☐ **6.3** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
@@ -1282,7 +1282,7 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
 ```
 
-☐ **8.4** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" and "DHCP Client service is running" were scored): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
+☐ **8.4** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" was scored in an official key; DHCP in a practice image): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
 <div class="tabs" markdown="1">
 
@@ -1352,7 +1352,7 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 
 ## 9. Shares & Remote Access
 
-☐ **9.1** ⭐ **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path, Description
@@ -1446,7 +1446,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 
 *A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 10.4.*
 
-☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
+☐ **10.2** **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
 
 ```powershell
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
@@ -1538,7 +1538,7 @@ Set-ItemProperty $p -Name AppAutoUpdate -Value 1 -Type DWord
 ```
 Also in Firefox: Settings → General → **Firefox Updates** → *Automatically install updates*.
 
-☐ **10.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (both scored in a practice image).
+☐ **10.7** ⭐ **Firefox: HTTPS-Only Mode and pop-up blocker** (pop-up blocker scored in an official key; HTTPS-Only only in a practice image).
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Mozilla\Firefox'; if(!(Test-Path $p)){New-Item $p -Force | Out-Null}
@@ -1659,14 +1659,14 @@ If the Id starts with `ARP\...`, winget didn't install that app: run `winget sea
 
 ## 11. Backdoors & Persistence
 
-☐ **11.1** ⭐ **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
+☐ **11.1** **Check the Sticky Keys and other accessibility backdoors.** Each must be signed by Microsoft (`Valid`).
 
 ```powershell
 'sethc','utilman','osk','magnify','narrator','displayswitch' | % { Get-AuthenticodeSignature "C:\Windows\System32\$_.exe" | Select-Object Path, Status }
 ```
 If one isn't `Valid`, repair it with `sfc /scannow`.
 
-☐ **11.2** ⭐ **Find "Debugger" hijacks** (a program set to launch instead of another).
+☐ **11.2** **Find "Debugger" hijacks** (a program set to launch instead of another).
 
 ```powershell
 Get-ChildItem -Force 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | ? { $_.GetValue('Debugger') } | % { "$($_.PSChildName) -> $($_.GetValue('Debugger'))" }
@@ -1684,7 +1684,7 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image Fi
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
 ```
 
-☐ **11.5** ⭐ **List startup programs** (Run / RunOnce keys).
+☐ **11.5** **List startup programs** (Run / RunOnce keys).
 
 ```powershell
 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | Select-Object * -ExcludeProperty PS* }
@@ -1702,7 +1702,7 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name 
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
 ```
 
-☐ **11.8** ⭐ **List non-Microsoft scheduled tasks** and what they run.
+☐ **11.8** **List non-Microsoft scheduled tasks** and what they run.
 
 ```powershell
 Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
@@ -1806,7 +1806,7 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 icacls '<path>' /remove:g Everyone
 ```
 
-☐ **12.9** ⭐ **Stop a specific user from writing to a folder** (scored: "User X can't write to the folder"). Check first, then pick a tab.
+☐ **12.9** **Stop a specific user from writing to a folder** (scored: "User X can't write to the folder"). Check first, then pick a tab.
 
 <div class="tabs" markdown="1">
 
@@ -1833,7 +1833,7 @@ icacls '<path>' /deny '<user>:(OI)(CI)W'
 
 - If the user gets write access through a **group** (e.g. Users or Everyone), removing them alone won't help. Use **Deny write**, or fix the group's permission.
 
-☐ **12.10** ⭐ **Check the hosts file** (redirects of update, AV, or search sites).
+☐ **12.10** **Check the hosts file** (redirects of update, AV, or search sites).
 
 ```powershell
 Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? { $_ -notmatch '^\s*#' -and $_.Trim() }
@@ -1859,13 +1859,13 @@ Get-WindowsFeature | ? Installed | Select-Object Name, DisplayName
 Uninstall-WindowsFeature -Name '<feature>'
 ```
 
-☐ **13.3** ⭐ **List members of the admin groups** (domain controller).
+☐ **13.3** **List members of the admin groups** (domain controller).
 
 ```powershell
 'Domain Admins','Enterprise Admins','Schema Admins','Administrators','Group Policy Creator Owners' | % { "--- $_"; Get-ADGroupMember $_ | % SamAccountName }
 ```
 
-☐ **13.4** ⭐ **Remove an unauthorized domain admin / user.**
+☐ **13.4** **Remove an unauthorized domain admin / user.**
 
 ```powershell
 Remove-ADGroupMember -Identity 'Domain Admins' -Members '<user>' -Confirm:$false
