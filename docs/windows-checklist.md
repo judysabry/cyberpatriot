@@ -853,7 +853,7 @@ Start-Process windowsdefender://threatsettings
 ☐ **7.1** **Check the status of the services that usually matter.** Compare each with the README: required → keep and harden (below); not required → disable (step 8.3).
 
 ```powershell
-Get-Service LanmanServer, TermService, ftpsvc, W3SVC, SMTPSVC, DNS, WinRM, sshd, Spooler, Apache* -EA 0 | Format-Table Name, DisplayName, Status, StartType
+Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|Apache.*)$' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
 ☐ **7.2** ⭐ **File sharing (SMB).** Make sure required shares work and are secure. ⚠️ Never delete files inside a required share (−5).
@@ -1050,16 +1050,16 @@ Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 
 ## 8. Services & Features
 
-☐ **8.1** **Search for a service by keyword** (short name or display name).
+☐ **8.1** **Search for a service by keyword** (short name or display name), with its **description**.
 
 ```powershell
-Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
 ☐ **8.2** **Search services by description or EXE path** (finds backdoors).
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, DisplayName, State, StartMode, PathName
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, State, StartMode, Description, PathName
 ```
 
 ☐ **8.3** ⭐ **Stop and disable unnecessary services.** **Tick the services to disable**, and the command updates automatically. ⚠️ **Untick anything the README requires.** The bottom group is ticked only if the README doesn't need it.
@@ -1690,7 +1690,7 @@ gpresult /r
 ☐ **14.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
 
 ```powershell
-Get-Service '<required service>' | Format-Table Name, Status, StartType
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<required service>*' -or $_.DisplayName -like '*<required service>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
 ☐ **14.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).

@@ -66,22 +66,22 @@ PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html)
 
 ### #️⃣ Hashing
 ```powershell
-Get-FileHash -Algorithm SHA256    C:\path\file
-Get-FileHash -Algorithm MD5       C:\path\file
-Get-FileHash -Algorithm SHA1      C:\path\file
-Get-FileHash -Algorithm RIPEMD160 C:\path\file
+Get-FileHash -Algorithm SHA256 -LiteralPath '<path>'
+Get-FileHash -Algorithm MD5 -LiteralPath '<path>'
+Get-FileHash -Algorithm SHA1 -LiteralPath '<path>'
+Get-FileHash -Algorithm RIPEMD160 -LiteralPath '<path>'
 ```
 
 - Windows PowerShell 5.1 only (blue window), NOT PowerShell 7
 - Copy the value under **Hash**. The case usually doesn't matter, but match the example's format.
 - Hash the **exact** file the question names. Don't open or edit it first.
-- **Hidden file?** If you get *"Cannot find path"*, find it with `-Force` and pipe it in: `Get-Item '<path>' -Force | Get-FileHash -Algorithm SHA256`
+- **Hidden file?** If you get *"Cannot find path"*, find it with `-Force` and pipe it in: `Get-Item -LiteralPath '<path>' -Force | Get-FileHash -Algorithm SHA256`
 
 ### 👥 Users, groups, system info
 
 | Question | Fastest way |
 |---|---|
-| Members of a group | `net localgroup "Event Log Readers"`, or `lusrmgr.msc` → Groups |
+| Members of a group | `net localgroup '<group>'`, or `lusrmgr.msc` → Groups |
 | Computer name | `hostname`, or Settings → System → About → Device name |
 | Workgroup / domain | `(Get-CimInstance Win32_ComputerSystem).Workgroup` or `systeminfo` |
 | User details (last logon, groups) | `net user <name>` |
@@ -137,10 +137,10 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime 
 
 | Question | Fastest way |
 |---|---|
-| Find a file | `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter password.txt | select FullName` |
+| Find a file | See **🔍 Find a file by name** above, or `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter '*<part of name>*' | Select-Object FullName` |
 | Path of an unauthorized share | `Get-SmbShare | select Name,Path`, or `fsmgmt.msc` |
-| Owner of a file | `(Get-Acl 'C:\path\file').Owner`, or Properties → Security → Advanced |
-| Read a file | `Get-Content -Force <file>` (also check `Get-Item -Force <file> -Stream *` for hidden streams) |
+| Owner of a file | `(Get-Acl -LiteralPath '<path>').Owner`, or Properties → Security → Advanced |
+| Read a file | `Get-Content -LiteralPath '<path>' -Force` (also check `Get-Item -LiteralPath '<path>' -Force -Stream *` for hidden streams) |
 | Answer format for paths | Full absolute path, **no quotes**: `C:\Users\awalker\Documents\password.txt` |
 
 ### 🕵️ File & folder attributes (timestamps, hidden, owner)
@@ -280,12 +280,12 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List
 | Question | Fastest way |
 |---|---|
 | Port a program listens on | Admin prompt: `netstat -abn -p tcp`. The port is after the `:` on the line **above** `[nc.exe]` |
-| Same, in PowerShell | `Get-NetTCPConnection -State Listen | ? { (Get-Process -Id $_.OwningProcess).Name -eq 'nc' }` |
+| Same, in PowerShell | `Get-NetTCPConnection -State Listen | ? { (Get-Process -Id $_.OwningProcess).Name -eq '<program name>' }` (name without .exe) |
 | Path of a running EXE | `Get-Process <name> | select Path`, or Task Manager → right-click → Open file location |
 | IP address in a log or capture | Wireshark: Statistics → Conversations / Endpoints; or search the log text |
-| Find a service by keyword | `Get-Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' }` |
+| Find a service by keyword | `Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' } | Format-Table Name, DisplayName, State, Description -Wrap` |
 | A service's EXE path / description | `Get-CimInstance Win32_Service -Filter "Name='<name>'" | Select-Object Name, DisplayName, Description, PathName, StartMode, State` |
-| Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Select-Object Name, PathName` |
+| Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, Description, PathName` |
 
 ### 🔎 Research
 - **CVEs:** check MSRC (msrc.microsoft.com) or NVD (nvd.nist.gov). For app CVEs, check the vendor's release notes (e.g. notepad-plus-plus.org/downloads/v8.5.7/).

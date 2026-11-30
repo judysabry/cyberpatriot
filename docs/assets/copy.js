@@ -697,3 +697,69 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!a.title) a.title = 'Opens in a new tab';
   });
 });
+
+// Fill-in for commands inside tables/text: click a `command <with> <placeholders>` to get boxes + Copy
+document.addEventListener('DOMContentLoaded', function () {
+  var PH = /<([A-Za-z][A-Za-z0-9 ._\-]*)>/g;
+  function clean(v) {
+    v = v.replace(/^\s+|\s+$/g, '');
+    var m = v.match(/^(["'“‘])([\s\S]*)(["'”’])$/);
+    if (m) v = m[2].replace(/^\s+|\s+$/g, '');
+    return v;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } finally { t.remove(); }
+    return Promise.resolve();
+  }
+  var open = null;
+  function closeOpen() { if (open) { open.remove(); open = null; } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeOpen(); });
+  document.addEventListener('click', function (e) { if (open && !open.contains(e.target) && !(e.target.closest && e.target.closest('code.inline-fill'))) closeOpen(); });
+
+  document.querySelectorAll('code').forEach(function (code) {
+    if (code.closest('pre, .ph-bar, .inline-pop, .tab-nav, .floatbar, h1, h2, h3')) return;
+    var original = code.textContent;
+    PH.lastIndex = 0;
+    if (!PH.test(original)) return;
+    code.classList.add('inline-fill');
+    code.title = 'Click to fill in the values and copy';
+    var sib = code.nextElementSibling;
+    if (sib && sib.classList.contains('cp-inline')) sib.remove();
+    var values = {};
+    code.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (open && open._for === code) { closeOpen(); return; }
+      closeOpen();
+      var names = []; var m; PH.lastIndex = 0;
+      while ((m = PH.exec(original))) if (names.indexOf(m[1]) < 0) names.push(m[1]);
+      var pop = document.createElement('div'); pop.className = 'inline-pop'; pop._for = code;
+      var preview = document.createElement('code'); preview.className = 'inline-pop-preview';
+      function resolved() { return original.replace(PH, function (all, n) { return values[n] ? values[n] : all; }); }
+      function render() { preview.textContent = resolved(); }
+      names.forEach(function (n, i) {
+        var lab = document.createElement('label'); lab.className = 'ph-field';
+        var sp = document.createElement('span'); sp.textContent = n;
+        var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = n; inp.spellcheck = false; inp.autocomplete = 'off';
+        inp.value = values[n] || '';
+        inp.addEventListener('input', function () { values[n] = clean(inp.value); render(); });
+        inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') cbtn.click(); });
+        lab.appendChild(sp); lab.appendChild(inp); pop.appendChild(lab);
+        if (i === 0) setTimeout(function () { inp.focus(); }, 0);
+      });
+      var row = document.createElement('div'); row.className = 'inline-pop-row';
+      var cbtn = document.createElement('button'); cbtn.type = 'button'; cbtn.className = 'ph-btn'; cbtn.textContent = 'Copy';
+      cbtn.addEventListener('click', function () { copyText(resolved()).then(function () { cbtn.textContent = '✓ Copied'; setTimeout(function () { cbtn.textContent = 'Copy'; }, 1200); }); });
+      var rbtn = document.createElement('button'); rbtn.type = 'button'; rbtn.className = 'ph-btn'; rbtn.textContent = '↺ Reset';
+      rbtn.addEventListener('click', function () { values = {}; pop.querySelectorAll('input').forEach(function (x) { x.value = ''; }); render(); });
+      var xbtn = document.createElement('button'); xbtn.type = 'button'; xbtn.className = 'ph-btn'; xbtn.textContent = '✕';
+      xbtn.title = 'Close'; xbtn.addEventListener('click', closeOpen);
+      row.appendChild(preview); row.appendChild(cbtn); row.appendChild(rbtn); row.appendChild(xbtn);
+      pop.appendChild(row);
+      code.parentNode.insertBefore(pop, code.nextSibling);
+      open = pop;
+      render();
+    });
+  });
+});
