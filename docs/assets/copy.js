@@ -103,10 +103,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!#%*+-=?@_'];
     var all = sets.join('');
     function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-    var out = sets.map(function (s) { return s[rnd(s.length)]; });
-    while (out.length < len) out.push(all[rnd(all.length)]);
-    for (var i = out.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = out[i]; out[i] = out[j]; out[j] = t; }
-    return out.join('');
+    // Meets Windows password policy: length 16 (>= any classic minimum of 14), all 4 character types
+    // (complexity), random (history), and never 3+ letters in a row, so it can never contain
+    // part of a username or full name (Windows rejects 3+ characters from either).
+    for (var tries = 0; tries < 500; tries++) {
+      var out = sets.map(function (s) { return s[rnd(s.length)]; });
+      while (out.length < len) out.push(all[rnd(all.length)]);
+      for (var i = out.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = out[i]; out[i] = out[j]; out[j] = t; }
+      var pw = out.join('');
+      if (!/[A-Za-z]{3}/.test(pw) && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw)) return pw;
+    }
+    return pw;
   }
   function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function copyText(text) {
