@@ -1312,6 +1312,8 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 - Type the service's **Name** (e.g. `EventLog`), not its display name. Not sure of the name? Search it in **8.1**.
 - `WinDefend` may refuse to change its startup type (it's protected); that's fine if it's **Running**. `wscsvc` (Security Center) doesn't exist on Server.
 - A service that won't start usually needs another service first: `Get-Service '<service name>' -RequiredServices`
+- **"Access is denied"?** First make sure PowerShell is **Administrator**. Still denied: `sc.exe config <service name> start= auto` then `sc.exe start <service name>`. Still denied: set it in the registry and restart: `Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\<service name>' -Name Start -Value 2 -Type DWord` (**2** = Automatic).
+- `wuauserv` (Windows Update) is left out on purpose: **Manual** is its normal setting (only fix it if it's **Disabled**, in 2.7).
 
 ☐ **8.5** **Find services running from unusual folders** (not Windows or Program Files).
 
