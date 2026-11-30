@@ -162,10 +162,7 @@ Get-ChildItem C:\Users -Force -Directory | Select-Object Name, CreationTime
 Get-Content -LiteralPath 'C:\Users\<user>\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt' -Force
 ```
 
-Fix it: [§3 Users & Groups](windows-checklist.md#3-users--groups)
-
-· 
-Fix it: [§5 Passwords](windows-checklist.md#5-passwords-after-the-policy-so-new-passwords-follow-it)
+Fix it: [§3 Users & Groups](windows-checklist.md#3-users--groups) · [§5 Passwords](windows-checklist.md#5-passwords-after-the-policy-so-new-passwords-follow-it)
 
 ## Groups
 
@@ -245,10 +242,7 @@ Get-CimInstance Win32_Service | Where-Object { $_.PathName -notmatch '\\Windows\
 Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|LanmanWorkstation|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|RemoteRegistry|Dhcp)$' } | Format-Table Name, DisplayName, State, StartMode -AutoSize
 ```
 
-Fix it: [§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything)
-
-· 
-Fix it: [§8 Services & Features](windows-checklist.md#8-services--features)
+Fix it: [§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything) · [§8 Services & Features](windows-checklist.md#8-services--features)
 
 ## Software
 
@@ -364,10 +358,7 @@ netsh winhttp show proxy
 Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
 ```
 
-Fix it: [§2 Network & Firewall](windows-checklist.md#2-network-firewall--windows-update-start-early)
-
-· 
-Fix it: [§9 Shares & Remote Access](windows-checklist.md#9-shares--remote-access)
+Fix it: [§2 Network & Firewall](windows-checklist.md#2-network-firewall--windows-update-start-early) · [§9 Shares & Remote Access](windows-checklist.md#9-shares--remote-access)
 
 ## Processes & startup
 
