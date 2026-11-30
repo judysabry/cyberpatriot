@@ -1020,6 +1020,14 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 
 <div class="tabs" markdown="1">
 
+**List shares (find the name)**
+
+```powershell
+Get-SmbShare | Select-Object Name, Path, Description
+```
+
+- **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk, for the **path** box. Ignore `ADMIN$`, `C$`, `IPC$`.
+
 **Check it works**
 
 ```powershell
