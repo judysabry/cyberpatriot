@@ -289,6 +289,82 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List
 | A service's EXE path / description | `Get-CimInstance Win32_Service -Filter "Name='<name>'" | Select-Object Name, DisplayName, Description, PathName, StartMode, State` |
 | Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, Description, PathName` |
 
+> **`0.0.0.0:778` is an address and a port, not a process ID.** `0.0.0.0` means "listening to everyone" and `778` is the **port**. `Get-Process -Id` needs a **PID** (process number), so go **port → PID → program**.
+
+#### Port → program
+
+Step 1: every listening port with its PID, name and path *(no typing needed)*.
+
+```powershell
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Format-Table -AutoSize -Wrap
+```
+
+Step 2: one TCP port, e.g. `0.0.0.0:778` → type `778` *(fill in the box)*.
+
+```powershell
+Get-NetTCPConnection -LocalPort <port> -EA 0 | Select-Object LocalAddress, LocalPort, State, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} -Unique
+```
+
+Step 3: nothing found? The same port over UDP *(fill in the box)*.
+
+```powershell
+Get-NetUDPEndpoint -LocalPort <port> -EA 0 | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+```
+
+Step 4: the classic way: the PID is the **last column** *(no typing needed)*.
+
+```powershell
+netstat -ano
+```
+
+#### Program → port
+
+Step 1: which ports a program listens on; type the name **without** `.exe` *(fill in the box)*.
+
+```powershell
+Get-NetTCPConnection -State Listen | Where-Object { (Get-Process -Id $_.OwningProcess -EA 0).Name -eq '<program name>' } | Select-Object LocalAddress, LocalPort, OwningProcess
+```
+
+Step 2: the program's PID and full path *(fill in the box)*.
+
+```powershell
+Get-Process '<program name>' -EA 0 | Select-Object Id, Name, Path, StartTime
+```
+
+#### PID → details
+
+Step 1: the program's name *(fill in the box)*.
+
+```powershell
+(Get-Process -Id <PID>).Name
+```
+
+Step 2: name, path and start time *(fill in the box)*.
+
+```powershell
+Get-Process -Id <PID> | Select-Object Id, Name, Path, StartTime
+```
+
+Step 3: everything: path, **command line**, **parent program**, **user**, start time *(fill in the box)*.
+
+```powershell
+Get-CimInstance Win32_Process -Filter "ProcessId=<PID>" | Select-Object ProcessId, Name, ExecutablePath, CommandLine, ParentProcessId, @{n='Parent';e={(Get-Process -Id $_.ParentProcessId -EA 0).Name}}, @{n='User';e={$o = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; "$($o.Domain)\$($o.User)"}}, CreationDate | Format-List
+```
+
+Step 4: it's **svchost**? Which service runs inside it *(fill in the box)*.
+
+```powershell
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName
+```
+
+Step 5: the program's file details: hash, signature, created time *(fill in the box with the path from Step 2)*.
+
+```powershell
+Get-Item -LiteralPath '<path>' -Force | Select-Object FullName, CreationTime, LastWriteTime, Length; (Get-FileHash -LiteralPath '<path>').Hash; (Get-AuthenticodeSignature -LiteralPath '<path>').Status
+```
+
+How to spot a backdoor among the results: [Windows Checklist step 11.10](windows-checklist.md#step-11-10) (normal ports and suspicious signs).
+
 ### 🔎 Research
 - **CVEs:** check MSRC (msrc.microsoft.com) or NVD (nvd.nist.gov). For app CVEs, check the vendor's release notes (e.g. notepad-plus-plus.org/downloads/v8.5.7/).
 - **General security:** answer in the question's wording (e.g. MFA factors are *something you know / have / are*).
