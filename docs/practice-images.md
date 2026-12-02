@@ -25,6 +25,60 @@ Practice images to download and train on. Most come from the community list main
 
 ---
 
+## 🏆 Our own State Round practice image (Windows Server)
+
+Built to look like a **Middle School State Round Server image**: the same categories and counts as the official **CP-XVI Middle School State Round, Server 2022** (3 forensics + 27 items: Application Security 6, User Auditing 4, Local Policy 3, Malware 2, Service Auditing 2, …). The server runs a **website (IIS)**, a **file share** and **Remote Desktop** that you must keep working, like a real round. Scoring report out of 100, updated every minute. **Server only** (2019, 2022 or 2025).
+
+| File | What it is |
+|---|---|
+| [Setup-StateServer.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/Setup-StateServer.ps1) | Turns a blank Server VM into the practice image |
+| [Score-StateServer.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/Score-StateServer.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **S.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`) or [Blank Windows Server 2019](https://drive.google.com/file/d/1yxeHNphxZwmdMr_FFPS08XkvLy1i_a7I/view) (unzip and login password `Cyb3rPatr1ot!@`). Open it in VMware, log in, check the internet works.
+
+☐ **S.2** **Take a VMware snapshot** called `Clean`.
+
+☐ **S.3** **Inside the VM, open PowerShell as Administrator** and download the scripts *(no typing needed)*:
+
+```
+New-Item -ItemType Directory C:\Setup -Force
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Setup-StateServer.ps1 -OutFile C:\Setup\Setup-StateServer.ps1
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\Setup\Score-StateServer.ps1
+```
+
+☐ **S.4** **Run the setup** (20–30 minutes: it installs IIS, FTP and three apps):
+
+```
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+```
+C:\Setup\Setup-StateServer.ps1
+```
+
+☐ **S.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `State practice start`.
+
+☐ **S.6** **Practice like the real round:** a **4-hour timer**, `README.html` first, forensics questions first, then the [Windows Checklist](windows-checklist.md) including **§7 Critical Services** and **§13 Windows Server**. Watch **Practice Scoring Report** on the Desktop. Lost points? Check the **Penalties** list: you probably broke a critical service.
+
+☐ **S.7** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-StateServer.ps1
+```
+
+☐ **S.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md)**, write down what you missed, revert to `State practice start`, and try again until you get 100 in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Orbit2026`.
+
+---
+
 ## 🛠️ Our own practice image: "Orbit Rocketry Club"
 
 A practice image **we built** from the official **CP-19 Middle School Introductory Round** answers: the same 3 forensics answers and 12 scored items, plus 7 State-style extras (mostly users). It has a **scoring report that updates every minute**, out of 100 points. Works on **Windows 11** and **Windows Server**.
