@@ -1733,11 +1733,88 @@ Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_
 Unregister-ScheduledTask -TaskName '<name>' -Confirm:$false
 ```
 
-☐ **11.10** ⭐ **Find programs listening on ports** (nc.exe, unknown EXEs).
+☐ **11.10** ⭐ **Find network backdoors** (programs listening on ports: nc.exe, disguised EXEs). ⚠️ Answer forensics questions about the port or path **before** removing anything.
+
+<div class="tabs" markdown="1">
+
+**List all**
+
+Step 1: list every listening program with its folder and signature *(no typing needed)*.
 
 ```powershell
-Get-NetTCPConnection -State Listen | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Sort-Object LocalPort
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; Address = $_.LocalAddress; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path; Signed = if ($p.Path) { (Get-AuthenticodeSignature $p.Path).Status } } } | Format-Table -AutoSize -Wrap
 ```
+
+**Only unusual folders**
+
+Step 1: show only listening programs outside System32 and Program Files *(no typing needed)*.
+
+```powershell
+Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -AutoSize -Wrap
+```
+
+**Connected now**
+
+Step 1: show programs connected to another computer right now *(no typing needed)*.
+
+```powershell
+Get-NetTCPConnection -State Established | Where-Object { $_.RemoteAddress -notmatch '^(127\.|::1)' } | Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).ProcessName}} | Format-Table -AutoSize
+```
+
+**Find what starts it**
+
+Step 1: type the suspicious program's name *(fill in the box)*.
+
+```powershell
+$bad = '<program name>'
+```
+
+Step 2: scheduled tasks that run it *(no typing needed)*.
+
+```powershell
+Get-ScheduledTask | Where-Object { ($_.Actions.Execute + ' ' + $_.Actions.Arguments) -match $bad } | Select-Object TaskPath, TaskName
+```
+
+Step 3: services that run it *(no typing needed)*.
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -match $bad } | Select-Object Name, State, PathName
+```
+
+Step 4: startup (Run) entries *(no typing needed)*. Look for anything odd, not only the name.
+
+```powershell
+'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' | ForEach-Object { Get-ItemProperty $_ -EA 0 } | Format-List
+```
+
+Step 5: firewall rules that allow it *(no typing needed)*.
+
+```powershell
+Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get-NetFirewallRule | Select-Object DisplayName, Enabled, Direction, Action
+```
+
+</div>
+
+**Normal (leave these alone):**
+
+| Port | Program | What it is |
+|---|---|---|
+| 135 | svchost | RPC (Windows internals) |
+| 139, 445 | System | File sharing (SMB) |
+| 3389 | svchost | Remote Desktop |
+| 5985 | System | WinRM (common on Server) |
+| 80, 443, 21 | System / inetinfo | Website / FTP, **if the README needs them** |
+| 49664–49670 | lsass, wininit, services, spoolsv, svchost | Windows' own background ports |
+
+**Suspicious signs (more signs = more likely a backdoor):**
+- **Name** is a hacking tool or a disguise: `nc`, `ncat`, `netcat`, `powershell`, `cmd`, or a look-alike such as `svchost32`, `scvhost`, `lsas`.
+- **Folder** is odd: `C:\Windows\` itself (not System32), `ProgramData`, `Temp`, `AppData`, `Users\Public`, or a random folder.
+- **Signed** says **NotSigned** (a few real apps aren't signed, so check the name and folder too).
+- **Port** is unusual: 4444, 1337, 31337, 6666, 9999, 5555, 8888, or a random high number outside 49664–49670.
+- **Address** is `0.0.0.0` or `::` (anyone can connect). Not proof alone.
+- ⚠️ A listening **powershell** whose path is the real `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`: don't delete PowerShell; use **Find what starts it** and remove that task or service.
+
+**Remove it in this order:** stop the process ([11.11](#step-11-11)) → delete what starts it (task, service, Run entry) → delete the file → delete its firewall rule → run **List all** again to confirm the port is gone.
 
 ☐ **11.11** **Kill a malicious process** (then delete its file and whatever starts it).
 
