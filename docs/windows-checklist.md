@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** and **CP-19 Middle School Introductory Round** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
@@ -38,6 +38,8 @@ Start-Process ms-settings:windowsupdate
 > **Middle School State Round profile** (official CP-XVI category list, Windows 10): **2 forensics questions + 23 items**: User Auditing **6**, Local Policy **3**, Account Policy **2**, Unwanted Software **2**, and **1 each** of Application Security, Application Updates, Defensive Countermeasures, **Malware** (backdoors, §11), OS Updates, **Prohibited Files** (§12), Service Auditing, Uncategorized OS Settings. That round also had **Windows Server 2022** and **Ubuntu 20** images.
 >
 > **What a real scored round looks like** (official CP-18 Round 1, Windows 11): **2 forensics questions + 20 items**. **User Auditing was 7 of the 20** (remove users, remove admins, create a user, update the Remote Desktop Users group), so do **§3 Users & Groups early and carefully**. The rest were 1–2 each: password/lockout policy, security options, firewall, Remote Assistance off, FTP off, Windows Update, app updates (Notepad++, Chrome), removing Wireshark/CCleaner, and RDP NLA. Every one is a ⭐ step below.
+
+> **Your own Introductory Round** (official CP-19 Middle School, Windows 11): **3 forensics answers + 12 items**, no user items. Password complexity · RDP NLA · LibreOffice and OpenRocket updated · firewall on · *Do not require CTRL+ALT+DEL* disabled · netcat backdoor removed · MP3 files removed · Angry IP Scanner, AnyDesk, Minesweeper removed · Remote Assistance off.
 
 ---
 
@@ -1407,7 +1409,7 @@ Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name 
 Disable-NetFirewallRule -DisplayGroup 'Remote Desktop'
 ```
 
-☐ **9.5** **If Remote Desktop IS required: require NLA, TLS, and high encryption.**
+☐ **9.5** ⭐ **If Remote Desktop IS required: require NLA, TLS, and high encryption.** (NLA scored in CP-18 Round 1 and the CP-19 Middle School Introductory Round)
 
 ```powershell
 $p='HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
