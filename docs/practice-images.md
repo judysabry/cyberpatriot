@@ -25,6 +25,50 @@ Practice images to download and train on. Most come from the community list main
 
 ---
 
+## 🪜 Practice ladder: Easy → Medium → Hard → Super Hard (Windows)
+
+Work **up** the ladder: move to the next level once you hit the target score on the level you're on. Tick each image when done; your progress is saved. **Server** images are optional extras (one appeared in a past Middle School State Round). Difficulty and ratings come from the community lists, not from CyberPatriot.
+
+**🟢 Easy:** learn the routine. *Target: 90%+ within 2 hours.*
+
+☐ **L.1** [CyberPatriot Interactive Demo](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) (Win 10, **official**, no answer key): see the real format and scoring report.
+
+☐ **L.2** [Santa's Workshop](https://drive.google.com/file/d/1T7Lj5rHqq3JD2O1tZf_24vTytdOKytXO/view) (Win 10, ★★★★) · [answer key](https://drive.google.com/file/d/1BiigC1DC6eIlGcItkMLFGCR7_CUqY-YR/view)
+
+☐ **L.3** [Infinity War](https://drive.google.com/file/d/1ORNNOwuy-PhGVsqR-OFykTS6CsDDL23o/view) (Win 10, ★★★) · [answer key](https://drive.google.com/file/d/129t2WfGOe_GJBg8gLrIyX-RpnmxfnGBA/view?usp=sharing)
+
+☐ **L.4** *Server extra:* [SpyxFamily](https://drive.google.com/file/d/1hJOqBvrvEIUzyF4J_Y6t0NbGG1aOUgGw/view?usp=sharing) (★★★, login `Anya` / `$afeFamilly123!!`) · [answer key](https://docs.google.com/document/d/1T8nSmvRnehB3fAa_ccuzXgg3rWEdNL2XUXvLMQnbfa8/edit?tab=t.g5lhdrypkzye)
+
+**🟡 Medium:** about State Round level. **This is where most of your practice should be.** *Target: 80%+ within 4 hours.*
+
+☐ **L.5** [My Little Pony](https://drive.google.com/file/d/1Og8lIMVqGKKenFXTpWYhA8X-szXyRtcY/view) (Win 10, Easy-Medium, ★★★½) · [walkthrough](https://cybervoid.me/walkthroughs/my-little-pony-walkthrough/)
+
+☐ **L.6** **Dictator** (Win 11, the image you already have): redo it from scratch with a timer.
+
+☐ **L.7** [Among the Reindeer](https://drive.google.com/file/d/1h1P-BAwL5Pdm6l1GwWmbbDb2BnW3M6UE/view) (Win 10) · [answer key](https://drive.google.com/file/d/1ZsrReAxPCFrLt_cNHadCN25o-WbkBjGs/view?usp=sharing)
+
+☐ **L.8** [Pontiac](https://drive.google.com/file/d/1qMPyLA76h2RTUu95IxE3cwRstacT8-HJ/view) (Win 10, Easy-Medium, ★★½) · [answer key](https://drive.google.com/file/d/1WVraEMu7nhGa_dS-SCDDlSG79vNtSXzK/view?usp=sharing)
+
+☐ **L.9** *Server extra:* [DPRoK](https://docs.google.com/document/d/1wEWmc1Py3S5duiUzVUpXQ3NERjtU_fdnDR8THc9WTHU/edit?tab=t.0) (★★★½, good forensics practice, login `Kim Jong Un` / `N0rThKoR3@thEGo@t!!`) · [answer key](https://drive.google.com/file/d/1zHk2_A6-jPre7D4r_fQZIZ0EMW_GPAu2/view?usp=sharing)
+
+**🟠 Hard:** stretch practice. *Target: 60%+; then study what you missed.*
+
+☐ **L.10** [PPTH](https://drive.google.com/file/d/1kAvAU-qfj9qBz-LGs49AQgrOTjFZaYwG/view) (**Win 11**, Hard-Super Hard, ★★★★) · [answer key](https://docs.google.com/document/d/1TbgaE_jOj1PaEsjuev1fS_cVyovI7mVHE-7B-AwKtvc/edit?pli=1&tab=t.0#heading=h.td9nsdbna8f6)
+
+☐ **L.11** [Aperture Science](https://drive.google.com/file/d/1mN8yucgD31tVIJgWRkfYyRvegLsFHLS2/view) (Win 10, ★★★½, password `ratman`, 100 items, lots of app security) · [answer key](https://drive.google.com/file/d/11yk-ylOE7zancN6HCudMC8zP1zb9hCBc/view)
+
+☐ **L.12** *Server extra:* [System Hardening 9](https://drive.google.com/file/d/1qPkE62na-Io3lQcCrd0aXMEqt3ItjBpq/view) (Medium-Hard, ★★★½) · [answer key](https://drive.google.com/file/d/1jMNZqD2KWTQj4vh20NajGeK0_lEeCktd/view?usp=sharing)
+
+**🔴 Super Hard:** only after the levels above. Harder than a Middle School round, so don't worry about the score; use the answer key to learn new tricks.
+
+☐ **L.13** [Alphabet Soup](https://drive.google.com/file/d/1zTLpm26kZowc4mdNwrDv33RsCV-fj4-i/view) (Win 10, Hard-Super Hard, ★★★★) · [answer key](https://drive.google.com/file/d/1ojnR2f1v273GYSWJmcYFvKlYcjMK_nD5/view?usp=sharing)
+
+☐ **L.14** *Server extra:* [King Arthur's Castle](https://drive.google.com/file/d/13OBAXsv408TQJ-WtNMc-mUEe2IBvI-UV/view?usp=share_link) (★★★★★ "the best practice image", login `Arthur` / `CyberPatriot1!`, you'll set a new password at logon) · [answer key](https://docs.google.com/presentation/d/1zO4cRpTY2b6SQK55EVPe7XSQKe2YqA8pwq7TOeYOvxg/edit)
+
+**With only 9 days left:** do **L.2 → L.5 → L.6 → L.7 → L.10**, plus your coach's official Introductory Round image when you get it. Everything else is extra.
+
+---
+
 ## Official CyberPatriot
 
 | Image | OS | Where |
