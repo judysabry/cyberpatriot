@@ -25,6 +25,61 @@ Practice images to download and train on. Most come from the community list main
 
 ---
 
+## 🛠️ Our own practice image: "Orbit Rocketry Club"
+
+A practice image **we built** from the official **CP-19 Middle School Introductory Round** answers: the same 3 forensics answers and 12 scored items, plus 7 State-style extras (mostly users). It has a **scoring report that updates every minute**, out of 100 points. Works on **Windows 11** and **Windows Server**.
+
+| File | What it is |
+|---|---|
+| [Setup-PracticeImage.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/Setup-PracticeImage.ps1) | Turns a blank VM into the practice image (README, forensics questions, all the problems) |
+| [Score-PracticeImage.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/Score-PracticeImage.ps1) | The scorer (installed by the setup; **don't read it**, it's the answers) |
+| [Instructions](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/README.md) | Full build steps |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **P.1** **Download a blank image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (for Server practice) or [Blank Windows 11](https://drive.google.com/file/d/1zElGPOFl2kAzvKU_tZbQi_1PTT5tFCCN/view?usp=sharing) (same system as the Intro Round). Login password for both: `password`. Unzip with 7-Zip, open the `.vmx` in VMware, log in, check the internet works.
+
+☐ **P.2** **Take a VMware snapshot** called `Clean` (the setup makes the VM insecure on purpose).
+
+☐ **P.3** **Inside the VM, open PowerShell as Administrator** and download the two scripts. Run each block in order *(no typing needed)*:
+
+```
+New-Item -ItemType Directory C:\Setup -Force
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Setup-PracticeImage.ps1 -OutFile C:\Setup\Setup-PracticeImage.ps1
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\Setup\Score-PracticeImage.ps1
+```
+
+☐ **P.4** **Run the setup** (20–30 minutes; it downloads about 500 MB of apps). No internet? Add `-SkipDownloads` to the second command.
+
+```
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+```
+C:\Setup\Setup-PracticeImage.ps1
+```
+
+☐ **P.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `Practice start`. Revert to it whenever you want to practice again.
+
+☐ **P.6** **Practice:** set a **4-hour timer**, open `README.html` on the Desktop, do the forensics questions first, then use the [Windows Checklist](windows-checklist.md). Watch your points in **Practice Scoring Report** on the Desktop.
+
+☐ **P.7** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-PracticeImage.ps1
+```
+
+☐ **P.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Launch2026`.
+
+---
+
 ## 🪜 Practice ladder: Easy → Medium → Hard → Super Hard (Windows Server)
 
 Work **up** the ladder: move to the next level once you hit the target score on the level you're on. Tick each image when done; your progress is saved. The past Middle School State Round used **Windows Server 2022** with 3 forensics questions + 30 items, and the biggest category was **Application Security (6)**: the server roles in the README (IIS, DNS, FTP, SMB shares, AD). Use the [Windows Checklist](windows-checklist.md) plus **[§13 Windows Server](windows-checklist.md#13-windows-server-2019--2022-server-images-only)** and **[§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything)**. Difficulty and ratings come from the community lists, not from CyberPatriot.
