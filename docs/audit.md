@@ -316,10 +316,22 @@ Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
 Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
 ```
 
-▸ Which program uses a port? *(fill in)*
+▸ Which program uses a port? (e.g. `0.0.0.0:778` → type `778`) *(fill in)*
 
 ```powershell
-Get-NetTCPConnection -LocalPort <port> -EA 0 | Select-Object LocalPort, State, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+Get-NetTCPConnection -LocalPort <port> -EA 0 | Select-Object LocalAddress, LocalPort, State, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} -Unique
+```
+
+▸ Which program uses a UDP port? *(fill in)*
+
+```powershell
+Get-NetUDPEndpoint -LocalPort <port> -EA 0 | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+```
+
+▸ Ports with PIDs, the classic way (PID is the last column) *(no typing)*
+
+```powershell
+netstat -ano
 ```
 
 ▸ Active outside connections *(no typing)*
@@ -396,6 +408,18 @@ Get-Process '*<program name>*' -EA 0 | Select-Object Name, Id, Path, StartTime
 
 ```powershell
 Get-Process -Id <PID> | Select-Object Name, Id, Path, StartTime
+```
+
+▸ Everything about a PID: path, command line, parent, user *(fill in)*
+
+```powershell
+Get-CimInstance Win32_Process -Filter "ProcessId=<PID>" | Select-Object ProcessId, Name, ExecutablePath, CommandLine, ParentProcessId, @{n='Parent';e={(Get-Process -Id $_.ParentProcessId -EA 0).Name}}, @{n='User';e={$o = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; "$($o.Domain)\$($o.User)"}}, CreationDate | Format-List
+```
+
+▸ Which service runs inside a PID (for svchost) *(fill in)*
+
+```powershell
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName
 ```
 
 ▸ Programs with their full command line *(no typing)*

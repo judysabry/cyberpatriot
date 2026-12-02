@@ -1761,6 +1761,52 @@ Step 1: show programs connected to another computer right now *(no typing needed
 Get-NetTCPConnection -State Established | Where-Object { $_.RemoteAddress -notmatch '^(127\.|::1)' } | Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).ProcessName}} | Format-Table -AutoSize
 ```
 
+**Port → program**
+
+Step 1: from an address like `0.0.0.0:778`, type only the port after the colon (`778`) *(fill in the box)*. `Get-Process -Id` needs a **PID** (a process number), not an address.
+
+```powershell
+$port = <port>
+```
+
+Step 2: TCP port → PID, name and path *(no typing needed)*.
+
+```powershell
+Get-NetTCPConnection -LocalPort $port -EA 0 | Select-Object LocalAddress, LocalPort, State, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} -Unique
+```
+
+Step 3: nothing found? Try UDP *(no typing needed)*.
+
+```powershell
+Get-NetUDPEndpoint -LocalPort $port -EA 0 | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+```
+
+**PID → details**
+
+Step 1: type the PID (from `netstat -ano`'s last column or the **PID** column above) *(fill in the box)*.
+
+```powershell
+$procId = <PID>
+```
+
+Step 2: name and path *(no typing needed)*.
+
+```powershell
+Get-Process -Id $procId | Select-Object Id, Name, Path, StartTime
+```
+
+Step 3: everything: command line, parent program, user *(no typing needed)*.
+
+```powershell
+Get-CimInstance Win32_Process -Filter "ProcessId=$procId" | Select-Object ProcessId, Name, ExecutablePath, CommandLine, ParentProcessId, @{n='Parent';e={(Get-Process -Id $_.ParentProcessId -EA 0).Name}}, @{n='User';e={$o = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; "$($o.Domain)\$($o.User)"}}, CreationDate | Format-List
+```
+
+Step 4: it's **svchost**? See which service runs inside it *(no typing needed)*.
+
+```powershell
+Get-CimInstance Win32_Service -Filter "ProcessId=$procId" | Select-Object Name, DisplayName, State, PathName
+```
+
 **Find what starts it**
 
 Step 1: type the suspicious program's name *(fill in the box)*.
