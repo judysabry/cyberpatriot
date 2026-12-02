@@ -139,7 +139,7 @@ Official **CP-XVI Middle School State Round** category list (December 2023):
 | Windows Checklist (⭐ = officially scored) | [windows-checklist.md](windows-checklist.md) |
 | Forensics guide, Encryption guide, Forensics Lab | [forensics-guide.md](forensics-guide.md) · [encryption-guide.md](encryption-guide.md) · [forensics-lab.md](forensics-lab.md) |
 | Audit & Lookup (find anything fast) | [audit.md](audit.md) |
-| Practice images (+ logins, answer keys) and the **Easy → Super Hard ladder** | [practice-images.md](practice-images.md#-practice-ladder-easy--medium--hard--super-hard-windows) |
+| Practice images (+ logins, answer keys) and the **Easy → Super Hard ladder** | [practice-images.md](practice-images.md#-practice-ladder-easy--medium--hard--super-hard-windows-server) |
 | Official training units 5–6 (Windows) | [Unit 5](https://users.wpi.edu/~ataricco/cp/Documents/Unit5-MicrosoftWindowsSecurityTools.pdf) · [Unit 6](https://users.wpi.edu/~ataricco/cp/Documents/Unit6-MicrosoftWindowsSecurityConfiguration.pdf) |
 | Official answer keys (37 local files) | `training/answer-keys/` (see `INDEX.md`) |
 | **Ask your coach for** | CP-19 Middle School Introductory Round answers + image, CP-19 training/practice images |
