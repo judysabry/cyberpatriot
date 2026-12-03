@@ -330,4 +330,5 @@ Work **up** the ladder: move to the next level once you hit the target score on 
 | [Practice Images spreadsheet](https://docs.google.com/spreadsheets/d/1cdVHtk4w5JDJCYy-EO2_ycr0ZqMgUyjFOVDn5Y8eGVw/edit?gid=0#gid=0) | ~45 Windows and Linux images with a **1–10 rating**, difficulty, logins, and the **critical services** each image requires (good practice for §7 Critical Services) |
 | [MHS image spreadsheet](https://docs.google.com/spreadsheets/d/1zbcxgpPGCF_A6fjg5VWWmtQ7fMPkUmmH-iVaDR37KJc/edit?usp=sharing) | The source of the tables above, plus extra resources tabs |
 | [MHS answer-key archive](https://mhscyber.pages.dev/archive.html) | Official CyberPatriot training/practice answer keys |
+| [CyberPatriot Discord](https://discord.com/invite/cyberpatriot-301768361136750592) | Community chat (not run by CyberPatriot) where competitors share **more practice images** and help each other. Discord needs you to be **13+**; check with your coach. **During a round, don't post or ask about the image** (Rules Book 3011.5) |
 
