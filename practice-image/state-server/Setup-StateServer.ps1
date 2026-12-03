@@ -246,5 +246,12 @@ $lnk.TargetPath = "$scoreDir\ScoringReport.html"
 $lnk.Save()
 & "$scoreDir\Score-StateServer.ps1" -Quiet
 
+# Competition-style sounds (chime = points gained, buzz = points lost)
+try {
+    $snd = Join-Path $PSScriptRoot 'Install-Sounds.ps1'
+    if (-not (Test-Path $snd)) { $snd = "$env:TEMP\Install-Sounds.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1' -OutFile $snd -UseBasicParsing }
+    & $snd
+} catch { Write-Host "Sounds not installed: $_" -ForegroundColor Yellow }
+
 Remove-Item 'C:\PracticeSetup' -Recurse -Force -ErrorAction SilentlyContinue
 Say 'Done. Restart the VM (needed for SMB1), take a snapshot called "State practice start", then open README.html on the Desktop.'

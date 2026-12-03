@@ -234,6 +234,13 @@ $lnk2.TargetPath = "$scoreDir\ScoringReport.html"
 $lnk2.Save()
 & "$scoreDir\Score-PracticeImage.ps1" -Quiet
 
+# Competition-style sounds (chime = points gained, buzz = points lost)
+try {
+    $snd = Join-Path $PSScriptRoot 'Install-Sounds.ps1'
+    if (-not (Test-Path $snd)) { $snd = "$env:TEMP\Install-Sounds.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1' -OutFile $snd -UseBasicParsing }
+    & $snd
+} catch { Write-Host "Sounds not installed: $_" -ForegroundColor Yellow }
+
 Remove-Item 'C:\PracticeSetup' -Recurse -Force -ErrorAction SilentlyContinue
 Say 'Done. Restart the VM, take a new snapshot called "Practice start", then begin with README.html on the Desktop.'
 Say 'The scoring report updates every minute: open "Practice Scoring Report" on the Desktop.'

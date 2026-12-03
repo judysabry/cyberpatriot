@@ -131,6 +131,8 @@ $penRows = ($lost | ForEach-Object { "<li class='pen'>$($_.t) - $($_.p) pts</li>
 <h2>Fixed vulnerabilities</h2><ul>$rows</ul>
 </body></html>
 "@ | Set-Content "$scoreDir\ScoringReport.html" -Encoding UTF8
+# Read by the sound player (Install-Sounds.ps1).
+@{ found = @($found | ForEach-Object { $_.t }); lost = @($lost | ForEach-Object { $_.t }) } | ConvertTo-Json | Set-Content "$scoreDir\state.json" -Encoding UTF8
 
 if (-not $Quiet) {
     Write-Host ''

@@ -115,6 +115,8 @@ $html = @"
 </body></html>
 "@
 $html | Set-Content "$scoreDir\ScoringReport.html" -Encoding UTF8
+# Read by the sound player (Install-Sounds.ps1).
+@{ found = @($found | ForEach-Object { $_.t }); lost = @($lost | ForEach-Object { $_.t }) } | ConvertTo-Json | Set-Content "$scoreDir\state.json" -Encoding UTF8
 
 if (-not $Quiet) {
     Write-Host ''

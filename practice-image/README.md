@@ -26,7 +26,7 @@ C:\Setup\Setup-PracticeImage.ps1
 ## 2. Practice
 
 1. Set a **4-hour timer**. Open `README.html` on the Desktop and do the **forensics questions first**.
-2. Open **Practice Scoring Report** on the Desktop. It updates every minute, like the real one.
+2. Open **Practice Scoring Report** on the Desktop. It updates every minute, like the real one. You'll hear a **chime** when you gain points and a **buzz** when you lose points. For a VM built before sounds were added, run `Install-Sounds.ps1` in an Administrator PowerShell.
 3. To see the score right away, run in an Administrator PowerShell:
 
 ```

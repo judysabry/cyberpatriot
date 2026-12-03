@@ -81,6 +81,20 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-StateServer.ps
 Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1
 ```
 
+> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these three commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also include the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM.
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1
+```
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
+```
+
 ☐ **S.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md)**, write down what you missed, revert to `State practice start`, and try again until you get 100 in under 2 hours.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Orbit2026`.
@@ -142,6 +156,20 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-PracticeImage.
 
 ```
 Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1
+```
+
+> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these three commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also include the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM.
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1
+```
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1
+```
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 ```
 
 ☐ **P.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
