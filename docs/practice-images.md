@@ -73,6 +73,14 @@ C:\Setup\Setup-StateServer.ps1
 powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-StateServer.ps1
 ```
 
+> **How to answer a forensics question:** open the file on the Desktop, replace `<Type Answer Here>` on the **last** `ANSWER:` line with your answer, then press **Ctrl+S**. Upper or lower case doesn't matter.
+>
+> **Forensics always 0?** Your VM has the old scorer, which graded the example line instead of your answer. Paste this into an **Administrator PowerShell** in the VM *(no typing needed)*. The report updates within a minute. If you revert to a snapshot, run it again.
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1
+```
+
 ☐ **S.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md)**, write down what you missed, revert to `State practice start`, and try again until you get 100 in under 2 hours.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Orbit2026`.
@@ -126,6 +134,14 @@ C:\Setup\Setup-PracticeImage.ps1
 
 ```
 powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-PracticeImage.ps1
+```
+
+> **How to answer a forensics question:** open the file on the Desktop, replace `<Type Answer Here>` on the **last** `ANSWER:` line with your answer, then press **Ctrl+S**. Upper or lower case doesn't matter.
+>
+> **Forensics always 0?** Your VM has the old scorer, which graded the example line instead of your answer. Paste this into an **Administrator PowerShell** in the VM *(no typing needed)*. The report updates within a minute. If you revert to a snapshot, run it again.
+
+```
+Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1
 ```
 
 ☐ **P.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
