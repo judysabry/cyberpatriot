@@ -46,11 +46,11 @@ New-Item -ItemType Directory C:\Setup -Force
 ```
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Setup-StateServer.ps1 -OutFile C:\Setup\Setup-StateServer.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Setup-StateServer.ps1 -OutFile C:\Setup\Setup-StateServer.ps1 -UseBasicParsing
 ```
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\Setup\Score-StateServer.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\Setup\Score-StateServer.ps1 -UseBasicParsing
 ```
 
 ☐ **S.4** **Run the setup** (20–30 minutes: it installs IIS, FTP and three apps):
@@ -78,17 +78,13 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-StateServer.ps
 > **Forensics always 0?** Your VM has the old scorer, which graded the example line instead of your answer. Paste this into an **Administrator PowerShell** in the VM *(no typing needed)*. The report updates within a minute. If you revert to a snapshot, run it again.
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1 -UseBasicParsing
 ```
 
-> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these three commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also include the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM.
+> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these two commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also update the scorer, which includes the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM. A red or yellow message tells you what's wrong.
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\PracticeScoring\Score-StateServer.ps1
-```
-
-```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1 -UseBasicParsing
 ```
 
 ```
@@ -123,11 +119,11 @@ New-Item -ItemType Directory C:\Setup -Force
 ```
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Setup-PracticeImage.ps1 -OutFile C:\Setup\Setup-PracticeImage.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Setup-PracticeImage.ps1 -OutFile C:\Setup\Setup-PracticeImage.ps1 -UseBasicParsing
 ```
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\Setup\Score-PracticeImage.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\Setup\Score-PracticeImage.ps1 -UseBasicParsing
 ```
 
 ☐ **P.4** **Run the setup** (20–30 minutes; it downloads about 500 MB of apps). No internet? Add `-SkipDownloads` to the second command.
@@ -155,17 +151,13 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-PracticeImage.
 > **Forensics always 0?** Your VM has the old scorer, which graded the example line instead of your answer. Paste this into an **Administrator PowerShell** in the VM *(no typing needed)*. The report updates within a minute. If you revert to a snapshot, run it again.
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1 -UseBasicParsing
 ```
 
-> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these three commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also include the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM.
+> **🔊 Sounds, like the real competition:** a rising **chime** when you gain points, a low **buzz** when you lose points (a penalty, or undoing a fix). New builds get sounds automatically. **Already built your VM?** Run these two commands in an **Administrator PowerShell** in the VM, in order *(no typing needed)*. They also update the scorer, which includes the forensics fix. You'll hear a test chime and buzz at the end. No sound? In VMware: **VM → Settings → Add → Sound Card**, make sure it's **Connected**, and turn up the volume in the VM. A red or yellow message tells you what's wrong.
 
 ```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\PracticeScoring\Score-PracticeImage.ps1
-```
-
-```
-Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1 -OutFile C:\PracticeScoring\Install-Sounds.ps1 -UseBasicParsing
 ```
 
 ```

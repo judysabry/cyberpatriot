@@ -238,7 +238,7 @@ $lnk2.Save()
 try {
     $snd = Join-Path $PSScriptRoot 'Install-Sounds.ps1'
     if (-not (Test-Path $snd)) { $snd = "$env:TEMP\Install-Sounds.ps1"; Invoke-WebRequest 'https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Install-Sounds.ps1' -OutFile $snd -UseBasicParsing }
-    & $snd
+    & $snd -NoScorerUpdate
 } catch { Write-Host "Sounds not installed: $_" -ForegroundColor Yellow }
 
 Remove-Item 'C:\PracticeSetup' -Recurse -Force -ErrorAction SilentlyContinue
