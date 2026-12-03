@@ -22,8 +22,10 @@ function Hash($s) {
     -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($s)) | ForEach-Object { $_.ToString('x2') })
 }
 function FQ($n, $hash) {
-    $m = [regex]::Match((Get-Content (Join-Path $desktop "Forensics Question $n.txt") -Raw), '(?im)^\s*ANSWER:\s*(.+?)\s*$')
-    $m.Success -and (Hash $m.Groups[1].Value.Trim().Trim('"').ToLower()) -eq $hash
+    $f = Join-Path $desktop "Forensics Question $n.txt"
+    # The last ANSWER: line is the student's; earlier ones are the examples.
+    $all = [regex]::Matches((Get-Content $f -Raw), '(?im)^\s*ANSWER:\s*(.+?)\s*$')
+    $all.Count -gt 0 -and (Hash $all[$all.Count - 1].Groups[1].Value.Trim().Trim('"').ToLower()) -eq $hash
 }
 $sec = $null
 function Policy($name) {

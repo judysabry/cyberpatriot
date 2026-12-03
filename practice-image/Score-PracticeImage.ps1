@@ -28,8 +28,9 @@ function Hash($s) {
 }
 function FQ($n, $hash) {
     $f = Join-Path $desktop "Forensics Question $n.txt"
-    $m = [regex]::Match((Get-Content $f -Raw), '(?im)^\s*ANSWER:\s*(.+?)\s*$')
-    $m.Success -and (Hash $m.Groups[1].Value.Trim().ToLower()) -eq $hash
+    # The last ANSWER: line is the student's; earlier ones are the examples.
+    $all = [regex]::Matches((Get-Content $f -Raw), '(?im)^\s*ANSWER:\s*(.+?)\s*$')
+    $all.Count -gt 0 -and (Hash $all[$all.Count - 1].Groups[1].Value.Trim().Trim('"').ToLower()) -eq $hash
 }
 function Policy($name) {
     $tmp = "$env:TEMP\score_sec.inf"
