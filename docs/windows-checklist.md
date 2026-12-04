@@ -1973,6 +1973,26 @@ Step 2: stop it and delete its file *(no typing needed)*. It never deletes real 
 $exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { Start-Sleep 1; Remove-Item $exe -Force; "Deleted $exe" }
 ```
 
+**Permission denied in Step 2?** Use the Administrator PowerShell, then try these in order.
+
+Step 2a: it was still running. Stop it and delete it in one go *(no typing needed)*.
+
+```powershell
+Get-Process | Where-Object { $_.Path -eq $exe } | Stop-Process -Force; Start-Sleep 1; Remove-Item $exe -Force
+```
+
+Step 2b: it keeps coming back. Delete the scheduled task that starts it, then run Step 2a again *(no typing needed)*.
+
+```powershell
+Get-ScheduledTask | Where-Object { $_.Actions.Execute -match [regex]::Escape((Split-Path $exe -Leaf)) } | ForEach-Object { "Deleting task $($_.TaskName)"; Unregister-ScheduledTask -TaskName $_.TaskName -TaskPath $_.TaskPath -Confirm:$false }
+```
+
+Step 2c: still denied? Take ownership, give Administrators full control, then delete *(no typing needed)*. ⚠️ Only for the malware file, never real Windows files.
+
+```powershell
+takeown /f $exe /a; icacls $exe /grant Administrators:F; Remove-Item $exe -Force
+```
+
 Step 3: wait a minute, then check it's gone *(no typing needed)*. **False** = done; check the scoring report.
 
 ```powershell
