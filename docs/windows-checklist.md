@@ -1542,6 +1542,8 @@ winget uninstall --id "<Id>" --source winget
 
 **⭐ Recommended**
 
+Steps 1–3 only find, close, and copy; **Step 4 uninstalls**.
+
 Step 1: find the program and its uninstall string *(fill in the box)*. Use a short, unique part of the name, e.g. `anydesk`. Check that **only the right program** is listed.
 
 ```powershell
@@ -1560,7 +1562,7 @@ Step 3: copy its uninstall string to the clipboard *(no typing needed)*.
 (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName -like '*<app name>*' | Select-Object -First 1).UninstallString | Set-Clipboard
 ```
 
-Step 4: press **Win+R**, then **Ctrl+V**, then **Enter**. Click through the uninstall wizard if one opens.
+Step 4: **this step does the uninstall.** Press **Win+R**, then **Ctrl+V**, then **Ctrl+Shift+Enter** (runs it **as Administrator**; plain Enter fails with "access denied" for most programs). Click **Yes**, then click through the uninstall wizard if one opens.
 
 - ⚠️ If it starts with `MsiExec.exe /I`, change **/I** to **/X** before pressing Enter (/I repairs instead of removing).
 
