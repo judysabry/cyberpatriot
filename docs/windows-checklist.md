@@ -1978,14 +1978,16 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.
 ☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
 
 ```powershell
-Get-ChildItem C:\Users, C:\ProgramData, 'C:\Program Files', 'C:\Program Files (x86)' -Recurse -Force -File -EA 0 -Include *brutus*,*metasploit*,*shellshock*,*exploit*,*nmap*,*wireshark*,*cain*,*hashcat*,*hydra*,*ophcrack*,*mimikatz*,*netcat*,*keylog*,*ripper*,*crack* | Select-Object FullName, Length
+cmd /c dir /s /b /a-d C:\Users C:\ProgramData "C:\Program Files" "C:\Program Files (x86)" 2>$null | Select-String -Pattern 'brutus|metasploit|shellshock|exploit|nmap|wireshark|cain|hashcat|hydra|ophcrack|mimikatz|netcat|keylog|ripper|crack'
 ```
+*Fast: it lists names only, then filters. Each result is a full path to check.*
 
 ☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -EA 0 -Include nc.exe,ncat.exe,netcat*.exe,mimikatz*,psexec* | Select-Object FullName
+where.exe /r C:\ nc.exe ncat.exe netcat*.exe mimikatz* psexec* 2>$null
 ```
+*Searches all of C:\ (netcat is often hidden in System32), so give it a minute. Open a second PowerShell window and keep working meanwhile. Type `where.exe`, not `where` (in PowerShell, `where` means something else).*
 
 ☐ **12.6** **Find scripts in user and temp folders.**
 
