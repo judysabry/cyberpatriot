@@ -1796,17 +1796,57 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name 
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp' -Force
 ```
 
-☐ **11.8** **List non-Microsoft scheduled tasks** and what they run.
+☐ **11.8** **List suspicious scheduled tasks** and what they run. Backdoors use tasks to restart themselves, often with Windows-sounding names and even inside `\Microsoft\Windows\`. Start with **Suspicious (anywhere)**.
+
+<div class="tabs" markdown="1">
+
+**Suspicious (anywhere)**
+
+```powershell
+Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | ForEach-Object { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+```
+
+- Checks **every** task, including ones hidden in `\Microsoft\`, by **what it runs**: PowerShell, cmd, script hosts, netcat, or a program outside System32 / Program Files.
+- A few real Windows tasks may appear: judge each by its name, folder and program.
+
+**Non-Microsoft folders**
 
 ```powershell
 Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
 ```
+
+- Tasks outside `\Microsoft\`: everything added by apps or by hand. Planted tasks are often here (e.g. `\WindowsUpdateHelper`).
+
+**One task's details**
+
+```powershell
+Get-ScheduledTask -TaskName '<task name>' | Format-List TaskPath, TaskName, State, Author, Description, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}}, @{n='RunsAs';e={$_.Principal.UserId}}, @{n='Triggers';e={($_.Triggers | ForEach-Object { $_.CimClass.CimClassName -replace 'MSFT_Task|Trigger' }) -join ', '}}
+```
+
+- **Runs**: the program and arguments. **RunsAs** `SYSTEM` + **Triggers** `Boot`/`Logon` or a repeating time = a typical backdoor.
+
+**GUI**
+
+```powershell
+taskschd.msc
+```
+
+- Task Scheduler Library: click each folder, check the **Actions** tab of anything odd.
+
+</div>
+
+**Signs of a backdoor task:**
+- It runs **nc.exe**, **powershell** / **cmd** with a long command, or a program in `C:\Windows\` itself, `ProgramData`, `Users`, or `Temp`.
+- A Windows-sounding name in the wrong place: "WindowsUpdateHelper" in the root folder (real Windows Update tasks are in `\Microsoft\Windows\WindowsUpdate\`), "SysHealth" running `svchost32.exe`.
+- Runs as **SYSTEM** at **startup** or **every minute**.
+- ⚠️ Answer forensics questions first, then delete it with **11.9**.
 
 ☐ **11.9** **Delete a malicious scheduled task.**
 
 ```powershell
 Unregister-ScheduledTask -TaskName '<task name>' -Confirm:$false
 ```
+*Then delete the program it ran (11.11, or the 12.5 tabs).*
 
 ☐ **11.10** ⭐ **Find network backdoors** (programs listening on ports: nc.exe, disguised EXEs). ⚠️ Answer forensics questions about the port or path **before** removing anything.
 
