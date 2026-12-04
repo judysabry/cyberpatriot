@@ -56,7 +56,7 @@ $o="$env:USERPROFILE\Desktop\recon.txt"
 "=== SHARES ==="; Get-SmbShare | ft Name,Path,Description -AutoSize
 "=== LISTENING PORTS ==="; Get-NetTCPConnection -State Listen | sort LocalPort | select LocalAddress,LocalPort,OwningProcess,@{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | ft -AutoSize
 "=== RUNNING / AUTO SERVICES ==="; Get-CimInstance Win32_Service | ? {$_.StartMode -eq 'Auto' -or $_.State -eq 'Running'} | sort Name | ft Name,State,StartMode,PathName -AutoSize
-"=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
+"=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$_.Actions.Execute -join ', '}} | Format-List
 "=== RUN KEYS ==="; 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | select * -ExcludeProperty PS* | fl }
 "=== INSTALLED PROGRAMS ==="; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*,HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | sort DisplayName | ft DisplayName,DisplayVersion,Publisher -AutoSize
 "=== HOSTS FILE ==="; Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? {$_ -notmatch '^\s*#' -and $_.Trim()}
@@ -1803,25 +1803,25 @@ Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\
 **Suspicious (anywhere)**
 
 ```powershell
-Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
+Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$_.Actions.Execute -join ', '}} | Format-List
 ```
 
 ```powershell
-Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Out-GridView -Title 'Suspicious scheduled tasks'
+Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$_.Actions.Execute -join ', '}} | Out-GridView -Title 'Suspicious scheduled tasks'
 ```
 
-- Box 1: one block per task in the console. Box 2: the same list in a window you can sort and filter (type in its filter box).
+- Box 1: one block per task in the console. Box 2: the same list in a window you can sort and filter (type in its filter box). **Program** = the .exe the task starts; to see its full command, use **One task's details**.
 - Checks **every** task, including ones hidden in `\Microsoft\`, by **what it runs**: PowerShell, cmd, script hosts, netcat, or a program outside System32 / Program Files.
 - A few real Windows tasks may appear: judge each by its name, folder and program.
 
 **Non-Microsoft folders**
 
 ```powershell
-Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$_.Actions.Execute -join ', '}} | Format-List
 ```
 
 ```powershell
-Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Out-GridView -Title 'Non-Microsoft scheduled tasks'
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$_.Actions.Execute -join ', '}} | Out-GridView -Title 'Non-Microsoft scheduled tasks'
 ```
 
 - Box 1: console list. Box 2: a window you can sort and filter.
@@ -1830,7 +1830,7 @@ Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Objec
 **One task's details**
 
 ```powershell
-Get-ScheduledTask -TaskName '<task name>' | Format-List TaskPath, TaskName, State, Author, Description, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}}, @{n='RunsAs';e={$_.Principal.UserId}}, @{n='Triggers';e={($_.Triggers | ForEach-Object { $_.CimClass.CimClassName -replace 'MSFT_Task|Trigger' }) -join ', '}}
+Get-ScheduledTask -TaskName '<task name>' | Format-List TaskPath, TaskName, State, Author, Description, @{n='Program';e={$_.Actions.Execute -join ', '}}, @{n='RunsAs';e={$_.Principal.UserId}}, @{n='Triggers';e={($_.Triggers | ForEach-Object { $_.CimClass.CimClassName -replace 'MSFT_Task|Trigger' }) -join ', '}}
 ```
 
 - **Runs**: the program and arguments. **RunsAs** `SYSTEM` + **Triggers** `Boot`/`Logon` or a repeating time = a typical backdoor.
