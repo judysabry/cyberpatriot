@@ -56,7 +56,7 @@ $o="$env:USERPROFILE\Desktop\recon.txt"
 "=== SHARES ==="; Get-SmbShare | ft Name,Path,Description -AutoSize
 "=== LISTENING PORTS ==="; Get-NetTCPConnection -State Listen | sort LocalPort | select LocalAddress,LocalPort,OwningProcess,@{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | ft -AutoSize
 "=== RUNNING / AUTO SERVICES ==="; Get-CimInstance Win32_Service | ? {$_.StartMode -eq 'Auto' -or $_.State -eq 'Running'} | sort Name | ft Name,State,StartMode,PathName -AutoSize
-"=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+"=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
 "=== RUN KEYS ==="; 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | select * -ExcludeProperty PS* | fl }
 "=== INSTALLED PROGRAMS ==="; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*,HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | sort DisplayName | ft DisplayName,DisplayVersion,Publisher -AutoSize
 "=== HOSTS FILE ==="; Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? {$_ -notmatch '^\s*#' -and $_.Trim()}
@@ -1803,7 +1803,7 @@ Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\
 **Suspicious (anywhere)**
 
 ```powershell
-Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | ForEach-Object { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
 ```
 
 - Checks **every** task, including ones hidden in `\Microsoft\`, by **what it runs**: PowerShell, cmd, script hosts, netcat, or a program outside System32 / Program Files.
@@ -1812,7 +1812,7 @@ Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Argu
 **Non-Microsoft folders**
 
 ```powershell
-Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_.TaskName) [$($_.State)] -> $($_.Actions.Execute) $($_.Actions.Arguments)" }
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
 ```
 
 - Tasks outside `\Microsoft\`: everything added by apps or by hand. Planted tasks are often here (e.g. `\WindowsUpdateHelper`).
