@@ -1513,6 +1513,20 @@ foreach ($a in $app) {
 Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
 ```
 
+**Too long to copy?**
+
+```powershell
+$app | Select-Object -First 1 -ExpandProperty UninstallString | Set-Clipboard
+```
+
+```powershell
+$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Out-GridView -Title 'Pick the program, then click OK' -PassThru
+```
+
+- You don't need to copy it: **2. Uninstall** runs the string for you, however long it is.
+- First box: copies the whole string to the clipboard (run it after **1. Find**, in the same window). Then press **Win+R**, **Ctrl+V**, **Enter**. Copying by dragging the mouse breaks long strings into several lines; this doesn't.
+- Second box: a window lists every program. Click one (Ctrl+click for several), click **OK**, then run **2. Uninstall**. No window appears? Use **1. Find** instead (Server Core has no grid view).
+
 **Run the string yourself**
 
 ```powershell
