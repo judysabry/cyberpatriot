@@ -251,7 +251,10 @@ document.addEventListener('DOMContentLoaded', function () {
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-  var boxes = [];
+  var boxes = [], byId = {};
+  var LKEY = 'lastcheck:' + location.pathname;
+  var lastId = null;
+  try { lastId = localStorage.getItem(LKEY); } catch (e) {}
   document.querySelectorAll('p, li').forEach(function (el) {
     var first = el.firstChild;
     if (!first || first.nodeType !== 3 || first.nodeValue.replace(/^\s+/, '').charAt(0) !== '☐') return;
@@ -266,10 +269,11 @@ document.addEventListener('DOMContentLoaded', function () {
     cb.addEventListener('change', function () {
       if (cb.checked) state[id] = 1; else delete state[id];
       el.classList.toggle('done', cb.checked);
-      save(); updateCount();
+      if (cb.checked) { lastId = id; try { localStorage.setItem(LKEY, id); } catch (e) {} }
+      save(); updateCount(); updateLast();
     });
     el.insertBefore(cb, el.firstChild);
-    boxes.push(cb);
+    boxes.push(cb); byId[id] = el;
   });
 
   var bar = document.createElement('div');
@@ -312,9 +316,46 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!confirm('Reset the checklist?\n\nThis unticks all ' + done + ' completed step(s) on this page. This cannot be undone.')) return;
       boxes.forEach(function (b) { b.checked = false; b.parentNode.classList.remove('done'); });
       state = {}; save(); updateCount();
+      lastId = null; try { localStorage.removeItem(LKEY); } catch (e) {} updateLast();
     });
     bar.appendChild(reset);
     updateCount();
+  }
+
+  // "Last ✓": jump back to the step you ticked most recently
+  var lastBtn = null;
+  function lastEl() {
+    if (lastId && byId[lastId] && byId[lastId].classList.contains('done')) return byId[lastId];
+    var done = boxes.filter(function (b) { return b.checked; });
+    return done.length ? done[done.length - 1].parentNode : null;
+  }
+  function updateLast() {
+    if (!lastBtn) return;
+    var el = lastEl();
+    var num = el && el.querySelector('strong');
+    var label = num && /^\d+\.\d+$/.test(num.textContent.trim()) ? ' ' + num.textContent.trim() : '';
+    lastBtn.textContent = '\u2935 Last \u2713' + label;
+    lastBtn.disabled = !el;
+    lastBtn.title = el ? 'Go back to the step you ticked last, so you can continue from there' : 'Tick a step first';
+  }
+  if (boxes.length) {
+    lastBtn = document.createElement('button');
+    lastBtn.type = 'button'; lastBtn.className = 'fb-btn fb-last';
+    lastBtn.addEventListener('click', function () {
+      var el = lastEl();
+      if (!el) return;
+      var target = el;
+      if (target.hidden) {
+        var all = Array.prototype.slice.call(document.querySelectorAll('.step'));
+        var i = all.indexOf(el);
+        target = all.slice(i + 1).filter(function (x) { return !x.hidden; })[0] || el;
+      }
+      if (target.hidden) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('flash-step'); void target.offsetWidth; target.classList.add('flash-step');
+    });
+    bar.appendChild(lastBtn);
+    updateLast();
   }
 
   // Move the existing "↑ Top" button into the bar
