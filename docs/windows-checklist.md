@@ -317,11 +317,17 @@ Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 |
 **Custom rules only**
 
 ```powershell
-$rules = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object { -not $_.DisplayGroup }
-$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }
-$port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }
-$rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -AutoSize -Wrap
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object { -not $_.DisplayGroup } | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -AutoSize -Wrap
 ```
+
+**By program**
+
+```powershell
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Program = $app[$_.Name]; Rule = $_.DisplayName } } | Group-Object Program | Sort-Object Name | ForEach-Object { [pscustomobject]@{ Program = $_.Name; Rules = $_.Count; Names = ($_.Group.Rule | Select-Object -Unique) -join ', ' } } | Format-Table -AutoSize -Wrap
+```
+
+- Each program once, with how many inbound allow rules let it in, and their names. Much shorter than **All allow rules**.
+- Look for programs that shouldn't accept connections: `nc.exe`, files in `C:\Windows\` itself, `ProgramData`, `Users`, or `Temp`. **Any** = rules not tied to a program (judge those by port in **Custom rules only**).
 
 **Risky built-in groups**
 
@@ -355,17 +361,20 @@ foreach ($g in $groups) { Enable-NetFirewallRule -DisplayGroup $g -EA 0; "enable
 **All allow rules**
 
 ```powershell
-$rules = Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True
-$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }
-$port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }
-$rules | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
 ```
 
-**Search by name**
+**Search**
 
 ```powershell
 Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -AutoSize
 ```
+
+```powershell
+Get-NetFirewallApplicationFilter | Where-Object Program -like '*<program name>*' | Get-NetFirewallRule | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -AutoSize
+```
+
+- Box 1: by rule name (e.g. `update`). Box 2: every rule for one program (e.g. `nc`).
 
 **GUI**
 
