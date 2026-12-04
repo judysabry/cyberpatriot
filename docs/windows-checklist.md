@@ -1544,18 +1544,17 @@ winget uninstall --id "<Id>" --source winget
 
 ```powershell
 $app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
-$app | Format-List DisplayName, UninstallString, QuietUninstallString
+$n = 0; foreach ($a in $app) { "[$n] $($a.DisplayName)"; "    $($a.UninstallString)"; $n++ }
 ```
 
 ```powershell
 Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
 foreach ($a in $app) {
-  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
-  elseif ($a.UninstallString -match 'msiexec') {
-    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
-    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
-  }
-  else { cmd /c $a.UninstallString }
+  $u = if ($a.QuietUninstallString) { $a.QuietUninstallString } else { $a.UninstallString }
+  if ($u -match 'msiexec') { $u = 'msiexec.exe /x ' + [regex]::Match($u, '\{[0-9A-Fa-f-]+\}').Value + ' /qn /norestart' }
+  "Running: $u"
+  Set-Content "$env:TEMP\uninstall.cmd" $u -Encoding Ascii
+  & "$env:TEMP\uninstall.cmd"
 }
 ```
 
@@ -1566,12 +1565,17 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 - Type the app name once (a short, unique part, e.g. `anydesk`); all three boxes fill in.
 - Box 1: check that **only the right program** is listed. Box 2: closes it and uninstalls it (MSI = silent; EXE = a wizard opens, click through). Box 3: no output = removed. Then check the scoring report.
 - Same PowerShell window for all three. No copying, so long uninstall strings don't matter.
+- **Want to run it yourself instead of box 2?** Type the program's **[number]** from box 1 (the first is `0`) and run this. It copies the whole uninstall string; then press **Win+R**, **Ctrl+V**, **Enter**. ⚠️ If it starts with `MsiExec.exe /I`, change **/I** to **/X** before pressing Enter (/I repairs instead of removing):
+
+```powershell
+$app[<number>].UninstallString | Set-Clipboard
+```
 
 **1. Find**
 
 ```powershell
 $app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
-$app | Format-List DisplayName, UninstallString, QuietUninstallString
+$n = 0; foreach ($a in $app) { "[$n] $($a.DisplayName)"; "    $($a.UninstallString)"; $n++ }
 ```
 
 **2. Uninstall**
@@ -1579,12 +1583,11 @@ $app | Format-List DisplayName, UninstallString, QuietUninstallString
 ```powershell
 Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
 foreach ($a in $app) {
-  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
-  elseif ($a.UninstallString -match 'msiexec') {
-    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
-    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
-  }
-  else { cmd /c $a.UninstallString }
+  $u = if ($a.QuietUninstallString) { $a.QuietUninstallString } else { $a.UninstallString }
+  if ($u -match 'msiexec') { $u = 'msiexec.exe /x ' + [regex]::Match($u, '\{[0-9A-Fa-f-]+\}').Value + ' /qn /norestart' }
+  "Running: $u"
+  Set-Content "$env:TEMP\uninstall.cmd" $u -Encoding Ascii
+  & "$env:TEMP\uninstall.cmd"
 }
 ```
 
@@ -1599,7 +1602,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 **Too long to copy?**
 
 ```powershell
-$app | Select-Object -First 1 -ExpandProperty UninstallString | Set-Clipboard
+$app[<number>].UninstallString | Set-Clipboard
 ```
 
 ```powershell
@@ -1607,7 +1610,7 @@ $app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstal
 ```
 
 - You don't need to copy it: **2. Uninstall** runs the string for you, however long it is.
-- First box: copies the whole string to the clipboard (run it after **1. Find**, in the same window). Then press **Win+R**, **Ctrl+V**, **Enter**. Copying by dragging the mouse breaks long strings into several lines; this doesn't.
+- First box: type the **[number]** shown next to the program in **Find** (the first one is `0`). It copies that program's whole uninstall string. Then press **Win+R**, **Ctrl+V**, **Enter**. Copying by dragging the mouse breaks long strings into several lines; this doesn't. Run it in the same window as **Find**.
 - Second box: a window lists every program. Click one (Ctrl+click for several), click **OK**, then run **2. Uninstall**. No window appears? Use **1. Find** instead (Server Core has no grid view).
 
 **Run the string yourself**
