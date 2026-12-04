@@ -1484,6 +1484,33 @@ winget uninstall --id "<Id>" --source winget
 
 <div class="tabs" markdown="1">
 
+**⭐ Recommended**
+
+```powershell
+$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
+$app | Format-List DisplayName, UninstallString, QuietUninstallString
+```
+
+```powershell
+Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
+foreach ($a in $app) {
+  if ($a.QuietUninstallString) { cmd /c $a.QuietUninstallString }
+  elseif ($a.UninstallString -match 'msiexec') {
+    $guid = [regex]::Match($a.UninstallString, '\{[0-9A-Fa-f-]+\}').Value
+    Start-Process msiexec.exe -ArgumentList "/x $guid /qn /norestart" -Wait
+  }
+  else { cmd /c $a.UninstallString }
+}
+```
+
+```powershell
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
+```
+
+- Type the app name once (a short, unique part, e.g. `anydesk`); all three boxes fill in.
+- Box 1: check that **only the right program** is listed. Box 2: closes it and uninstalls it (MSI = silent; EXE = a wizard opens, click through). Box 3: no output = removed. Then check the scoring report.
+- Same PowerShell window for all three. No copying, so long uninstall strings don't matter.
+
 **1. Find**
 
 ```powershell
