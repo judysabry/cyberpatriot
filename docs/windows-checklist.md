@@ -1901,9 +1901,9 @@ Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get
 - **Address** is `0.0.0.0` or `::` (anyone can connect). Not proof alone.
 - ⚠️ A listening **powershell** whose path is the real `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`: don't delete PowerShell; use **Find what starts it** and remove that task or service.
 
-**Remove it:** follow [11.11](#step-11-11). It stops the process, deletes what starts it (task, service, Run entry) and its firewall rule, deletes the file, then confirms.
+**Remove it:** follow [11.11](#step-11-11) (stop it, delete the file, check it doesn't come back).
 
-☐ **11.11** ⭐ **Remove a backdoor completely:** stop it, delete what starts it, delete its firewall rule and file, then confirm. (Netcat backdoor removal scored in the CP-19 Middle School Introductory Round) ⚠️ Answer the forensics questions first. Run every step in the **same** PowerShell window.
+☐ **11.11** ⭐ **Remove a backdoor: stop it and delete its file.** (Netcat backdoor removal scored in the CP-19 Middle School Introductory Round) ⚠️ Answer the forensics questions first.
 
 Step 1: type the backdoor's PID (the **PID** column in 11.10) *(fill in the box)*.
 
@@ -1911,55 +1911,19 @@ Step 1: type the backdoor's PID (the **PID** column in 11.10) *(fill in the box)
 $procId = <PID>
 ```
 
-Step 2: save its path and name, then stop it *(no typing needed)*. Read the yellow line if one appears.
+Step 2: stop it and delete its file *(no typing needed)*. It never deletes real Windows programs such as `powershell.exe`.
 
 ```powershell
-$p = Get-Process -Id $procId; $exe = $p.Path; $file = [IO.Path]::GetFileName($exe); $bad = [regex]::Escape($file); if ($file -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe','rundll32.exe','wscript.exe','cscript.exe','mshta.exe','conhost.exe') { $bad = 'TYPE-A-KEYWORD'; Write-Host "$file is a real Windows program: do step 3, and the file will NOT be deleted." -ForegroundColor Yellow }; "Path: $exe"; Stop-Process -Id $procId -Force
+$exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { Start-Sleep 1; Remove-Item $exe -Force; "Deleted $exe" }
 ```
 
-Step 3: **only if a yellow line appeared:** type a word from the backdoor's command line, e.g. its script name or port (see **PID → details**, Step 3, in 11.10) *(fill in the box)*.
+Step 3: wait a minute, then check it's gone *(no typing needed)*. **False** = done; check the scoring report.
 
 ```powershell
-$bad = '<keyword>'
+"Back again: $([bool](Get-Process | Where-Object { $_.Path -eq $exe }))"
 ```
 
-Step 4: delete scheduled tasks that start it *(no typing needed)*.
-
-```powershell
-Get-ScheduledTask | Where-Object { ($_.Actions.Execute + ' ' + $_.Actions.Arguments) -match $bad } | ForEach-Object { "Deleting task $($_.TaskPath)$($_.TaskName)"; Unregister-ScheduledTask -TaskName $_.TaskName -TaskPath $_.TaskPath -Confirm:$false }
-```
-
-Step 5: delete services that start it *(no typing needed)*.
-
-```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.PathName -match $bad } | ForEach-Object { "Deleting service $($_.Name)"; Stop-Service $_.Name -Force -EA 0; sc.exe delete $_.Name }
-```
-
-Step 6: delete startup (Run) entries that start it *(no typing needed)*.
-
-```powershell
-'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' | ForEach-Object { $k = $_; (Get-ItemProperty $k -EA 0).PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' -and "$($_.Value)" -match $bad } | ForEach-Object { "Deleting Run entry $($_.Name)"; Remove-ItemProperty $k -Name $_.Name } }
-```
-
-Step 7: delete firewall rules that allow it *(no typing needed)*.
-
-```powershell
-Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get-NetFirewallRule | ForEach-Object { "Deleting firewall rule $($_.DisplayName)"; $_ | Remove-NetFirewallRule }
-```
-
-Step 8: stop it again (in case it restarted) and delete the file *(no typing needed)*. Real Windows programs are skipped.
-
-```powershell
-Get-Process | Where-Object { $_.Path -eq $exe } | Stop-Process -Force; if ($file -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe','rundll32.exe','wscript.exe','cscript.exe','mshta.exe','conhost.exe') { "Kept $exe (real Windows program)" } else { Remove-Item $exe -Force; "Deleted $exe" }
-```
-
-Step 9: confirm *(no typing needed)*. Both should say **False**. Then run **List all** in 11.10: the port should be gone. Check again after a restart.
-
-```powershell
-"Still running: $([bool](Get-Process | Where-Object { $_.Path -eq $exe }))"; "File still there: $(Test-Path $exe)"
-```
-
-*Nothing deleted in steps 4–7? It may start from somewhere else: check startup folders (11.7), Debugger hijacks (11.2) and Winlogon (11.4).*
+*Says **True**? Something restarts it: run **Find what starts it** in 11.10, then delete the task ([11.9](#step-11-9)) or Run entry ([11.6](#step-11-6)), and repeat Step 2.*
 
 ☐ **11.12** **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
 
