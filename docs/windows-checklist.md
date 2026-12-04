@@ -1542,104 +1542,68 @@ winget uninstall --id "<Id>" --source winget
 
 **⭐ Recommended**
 
-```powershell
-$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
-$n = 0; foreach ($a in $app) { "[$n] $($a.DisplayName)"; "    $($a.UninstallString)"; $n++ }
-```
+Step 1: find the program and its uninstall string *(fill in the box)*. Use a short, unique part of the name, e.g. `anydesk`. Check that **only the right program** is listed.
 
 ```powershell
-Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
-foreach ($a in $app) {
-  $u = if ($a.QuietUninstallString) { $a.QuietUninstallString } else { $a.UninstallString }
-  if ($u -match 'msiexec') { $u = 'msiexec.exe /x ' + [regex]::Match($u, '\{[0-9A-Fa-f-]+\}').Value + ' /qn /norestart' }
-  "Running: $u"
-  Set-Content "$env:TEMP\uninstall.cmd" $u -Encoding Ascii
-  & "$env:TEMP\uninstall.cmd"
-}
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName -like '*<app name>*' | Format-List DisplayName, UninstallString
 ```
 
-```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
-```
-
-- Type the app name once (a short, unique part, e.g. `anydesk`); all three boxes fill in.
-- Box 1: check that **only the right program** is listed. Box 2: closes it and uninstalls it (MSI = silent; EXE = a wizard opens, click through). Box 3: no output = removed. Then check the scoring report.
-- Same PowerShell window for all three. No copying, so long uninstall strings don't matter.
-- **Want to run it yourself instead of box 2?** Type the program's **[number]** from box 1 (the first is `0`) and run this. It copies the whole uninstall string; then press **Win+R**, **Ctrl+V**, **Enter**. ⚠️ If it starts with `MsiExec.exe /I`, change **/I** to **/X** before pressing Enter (/I repairs instead of removing):
-
-```powershell
-$app[<number>].UninstallString | Set-Clipboard
-```
-
-**1. Find**
-
-```powershell
-$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*'
-$n = 0; foreach ($a in $app) { "[$n] $($a.DisplayName)"; "    $($a.UninstallString)"; $n++ }
-```
-
-**2. Uninstall**
+Step 2: close the program if it's running *(no typing needed)*.
 
 ```powershell
 Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
-foreach ($a in $app) {
-  $u = if ($a.QuietUninstallString) { $a.QuietUninstallString } else { $a.UninstallString }
-  if ($u -match 'msiexec') { $u = 'msiexec.exe /x ' + [regex]::Match($u, '\{[0-9A-Fa-f-]+\}').Value + ' /qn /norestart' }
-  "Running: $u"
-  Set-Content "$env:TEMP\uninstall.cmd" $u -Encoding Ascii
-  & "$env:TEMP\uninstall.cmd"
-}
 ```
 
-- Run in the SAME window right after "1. Find" (it uses $app). MSI = silent; EXE = wizard opens, click through
-
-**3. Confirm**
+Step 3: copy its uninstall string to the clipboard *(no typing needed)*.
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName
+(Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName -like '*<app name>*' | Select-Object -First 1).UninstallString | Set-Clipboard
 ```
 
-**Too long to copy?**
+Step 4: press **Win+R**, then **Ctrl+V**, then **Enter**. Click through the uninstall wizard if one opens.
+
+- ⚠️ If it starts with `MsiExec.exe /I`, change **/I** to **/X** before pressing Enter (/I repairs instead of removing).
+
+Step 5: run **Step 1** again. No output = removed. Then check the scoring report.
+
+**MSI**
 
 ```powershell
-$app[<number>].UninstallString | Set-Clipboard
+msiexec /x '<GUID with braces>' /qn
 ```
 
-```powershell
-$app = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Out-GridView -Title 'Pick the program, then click OK' -PassThru
-```
-
-- You don't need to copy it: **2. Uninstall** runs the string for you, however long it is.
-- First box: type the **[number]** shown next to the program in **Find** (the first one is `0`). It copies that program's whole uninstall string. Then press **Win+R**, **Ctrl+V**, **Enter**. Copying by dragging the mouse breaks long strings into several lines; this doesn't. Run it in the same window as **Find**.
-- Second box: a window lists every program. Click one (Ctrl+click for several), click **OK**, then run **2. Uninstall**. No window appears? Use **1. Find** instead (Server Core has no grid view).
+- For uninstall strings that start with `MsiExec.exe`: copy the **\{GUID\}** part (with the braces) from Step 1. `/qn` = silent, no wizard.
 
 **Run the string yourself**
 
 ```powershell
 & "<path to uninstaller.exe>"
-msiexec /x '<GUID with braces>'
 ```
 
-- Easiest: copy the **UninstallString**, press **Win+R**, paste it, and press **Enter**.
-- MsiExec strings: change **/I** to **/x** and keep the **\{GUID\}** (add /qn for silent).
-- Quoted path: put **&** in front in PowerShell. Add options (e.g. /SILENT) after the closing quote.
+- Quoted path: put **&** in front in PowerShell. Add options (e.g. /S) after the closing quote.
 - "File not found": the program is already removed and only its leftover registry entry remains.
 
 **Other ways**
 
 ```powershell
 appwiz.cpl
+```
+
+```powershell
 Get-Package '*<app name>*' | Uninstall-Package -Force
+```
+
+```powershell
 Remove-Item '<path>' -Recurse -Force
 ```
 
-- GUI: Programs and Features
-- MSI programs
-- Leftover folder after uninstalling
+- **appwiz.cpl:** Programs and Features (the normal Windows uninstall window).
+- **Get-Package:** works for MSI programs.
+- **Remove-Item:** deletes a leftover program folder after uninstalling.
 
 </div>
 
-*Silent switches for EXE uninstallers: add **`/S`** (NSIS) or **`/VERYSILENT`** (Inno Setup). No output in "3. Confirm" = removed; then check the scoring report.*
+*Silent switches for EXE uninstallers: add **`/S`** (NSIS) or **`/VERYSILENT`** (Inno Setup).*
 
 ☐ **10.5** **Remove Store games and apps.**
 
