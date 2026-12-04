@@ -1806,6 +1806,11 @@ Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\
 Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
 ```
 
+```powershell
+Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Arguments)"; $_.Actions.Execute -and ($e -match 'powershell|cmd\.exe|wscript|cscript|mshta|\\nc\.exe|ncat|netcat|\\Users\\|ProgramData|\\Temp\\|AppData' -or $e -notmatch 'system32|Program ?Files|SysWOW64') } | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Out-GridView -Title 'Suspicious scheduled tasks'
+```
+
+- Box 1: one block per task in the console. Box 2: the same list in a window you can sort and filter (type in its filter box).
 - Checks **every** task, including ones hidden in `\Microsoft\`, by **what it runs**: PowerShell, cmd, script hosts, netcat, or a program outside System32 / Program Files.
 - A few real Windows tasks may appear: judge each by its name, folder and program.
 
@@ -1815,6 +1820,11 @@ Get-ScheduledTask | Where-Object { $e = "$($_.Actions.Execute) $($_.Actions.Argu
 Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Format-List
 ```
 
+```powershell
+Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Runs';e={"$($_.Actions.Execute) $($_.Actions.Arguments)"}} | Out-GridView -Title 'Non-Microsoft scheduled tasks'
+```
+
+- Box 1: console list. Box 2: a window you can sort and filter.
 - Tasks outside `\Microsoft\`: everything added by apps or by hand. Planted tasks are often here (e.g. `\WindowsUpdateHelper`).
 
 **One task's details**
