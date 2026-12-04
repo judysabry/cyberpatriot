@@ -279,24 +279,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var bar = document.createElement('div');
   bar.className = 'floatbar';
 
-  // Floating theme switch (synced with the top-bar one)
-  var root = document.documentElement;
-  var topTheme = document.getElementById('theme-btn');
-  var ft = document.createElement('button');
-  ft.type = 'button'; ft.className = 'fb-btn';
-  function themeLabel() { ft.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️ Light' : '🌙 Dark'; }
-  ft.addEventListener('click', function () {
-    if (topTheme) { topTheme.click(); }
-    else {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
-    }
-    themeLabel();
-  });
-  new MutationObserver(themeLabel).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  themeLabel();
-  bar.appendChild(ft);
 
   // Progress + Reset (only on pages that have checkboxes)
   var count = null;
