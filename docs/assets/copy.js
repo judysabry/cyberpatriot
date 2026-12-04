@@ -370,6 +370,28 @@ document.addEventListener('DOMContentLoaded', function () {
   try { starOnly = localStorage.getItem(SKEY) === '1'; } catch (e) {}
   groups.forEach(function (g) { g.starred = g.step.textContent.indexOf('\u2B50') !== -1; });
   var nStar = groups.filter(function (g) { return g.starred; }).length;
+  // "Helpers": while Scored only is on, also show the lookup steps (List / Find / Check ...) you need before a scored fix
+  var HELP_RE = /^(List|Find|Check|Search|Inspect|Look|Save|Show)\b/;
+  groups.forEach(function (g) {
+    g.helper = !g.starred && HELP_RE.test(g.step.textContent.replace(/^[^A-Za-z]+/, ''));
+    if (g.helper) {
+      var tag = document.createElement('span');
+      tag.className = 'helper-tag'; tag.textContent = '\uD83D\uDD0E Helper';
+      var title = Array.prototype.filter.call(g.step.querySelectorAll('strong'), function (x) { return !/^\s*\d+(\.\d+)*\s*$/.test(x.textContent); })[0];
+      if (title && title.parentNode) title.parentNode.insertBefore(tag, title.nextSibling); else g.step.appendChild(tag);
+    }
+  });
+  var nHelp = groups.filter(function (g) { return g.helper; }).length;
+  var HKEY = 'helpers:' + location.pathname;
+  var helpers = false;
+  try { helpers = localStorage.getItem(HKEY) === '1'; } catch (e) {}
+  var hbtn = document.createElement('button');
+  hbtn.type = 'button'; hbtn.className = 'fb-btn fb-toggle';
+  hbtn.addEventListener('click', function () {
+    helpers = !helpers;
+    try { localStorage.setItem(HKEY, helpers ? '1' : '0'); } catch (e) {}
+    apply();
+  });
   var sbtn = document.createElement('button');
   sbtn.type = 'button'; sbtn.className = 'fb-btn fb-toggle';
   sbtn.addEventListener('click', function () {
@@ -380,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function apply() {
     groups.forEach(function (g) {
-      var off = (hide && g.step.classList.contains('done')) || (starOnly && !g.starred);
+      var off = (hide && g.step.classList.contains('done')) || (starOnly && !g.starred && !(helpers && g.helper));
       g.step.hidden = off;
       g.parts.forEach(function (p) { p.hidden = off; });
     });
@@ -394,6 +416,13 @@ document.addEventListener('DOMContentLoaded', function () {
     sbtn.classList.toggle('on', starOnly);
     sbtn.setAttribute('role', 'switch');
     sbtn.setAttribute('aria-checked', starOnly ? 'true' : 'false');
+    hbtn.hidden = !starOnly || !nHelp;
+    hbtn.innerHTML = '<span class="sw" aria-hidden="true"></span> \uD83D\uDD0E Helpers' + (helpers ? ' (' + nHelp + ')' : '');
+    hbtn.classList.toggle('on', helpers);
+    hbtn.setAttribute('role', 'switch');
+    hbtn.setAttribute('aria-checked', helpers ? 'true' : 'false');
+    hbtn.title = helpers ? 'ON: also showing helper steps (list / find / check) that you need before a scored fix. Click to hide them.' : 'OFF: click to also show helper steps (list admins, list users, find programs...) next to the scored steps.';
+    document.documentElement.classList.toggle('show-helper-tags', starOnly && helpers);
     sbtn.title = starOnly ? 'ON: showing only steps that scored points in past practice/official keys. Click to show all.' : 'OFF: click to show only steps that scored points in past practice/official keys.';
   }
   btn.addEventListener('click', function () {
@@ -407,6 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var reset = bar.querySelector('.fb-reset');
   if (reset) reset.addEventListener('click', function () { setTimeout(apply, 0); });
   bar.insertBefore(sbtn, reset || bar.querySelector('.totop'));
+  bar.insertBefore(hbtn, reset || bar.querySelector('.totop'));
   bar.insertBefore(btn, reset || bar.querySelector('.totop'));
   apply();
 });
