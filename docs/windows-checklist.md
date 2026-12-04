@@ -1973,25 +1973,7 @@ Step 2: stop it and delete its file *(no typing needed)*. It never deletes real 
 $exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { Start-Sleep 1; Remove-Item $exe -Force; "Deleted $exe" }
 ```
 
-**Permission denied in Step 2?** Use the Administrator PowerShell, then try these in order.
-
-Step 2a: it was still running. Stop it and delete it in one go *(no typing needed)*.
-
-```powershell
-Get-Process | Where-Object { $_.Path -eq $exe } | Stop-Process -Force; Start-Sleep 1; Remove-Item $exe -Force
-```
-
-Step 2b: it keeps coming back. Delete the scheduled task that starts it, then run Step 2a again *(no typing needed)*.
-
-```powershell
-Get-ScheduledTask | Where-Object { $_.Actions.Execute -match [regex]::Escape((Split-Path $exe -Leaf)) } | ForEach-Object { "Deleting task $($_.TaskName)"; Unregister-ScheduledTask -TaskName $_.TaskName -TaskPath $_.TaskPath -Confirm:$false }
-```
-
-Step 2c: still denied? Take ownership, give Administrators full control, then delete *(no typing needed)*. ⚠️ Only for the malware file, never real Windows files.
-
-```powershell
-takeown /f $exe /a; icacls $exe /grant Administrators:F; Remove-Item $exe -Force
-```
+*Permission denied in Step 2, or it keeps coming back? Use the tabs in [12.5](#step-12-5).*
 
 Step 3: wait a minute, then check it's gone *(no typing needed)*. **False** = done; check the scoring report.
 
@@ -2043,6 +2025,7 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.
 ```powershell
 Remove-Item '<path>' -Force
 ```
+*Permission denied, or the file is a running program? Use the tabs in [12.5](#step-12-5).*
 
 ☐ **12.3** **Find files with passwords or sensitive data**, including **hidden files with credit card numbers** (the second command finds 13 to 16 digit numbers; scored in a practice image). Text files only; open Office files by hand.
 
@@ -2060,10 +2043,52 @@ cmd /c dir /s /b /a-d C:\Users C:\ProgramData "C:\Program Files" "C:\Program Fil
 
 ☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
 
+<div class="tabs" markdown="1">
+
+**Find**
+
 ```powershell
 where.exe /r C:\ nc.exe ncat.exe netcat*.exe mimikatz* psexec* 2>$null
 ```
-*Searches all of C:\ (netcat is often hidden in System32), so give it a minute. Open a second PowerShell window and keep working meanwhile. Type `where.exe`, not `where` (in PowerShell, `where` means something else).*
+
+- Searches all of C:\ (netcat is often hidden in System32), so give it a minute. Open a second PowerShell window and keep working meanwhile.
+- Type `where.exe`, not `where` (in PowerShell, `where` means something else).
+- ⚠️ Answer forensics questions about the tool **before** deleting it.
+
+**Delete**
+
+```powershell
+Get-Process | Where-Object { $_.Path -eq '<file path>' } | Stop-Process -Force; Start-Sleep 1; Remove-Item '<file path>' -Force
+```
+
+- Paste a full path from **Find**. It stops the program if it's running, then deletes the file.
+
+**Comes back**
+
+```powershell
+Get-ScheduledTask | Where-Object { $_.Actions.Execute -like "*$(Split-Path '<file path>' -Leaf)*" } | ForEach-Object { "Deleting task $($_.TaskName)"; Unregister-ScheduledTask -TaskName $_.TaskName -TaskPath $_.TaskPath -Confirm:$false }
+```
+
+- A scheduled task restarts it. This deletes that task; then use **Delete** again. Other places that start programs: 11.5 (Run keys) and 8.3 (**EXE path** tab, services).
+
+**Permission denied**
+
+```powershell
+takeown /f '<file path>' /a; icacls '<file path>' /grant Administrators:F; Remove-Item '<file path>' -Force
+```
+
+- First make sure PowerShell says **Administrator** in its title bar, and try **Delete** (the file may just be running).
+- Still denied: this takes ownership, gives Administrators full control, then deletes. ⚠️ Only for the malware file, never real Windows files.
+
+**Confirm**
+
+```powershell
+Test-Path '<file path>'
+```
+
+- **False** = deleted. Then check the scoring report.
+
+</div>
 
 ☐ **12.6** **Find scripts in user and temp folders.**
 
