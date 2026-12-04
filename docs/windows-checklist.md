@@ -1329,6 +1329,24 @@ Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, Di
 - Shows which service runs inside a process (the PID from 11.10 or Task Manager).
 - Then use the **Service name** tab. ⚠️ One svchost PID can hold several Windows services: stop only the bad one, never the whole process.
 
+**EXE path**
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -like '*<exe path>*' } | Select-Object Name, DisplayName, State, PathName
+```
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -like '*<exe path>*' } | ForEach-Object { Stop-Service $_.Name -Force; Set-Service $_.Name -StartupType Disabled; "Disabled $($_.Name)" }
+```
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -like '*<exe path>*' } | ForEach-Object { Stop-Service $_.Name -Force -EA 0; sc.exe delete $_.Name }
+```
+
+- Type the **full path** of the program, e.g. `C:\Windows\svchost32.exe` (from 11.10 or 8.5).
+- Box 1 lists the services that run it. Box 2 disables them. Box 3 **deletes** them: only for malware, after forensics.
+- ⚠️ Never type a real Windows path such as `C:\Windows\System32\svchost.exe`: it matches dozens of Windows services.
+
 **Services window**
 
 ```powershell
