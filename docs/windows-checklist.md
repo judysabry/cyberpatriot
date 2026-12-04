@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** and **CP-19 Middle School Introductory Round** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Replace `<user>`, `<name>`, and `<path>` with real values.
+> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** and **CP-19 Middle School Introductory Round** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Fill in the boxes above a command (the gray text is a sample, e.g. **jdoe** or **ftpsvc**) or edit the command directly.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
@@ -1642,7 +1642,7 @@ Remove-Item '<path>' -Recurse -Force
 
 ```powershell
 Get-AppxPackage | Select-Object Name
-Get-AppxPackage '*<name>*' | Remove-AppxPackage
+Get-AppxPackage '*<store app>*' | Remove-AppxPackage
 ```
 
 ☐ **10.6** ⭐ **Firefox: install updates automatically** (scored in a key). Removes a policy that blocks updates.
@@ -1769,7 +1769,7 @@ Add-AppxPackage -DisableDevelopmentMode -Register "$((Get-AppxPackage Microsoft.
 **Tip:** add `--source winget` to any winget command if it hangs or the Store source fails.
 
 Common Ids: `Mozilla.Firefox` · `Google.Chrome` · `Notepad++.Notepad++` · `PuTTY.PuTTY` · `Mozilla.Thunderbird` · `7zip.7zip` · `GIMP.GIMP` · `Inkscape.Inkscape` · `RARLab.WinRAR`
-If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <name>`, then `winget install --id <Id>` to install over it. No winget (Server)? See the **[No winget]** tab: use the app's own updater or its official installer. Don't uninstall first; install over the old version.
+If the Id starts with `ARP\...`, winget didn't install that app: run `winget search <app name>`, then `winget install --id <Id>` to install over it. No winget (Server)? See the **[No winget]** tab: use the app's own updater or its official installer. Don't uninstall first; install over the old version.
 
 ---
 
@@ -1827,7 +1827,7 @@ Get-ScheduledTask | ? TaskPath -notlike '\Microsoft\*' | % { "$($_.TaskPath)$($_
 ☐ **11.9** **Delete a malicious scheduled task.**
 
 ```powershell
-Unregister-ScheduledTask -TaskName '<name>' -Confirm:$false
+Unregister-ScheduledTask -TaskName '<task name>' -Confirm:$false
 ```
 
 ☐ **11.10** ⭐ **Find network backdoors** (programs listening on ports: nc.exe, disguised EXEs). ⚠️ Answer forensics questions about the port or path **before** removing anything.

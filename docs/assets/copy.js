@@ -103,7 +103,7 @@ var PH_EX = {
   'path to uninstaller.exe': 'C:\\Program Files\\AnyDesk\\AnyDesk.exe', 'path to httpd.conf': 'C:\\Apache24\\conf\\httpd.conf',
   'user': 'jdoe', 'user1': 'jdoe', 'user2': 'asmith', 'user or group': 'Everyone', 'name': 'jdoe',
   'group': PH_LINUX ? 'sudo' : 'Remote Desktop Users', 'group name': 'Remote Desktop Users',
-  'service': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'service name': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'required service': 'ftp', 'display name': 'FTP', 'exe path': 'C:\\Windows\\svchost32.exe',
+  'service': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'service name': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'required service': 'ftp', 'display name': 'FTP', 'exe path': 'C:\\Windows\\svchost32.exe', 'process name': 'svchost32', 'store app': 'Solitaire', 'task name': 'WindowsUpdateHelper',
   'keyword': 'ftp', 'word': 'password', 'part of name': 'password', 'extension': 'mp3', 'days': '7',
   'path': PH_LINUX ? '/home/jdoe/secret.txt' : 'C:\\Users\\Public\\secret.txt', 'file': '/etc/ssh/sshd_config',
   'folder path': 'C:\\Shares\\ClubDocs', 'share name': 'Backup$', 'share path': 'C:\\Shares\\ClubDocs',

@@ -86,8 +86,8 @@ Get-FileHash -Algorithm RIPEMD160 -LiteralPath '<path>'
 | Members of a group | `net localgroup '<group>'`, or `lusrmgr.msc` → Groups |
 | Computer name | `hostname`, or Settings → System → About → Device name |
 | Workgroup / domain | `(Get-CimInstance Win32_ComputerSystem).Workgroup` or `systeminfo` |
-| User details (last logon, groups) | `net user <name>` |
-| A user's SID | `Get-LocalUser <name> | select Name,SID` |
+| User details (last logon, groups) | `net user <user>` |
+| A user's SID | `Get-LocalUser <user> | select Name,SID` |
 
 ### 📁 Files and shares
 
@@ -283,10 +283,10 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List
 |---|---|
 | Port a program listens on | Admin prompt: `netstat -abn -p tcp`. The port is after the `:` on the line **above** `[nc.exe]` |
 | Same, in PowerShell | `Get-NetTCPConnection -State Listen | ? { (Get-Process -Id $_.OwningProcess).Name -eq '<program name>' }` (name without .exe) |
-| Path of a running EXE | `Get-Process <name> | select Path`, or Task Manager → right-click → Open file location |
+| Path of a running EXE | `Get-Process <process name> | select Path`, or Task Manager → right-click → Open file location |
 | IP address in a log or capture | Wireshark: Statistics → Conversations / Endpoints; or search the log text |
 | Find a service by keyword | `Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' } | Format-Table Name, DisplayName, State, Description -Wrap` |
-| A service's EXE path / description | `Get-CimInstance Win32_Service -Filter "Name='<name>'" | Select-Object Name, DisplayName, Description, PathName, StartMode, State` |
+| A service's EXE path / description | `Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Select-Object Name, DisplayName, Description, PathName, StartMode, State` |
 | Search services by description or path | `Get-CimInstance Win32_Service | Where-Object { $_.Description -like '*<keyword>*' -or $_.PathName -like '*<keyword>*' } | Format-List Name, DisplayName, Description, PathName` |
 
 > **`0.0.0.0:778` is an address and a port, not a process ID.** `0.0.0.0` means "listening to everyone" and `778` is the **port**. `Get-Process -Id` needs a **PID** (process number), so go **port → PID → program**.
