@@ -95,6 +95,24 @@ document.addEventListener('DOMContentLoaded', function () {
   if (created) document.body.appendChild(btn);
 });
 
+// Example values shown in the fill-in boxes (gray "e.g. ..." until you type)
+var PH_LINUX = /linux/i.test(location.pathname);
+var PH_EX = {
+  'PID': '4120', 'port': '4444', 'app name': 'anydesk', 'program name': 'nc', 'program.exe': 'nc.exe',
+  'Id': 'Mozilla.Firefox', 'Key': 'AnyDesk', 'GUID with braces': '{23170F69-40C1-2702-2301-000001000000}',
+  'path to uninstaller.exe': 'C:\\Program Files\\AnyDesk\\AnyDesk.exe', 'path to httpd.conf': 'C:\\Apache24\\conf\\httpd.conf',
+  'user': 'jdoe', 'user1': 'jdoe', 'user2': 'asmith', 'user or group': 'Everyone', 'name': 'jdoe',
+  'group': PH_LINUX ? 'sudo' : 'Remote Desktop Users', 'group name': 'Remote Desktop Users',
+  'service': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'service name': PH_LINUX ? 'vsftpd' : 'ftpsvc', 'required service': 'ftp',
+  'keyword': 'ftp', 'word': 'password', 'part of name': 'password', 'extension': 'mp3', 'days': '7',
+  'path': PH_LINUX ? '/home/jdoe/secret.txt' : 'C:\\Users\\Public\\secret.txt', 'file': '/etc/ssh/sshd_config',
+  'folder path': 'C:\\Shares\\ClubDocs', 'share name': 'Backup$', 'share path': 'C:\\Shares\\ClubDocs',
+  'rule name': 'Windows Update Helper', 'entry name': 'SysAudio', 'adapter name': 'Ethernet0',
+  'feature': 'Web-Ftp-Server', 'package': 'nmap', 'site': 'Default Web Site', 'FTP site': 'Default FTP Site',
+  'zone': 'club.local', 'target': 'TERMSRV/server01', 'stream name': 'hidden', 'passphrase': 'secret'
+};
+function phExample(n) { return PH_EX[n] ? 'e.g. ' + PH_EX[n] : n; }
+
 // Editable commands: direct editing, fill-in fields for <placeholders>, Reset, password generator
 (function () {
   var PH = /<([A-Za-z][A-Za-z0-9 ._\-]*)>/g;
@@ -196,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
           var lab = document.createElement('label'); lab.className = 'ph-field';
           var s = document.createElement('span'); s.textContent = n;
           var inp = document.createElement('input');
-          inp.type = 'text'; inp.placeholder = n; inp.spellcheck = false; inp.autocomplete = 'off';
+          inp.type = 'text'; inp.placeholder = phExample(n); inp.dataset.name = n; inp.spellcheck = false; inp.autocomplete = 'off';
           inp.addEventListener('input', function () { render(); pre.classList.add('edited'); });
           inp.addEventListener('paste', function () { setTimeout(function () { inp.value = clean(inp.value); render(); }, 0); });
           inp.addEventListener('blur', function () { var c = clean(inp.value); if (c !== inp.value) { inp.value = c; render(); } });
@@ -703,7 +721,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var boxes = Array.prototype.slice.call(document.querySelectorAll('.ph-field input'));
   boxes.forEach(function (inp) {
     inp._sec = sectionOf(inp.closest('.ph-bar'));
-    inp._name = inp.placeholder;
+    inp._name = inp.dataset.name || inp.placeholder;
   });
   var syncing = false;
   function sync(src) {
@@ -778,7 +796,7 @@ document.addEventListener('DOMContentLoaded', function () {
       names.forEach(function (n, i) {
         var lab = document.createElement('label'); lab.className = 'ph-field';
         var sp = document.createElement('span'); sp.textContent = n;
-        var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = n; inp.spellcheck = false; inp.autocomplete = 'off';
+        var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = phExample(n); inp.dataset.name = n; inp.spellcheck = false; inp.autocomplete = 'off';
         inp.value = values[n] || '';
         inp.addEventListener('input', function () { values[n] = clean(inp.value); render(); });
         inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') cbtn.click(); });
