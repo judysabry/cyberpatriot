@@ -1418,7 +1418,7 @@ Set-ItemProperty $p -Name SecurityLayer -Value 2 -Type DWord
 Set-ItemProperty $p -Name MinEncryptionLevel -Value 3 -Type DWord
 ```
 
-☐ **9.6** ⭐ **Turn off Remote Assistance.** (scored in the official CP-XV and CP-XVI Windows 10 keys)
+☐ **9.6** ⭐ **Turn off Remote Assistance.** (scored in the official CP-XV and CP-XVI Windows 10 keys and the CP-19 Middle School Introductory Round)
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Remote Assistance' -Name fAllowToGetHelp -Value 0 -Type DWord
@@ -1465,10 +1465,10 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 
 *A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 10.4.*
 
-☐ **10.2** **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk).
+☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk). (Angry IP Scanner, AnyDesk and Minesweeper removal scored in the CP-19 Middle School Introductory Round)
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
