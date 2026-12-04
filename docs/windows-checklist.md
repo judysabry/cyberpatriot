@@ -1295,11 +1295,49 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 
 </div>
 
-☐ **8.3** **Disable one service.**
+☐ **8.3** ⭐ **Stop and disable one service.** (Service Auditing: 2 items in the CP-XVI Middle School State Round, Server 2022) ⚠️ Check the README first: never disable a required service. Pick the tab that matches what you know.
+
+<div class="tabs" markdown="1">
+
+**Service name**
 
 ```powershell
-Stop-Service '<name>' -Force; Set-Service '<name>' -StartupType Disabled
+Stop-Service '<service name>' -Force; Set-Service '<service name>' -StartupType Disabled
 ```
+
+- The short name, e.g. `ftpsvc` (FTP), `RemoteRegistry`, `TlntSvr` (Telnet). Find it with 8.1.
+
+**Display name**
+
+```powershell
+Get-Service -DisplayName '*<display name>*'
+```
+
+```powershell
+Get-Service -DisplayName '*<display name>*' | Stop-Service -Force -PassThru | Set-Service -StartupType Disabled
+```
+
+- The name shown in the Services window, e.g. `FTP` for "Microsoft FTP Service".
+- Box 1 lists what matches. Run box 2 only if **only** the right service is listed.
+
+**From a PID**
+
+```powershell
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State
+```
+
+- Shows which service runs inside a process (the PID from 11.10 or Task Manager).
+- Then use the **Service name** tab. ⚠️ One svchost PID can hold several Windows services: stop only the bad one, never the whole process.
+
+**Services window**
+
+```powershell
+services.msc
+```
+
+- Double-click the service → **Stop** → Startup type **Disabled** → **OK**.
+
+</div>
 
 ☐ **8.4** ⭐ **Make sure the security services are running, and start any that are stopped** ("Event log service is running" was scored in an official key; DHCP in a practice image): Defender, DHCP Client, Firewall, Base Filtering Engine, Event Log, Windows Update, Task Scheduler.
 
@@ -1344,7 +1382,7 @@ Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program F
 ☐ **8.6** **Delete a malicious service** (after forensics).
 
 ```powershell
-Stop-Service '<name>' -Force; sc.exe delete '<name>'
+Stop-Service '<service name>' -Force; sc.exe delete '<service name>'
 ```
 
 ☐ **8.7** ⭐ **Turn off SMBv1.**
