@@ -1,4 +1,4 @@
-# How to Study for the State Round (Middle School, Windows focus)
+# How to Study for the State Round (Middle School, Windows Server focus)
 
 [← All resources](index.md)
 
@@ -9,6 +9,28 @@
 ---
 
 ## 1. What a Middle School State Round looks like
+
+### Last year: official CP-18 Middle School State Round, **Windows Server 2022** (your OS)
+
+**3 forensics questions + 28 scored items.** The closest guide you have to your round:
+
+| Category | Items | Checklist |
+|---|---|---|
+| **User Auditing** (users, admins, groups, passwords) | **6** | [§3](windows-checklist.md#3-users--groups), [§5](windows-checklist.md#5-passwords-after-the-policy-so-new-passwords-follow-it) |
+| **Local Policy** (audit, user rights, security options, UAC) | **5** | [§4](windows-checklist.md#4-security-policy-password-lockout-audit-rights-options) |
+| **Application Security** (IIS, file sharing, RDP, FTP settings) | **4** | [§7](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything), [§13](windows-checklist.md#13-windows-server-2019--2022-server-images-only) |
+| **Account Policy** (password, lockout) | 2 | [§4.1](windows-checklist.md#4-security-policy-password-lockout-audit-rights-options) |
+| **Prohibited Files** (media, sensitive files, hacking archives) | 2 | [§12](windows-checklist.md#12-files) |
+| **Unwanted Software** (games, hacking tools, remote tools) | 2 | [§10](windows-checklist.md#10-software--app-updates-remove-bad-apps-first-then-update-the-rest) |
+| Uncategorized OS settings (Remote Assistance, shares, RDP) | 2 | [§9](windows-checklist.md#9-shares--remote-access) |
+| Application Updates · Defensive Countermeasures · Malware · Service Auditing · OS Updates | 1 each | [§10](windows-checklist.md#10-software--app-updates-remove-bad-apps-first-then-update-the-rest) · [§2](windows-checklist.md#2-network-firewall--windows-update-start-early), [§6](windows-checklist.md#6-windows-defender) · [§11](windows-checklist.md#11-backdoors--persistence) · [§8](windows-checklist.md#8-services--features) · [§2](windows-checklist.md#2-network-firewall--windows-update-start-early) |
+
+**What it tells you:**
+- **User Auditing + Local Policy = 11 of 28 items (about 40%).** Do §3, §4 and §5 early and carefully.
+- **Application Security (4)** is the Server part: keep required services (IIS, file sharing, RDP) running **and** secure them. Breaking one costs points (§7).
+- Malware, Service Auditing and OS Updates are **1 item each**: worth doing, but not first.
+
+### Older reference
 
 Official **CP-XVI Middle School State Round** category list (December 2023):
 
@@ -35,8 +57,8 @@ Official **CP-XVI Middle School State Round** category list (December 2023):
 **Lessons:**
 - **User Auditing is about a quarter of the points.** Read the README's user list very carefully.
 - State rounds add **Malware** and **Prohibited Files**, which earlier rounds often skip. Don't skip §11 and §12.
-- A **Windows Server** image appeared in that Middle School State Round. If one shows up, use §7 (critical services) and §13.
-- The official **CP-18 Round 1** (Windows 11) had 2 forensics + 20 items, also with User Auditing as the biggest category (7).
+- Both Middle School State Rounds (CP-XVI and CP-18) included **Windows Server 2022**: use §7 (critical services) and §13.
+- The official **CP-18 Round 1** (Windows 11) had 2 forensics + 20 items, also with User Auditing as the biggest category (7). **CP-18 Round 2** (Windows 11) had 2 forensics + 18 items, again User Auditing first (6).
 
 ---
 

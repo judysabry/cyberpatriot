@@ -7,7 +7,7 @@
 
 > **THE README IS LAW.** If anything here conflicts with the README, the README wins. Never disable, delete, or uninstall something the README says is required.
 >
-> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1** and **CP-19 Middle School Introductory Round** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Fill in the boxes above a command (the gray text is a sample, e.g. **jdoe** or **ftpsvc**) or edit the command directly.
+> ⭐ = scored in an **official** CyberPatriot answer key (35 released training/practice keys, CP-XII → CP-18, plus the **CP-18 Round 1**, **CP-18 Round 2** and **CP-19 Middle School Introductory Round** scored-round answers); items seen only in community practice images have no star · ⚠️ = can cost points if done blindly · Fill in the boxes above a command (the gray text is a sample, e.g. **jdoe** or **ftpsvc**) or edit the command directly.
 >
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
@@ -35,9 +35,13 @@ Start-Process ms-settings:windowsupdate
 
 ☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score.
 
+> **Last year's Middle School State Round** (official CP-18 category list, **Windows Server 2022**): **3 forensics + 28 items**: User Auditing **6**, Local Policy **5**, Application Security **4**, Account Policy 2, Prohibited Files 2, Unwanted Software 2, Uncategorized OS 2, and 1 each of Application Updates, Defensive Countermeasures, Malware, Service Auditing, OS Updates.
+>
 > **Middle School State Round profile** (official CP-XVI category list, Windows 10): **2 forensics questions + 23 items**: User Auditing **6**, Local Policy **3**, Account Policy **2**, Unwanted Software **2**, and **1 each** of Application Security, Application Updates, Defensive Countermeasures, **Malware** (backdoors, §11), OS Updates, **Prohibited Files** (§12), Service Auditing, Uncategorized OS Settings. That round also had **Windows Server 2022** and **Ubuntu 20** images.
 >
 > **What a real scored round looks like** (official CP-18 Round 1, Windows 11): **2 forensics questions + 20 items**. **User Auditing was 7 of the 20** (remove users, remove admins, create a user, update the Remote Desktop Users group), so do **§3 Users & Groups early and carefully**. The rest were 1–2 each: password/lockout policy, security options, firewall, Remote Assistance off, FTP off, Windows Update, app updates (Notepad++, Chrome), removing Wireshark/CCleaner, and RDP NLA. Every one is a ⭐ step below.
+
+> **Official CP-18 Round 2** (Windows 11): **2 forensics + 18 items**. User Auditing 6 (remove users, remove admins, change an insecure password, **"User has a password"**) · reversible encryption off · lockout duration · *Do not require CTRL+ALT+DEL* disabled · firewall on · Remote Desktop off · **World Wide Web Publishing** stopped · 7-Zip and LibreOffice updated · MP3s removed · **TicTacToe** and **Cursor** removed · **Tini backdoor** removed.
 
 > **Your own Introductory Round** (official CP-19 Middle School, Windows 11): **3 forensics answers + 12 items**, no user items. Password complexity · RDP NLA · LibreOffice and OpenRocket updated · firewall on · *Do not require CTRL+ALT+DEL* disabled · netcat backdoor removed · MP3 files removed · Angry IP Scanner, AnyDesk, Minesweeper removed · Remote Assistance off.
 
@@ -892,7 +896,7 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 }
 ```
 
-☐ **5.5** **Require a password on every account.**
+☐ **5.5** ⭐ **Require a password on every account.** ("User has a password" scored in CP-18 Round 2)
 
 ```powershell
 Get-LocalUser | ? Enabled | % { net user $_.Name /passwordreq:yes }
@@ -1186,7 +1190,7 @@ icacls $root /remove:g Everyone
 
 *FileZilla Server:* open its admin interface, turn off anonymous login, and require TLS. Update it with `winget upgrade`. ⚠️ Don't delete files the README says belong on the FTP server.
 
-☐ **7.5** **Web server (IIS / Apache).** Disable it if it isn't required (World Wide Web Publishing was scored for disabling). If it's required, hide version info and turn off directory listing.
+☐ **7.5** ⭐ **Web server (IIS / Apache).** Disable it if it isn't required ("World Wide Web Publishing service stopped and disabled" scored in CP-18 Round 2). If it's required, hide version info and turn off directory listing.
 
 <div class="tabs" markdown="1">
 
@@ -1530,10 +1534,10 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 
 *A registry program with no matching winget Id can still be removed by winget as `winget uninstall --id "ARP\Machine\X64\<Key>"` (or `X86`/`User`), or by step 10.4.*
 
-☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk). (Angry IP Scanner, AnyDesk and Minesweeper removal scored in the CP-19 Middle School Introductory Round)
+☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk). (scored removals: Angry IP Scanner, AnyDesk, Minesweeper in the CP-19 Middle School Introductory Round; Wireshark, CCleaner in CP-18 Round 1; TicTacToe, Cursor in CP-18 Round 2)
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|tictactoe|tic tac toe|cursor|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
 ```
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
@@ -1981,7 +1985,7 @@ Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get
 - **Name** is a hacking tool or a disguise: `nc`, `ncat`, `netcat`, `powershell`, `cmd`, or a look-alike such as `svchost32`, `scvhost`, `lsas`.
 - **Folder** is odd: `C:\Windows\` itself (not System32), `ProgramData`, `Temp`, `AppData`, `Users\Public`, or a random folder.
 - **Signed** says **NotSigned** (a few real apps aren't signed, so check the name and folder too).
-- **Port** is unusual: 4444, 1337, 31337, 6666, 9999, 5555, 8888, or a random high number outside 49664–49670.
+- **Port** is unusual: 4444, 1337, 31337, **7777** (Tini backdoor), 6666, 9999, 5555, 8888, or a random high number outside 49664–49670.
 - **Address** is `0.0.0.0` or `::` (anyone can connect). Not proof alone.
 - ⚠️ A listening **powershell** whose path is the real `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`: don't delete PowerShell; use **Find what starts it** and remove that task or service.
 
@@ -2069,14 +2073,14 @@ cmd /c dir /s /b /a-d C:\Users C:\ProgramData "C:\Program Files" "C:\Program Fil
 ```
 *Fast: it lists names only, then filters. Each result is a full path to check.*
 
-☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, mimikatz, psexec).
+☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, Tini, mimikatz, psexec). ("Removed Tini backdoor" scored in CP-18 Round 2; Tini listens on TCP **7777**)
 
 <div class="tabs" markdown="1">
 
 **Find**
 
 ```powershell
-where.exe /r C:\ nc.exe ncat.exe netcat*.exe mimikatz* psexec* 2>$null
+where.exe /r C:\ nc.exe ncat.exe netcat*.exe tini.exe mimikatz* psexec* 2>$null
 ```
 
 - Searches all of C:\ (netcat is often hidden in System32), so give it a minute. Open a second PowerShell window and keep working meanwhile.
