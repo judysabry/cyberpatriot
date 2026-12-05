@@ -29,6 +29,7 @@
 - **User Auditing + Local Policy = 11 of 28 items (about 40%).** Do §3, §4 and §5 early and carefully.
 - **Application Security (4)** is the Server part: keep required services (IIS, file sharing, RDP) running **and** secure them. Breaking one costs points (§7).
 - Malware, Service Auditing and OS Updates are **1 item each**: worth doing, but not first.
+- **Practice it:** our ["Lakeside Robotics League Server" image](practice-images.md) has exactly these categories and counts, with a scoring report.
 
 ### Older reference
 

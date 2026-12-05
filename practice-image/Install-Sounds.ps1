@@ -12,7 +12,8 @@ if (-not (Test-Path $scoreDir)) { Write-Host 'C:\PracticeScoring not found. Buil
 # 1. Newest scorer (it writes the state file the sound player watches)
 if (-not $NoScorerUpdate) {
     $base = 'https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image'
-    if (Test-Path "$scoreDir\Score-StateServer.ps1") { $name = 'Score-StateServer.ps1'; $url = "$base/state-server/$name" }
+    if (Test-Path "$scoreDir\Score-CP18Server.ps1") { $name = 'Score-CP18Server.ps1'; $url = "$base/cp18-server/$name" }
+    elseif (Test-Path "$scoreDir\Score-StateServer.ps1") { $name = 'Score-StateServer.ps1'; $url = "$base/state-server/$name" }
     else { $name = 'Score-PracticeImage.ps1'; $url = "$base/$name" }
     try {
         Invoke-WebRequest -Uri $url -OutFile "$scoreDir\$name.new" -UseBasicParsing -ErrorAction Stop

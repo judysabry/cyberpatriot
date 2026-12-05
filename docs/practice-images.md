@@ -25,7 +25,61 @@ Practice images to download and train on. Most come from the community list main
 
 ---
 
-## 🏆 Our own State Round practice image (Windows Server)
+## 🆕 Last year's State Round, rebuilt: "Lakeside Robotics League Server" (Windows Server)
+
+**Start here.** Same categories and counts as the official **CP-18 Middle School State Round, Server 2022** (last year's round in your division): **3 forensics + 28 items**: User Auditing 6, Local Policy 5, Application Security 4, Account Policy 2, Prohibited Files 2, Unwanted Software 2, Uncategorized OS 2, and 1 each of Application Updates, Defensive Countermeasures, Malware, Service Auditing, OS Updates. Most items come from the official **CP-18 Round 1 and Round 2** Windows keys. Keep the **website (IIS)**, the **TeamFiles share** and **Remote Desktop** working. Scoring report out of 100 with sounds. **Server only** (2022 or 2025).
+
+| File | What it is |
+|---|---|
+| [Setup-CP18Server.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/Setup-CP18Server.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP18Server.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/Score-CP18Server.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **C.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`). Open it in VMware, log in, check the internet works.
+
+☐ **C.2** **Take a VMware snapshot** called `Clean`.
+
+☐ **C.3** **Inside the VM, open PowerShell as Administrator** and download the scripts *(no typing needed)*:
+
+```
+New-Item -ItemType Directory C:\Setup -Force
+```
+
+```
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Setup-CP18Server.ps1 -OutFile C:\Setup\Setup-CP18Server.ps1 -UseBasicParsing
+```
+
+```
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Score-CP18Server.ps1 -OutFile C:\Setup\Score-CP18Server.ps1 -UseBasicParsing
+```
+
+☐ **C.4** **Run the setup** (about 15 minutes; installs IIS and FTP, downloads Notepad++):
+
+```
+Set-ExecutionPolicy -Scope Process Bypass -Force
+```
+
+```
+C:\Setup\Setup-CP18Server.ps1
+```
+
+☐ **C.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP18 practice start`.
+
+☐ **C.6** **Practice like the real round:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md) (try **⭐ Scored only** + **🔎 Helpers**). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **C.7** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18Server.ps1
+```
+
+☐ **C.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/ANSWER-KEY.md)**, write down what you missed, revert to `CP18 practice start`, and repeat until you get 100 in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Robot2026`.
+
+---
+
+## 🏆 Our own State Round practice image #2 (Windows Server, CP-XVI style)
 
 Built to look like a **Middle School State Round Server image**: the same categories and counts as the official **CP-XVI Middle School State Round, Server 2022** (3 forensics + 27 items: Application Security 6, User Auditing 4, Local Policy 3, Malware 2, Service Auditing 2, …). The server runs a **website (IIS)**, a **file share** and **Remote Desktop** that you must keep working, like a real round. Scoring report out of 100, updated every minute. **Server only** (2019, 2022 or 2025).
 
