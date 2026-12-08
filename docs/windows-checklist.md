@@ -1198,13 +1198,13 @@ Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -Access
 
 - **Do this first**, before removing Everyone, so the share keeps working. **Change** = read and write; use `Read` for read-only. Don't know who? Use `Authenticated Users` (anyone who logs in), or a user/group from the README (**List users & groups**).
 
-**2. Remove Everyone from the share**
+**2. Remove share access**
 
 ```powershell
-Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+Revoke-SmbShareAccess -Name '<share name>' -AccountName '<account to remove>' -Force
 ```
 
-- Then check with **Who has access: share**. ⚠️ Never remove the share itself if the README requires it.
+- Usually `Everyone`; also `Guests` or a user the README doesn't allow. Copy the **AccountName** exactly from **Who has access: share**, then check again there. ⚠️ Never remove the share itself if the README requires it.
 
 **3. Grant folder access**
 
@@ -1213,6 +1213,14 @@ icacls (Get-SmbShare -Name '<share name>').Path /grant '<user or group>:(OI)(CI)
 ```
 
 - Only needed if **Who has access: folder** doesn't already let them write. `M` = modify (read and write); use `RX` for read-only. `(OI)(CI)` = also applies to files and subfolders.
+
+**4. Remove folder access**
+
+```powershell
+icacls (Get-SmbShare -Name '<share name>').Path /remove:g '<account to remove>'
+```
+
+- Removes what that account was **allowed** on the folder (e.g. `Everyone`). Copy the name from **Who has access: folder**, then check again there. Names shown as `BUILTIN\Users` can be typed as just `Users`.
 
 **Harden**
 

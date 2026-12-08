@@ -107,7 +107,7 @@ var PH_EX = {
   'keyword': 'ftp', 'word': 'password', 'part of name': 'password', 'extension': 'mp3', 'days': '7',
   'path': PH_LINUX ? '/home/jdoe/secret.txt' : 'C:\\Users\\Public\\secret.txt', 'file': '/etc/ssh/sshd_config',
   'folder path': 'C:\\Shares\\ClubDocs', 'share name': 'Backup$', 'share path': 'C:\\Shares\\ClubDocs',
-  'rule name': 'Windows Update Helper', 'path to resolve': '%SystemDrive%\\inetpub\\wwwroot', 'entry name': 'SysAudio', 'adapter name': 'Ethernet0',
+  'rule name': 'Windows Update Helper', 'account to remove': 'Everyone', 'path to resolve': '%SystemDrive%\\inetpub\\wwwroot', 'entry name': 'SysAudio', 'adapter name': 'Ethernet0',
   'feature': 'Web-Ftp-Server', 'package': 'nmap', 'site': 'Default Web Site', 'FTP site': 'Default FTP Site',
   'zone': 'club.local', 'target': 'TERMSRV/server01', 'stream name': 'hidden', 'passphrase': 'secret'
 };
