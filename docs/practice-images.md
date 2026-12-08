@@ -23,6 +23,8 @@ Practice images to download and train on. Most come from the community list main
 
 **How to train:** set a 4-hour timer → read the README → forensics first → work the [Windows Checklist](windows-checklist.md) top to bottom (try **⭐ Scored only** first) → compare with the answer key and write down what you missed.
 
+**Forensics asks "where is the file…" / "what is the path of…"?** Use [Forensics Guide → 🔍 Find a file by name](forensics-guide.md#-find-a-file-by-name): type part of the file name, copy the **FullName** it shows, and answer with that full path, no quotes (e.g. `C:\Users\awalker\Documents\password.txt`). Need its owner, dates or hash next? Same guide, [File & folder attributes](forensics-guide.md#️-file--folder-attributes-timestamps-hidden-owner).
+
 ---
 
 ## ⬇️ Download blank Server image
