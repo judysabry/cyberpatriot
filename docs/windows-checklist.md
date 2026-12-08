@@ -1266,7 +1266,7 @@ Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]
 **Any %…% path**
 
 ```powershell
-[Environment]::ExpandEnvironmentVariables('<path with %>')
+[Environment]::ExpandEnvironmentVariables('<path to resolve>')
 ```
 
 - Paste any path with `%…%` in it (e.g. `%SystemDrive%\inetpub\ftproot`, `%windir%\Temp`) to get the real path.
@@ -1335,7 +1335,7 @@ Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]
 **Any %…% path**
 
 ```powershell
-[Environment]::ExpandEnvironmentVariables('<path with %>')
+[Environment]::ExpandEnvironmentVariables('<path to resolve>')
 ```
 
 - Paste any path with `%…%` in it (e.g. `%SystemDrive%\inetpub\ftproot`, `%windir%\Temp`) to get the real path.
@@ -2360,7 +2360,7 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 **Resolve %…% path**
 
 ```powershell
-[Environment]::ExpandEnvironmentVariables('<path with %>')
+[Environment]::ExpandEnvironmentVariables('<path to resolve>')
 ```
 
 - Turns e.g. `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. `Get-Acl` and `icacls` don't understand `%…%`.
