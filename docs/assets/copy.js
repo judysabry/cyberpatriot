@@ -431,7 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.setAttribute('role', 'switch');
     btn.setAttribute('aria-checked', hide ? 'true' : 'false');
     btn.title = hide ? 'ON: completed steps are hidden. Click to show them.' : 'OFF: click to hide completed steps.';
-    sbtn.innerHTML = '<span class="sw" aria-hidden="true"></span> \u2B50 Scored only' + (starOnly ? ' (' + nStar + ')' : '');
+    var starDone = groups.filter(function (g) { return g.starred && g.step.classList.contains('done'); }).length;
+    sbtn.innerHTML = '<span class="sw" aria-hidden="true"></span> \u2B50 Scored only (' + starDone + '/' + nStar + ')';
     sbtn.classList.toggle('on', starOnly);
     sbtn.setAttribute('role', 'switch');
     sbtn.setAttribute('aria-checked', starOnly ? 'true' : 'false');
