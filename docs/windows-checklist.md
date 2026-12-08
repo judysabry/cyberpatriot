@@ -1521,14 +1521,21 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, Se
 
 <div class="tabs" markdown="1">
 
-**With winget Ids**
+**winget programs only**
 
 ```powershell
 winget list --source winget
+```
+
+- Only programs winget knows (can be upgraded with --id). "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
+
+**Everything winget sees**
+
+```powershell
 winget list
 ```
 
-- "Id" column = what you pass to --id (maximize the window if Ids are cut off with …)
+- Also shows programs installed other ways (Ids like ARP\Machine\X64\…, still work for uninstall)
 
 **Registry list (finds hidden programs)**
 
