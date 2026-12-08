@@ -25,6 +25,35 @@ Practice images to download and train on. Most come from the community list main
 
 ---
 
+## ⬇️ Download blank Server image
+{: #download-blank-server-image}
+
+A **Blank Windows Server 2025** VM with **no extraction password**. Login password: `password`. Every "build our own practice image" section below starts from it. Do this on your **own Windows PC** with VMware.
+
+☐ **B.1** Right-click **Start** → **Terminal**, then paste this whole block and press **Enter** *(no typing needed)*. It installs 7-Zip, downloads the image (several GB) and unzips it to `C:\VMs\BlankServer2025`. If it asks for a password, type `password`.
+
+```
+& {
+  winget install --id 7zip.7zip -e --accept-source-agreements --accept-package-agreements
+  New-Item -ItemType Directory C:\VMs -Force | Out-Null
+  $zip = "$env:USERPROFILE\Downloads\BlankServer2025.zip"
+  curl.exe -L -o $zip "https://drive.usercontent.google.com/download?id=1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-&export=download&confirm=t"
+  if ((Get-Item $zip).Length -lt 100MB) { Write-Host 'Google blocked the download. Use the Download button in the browser instead.' -ForegroundColor Red; return }
+  & "C:\Program Files\7-Zip\7z.exe" x $zip -o"C:\VMs\BlankServer2025" -y
+  Get-ChildItem C:\VMs\BlankServer2025 -Recurse -Filter *.vmx | Select-Object -ExpandProperty FullName
+}
+```
+
+> **Red "Google blocked the download"?** Open the [Blank Windows Server 2025 link](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing), click **Download** (⬇) → **Download anyway**, then right-click the zip in **Downloads** → **7-Zip** → **Extract to…**. "Too many users have downloaded this file" means try again tomorrow.
+
+☐ **B.2** In VMware: **File → Open** → pick the `.vmx` file the script printed. If VMware asks, click **I Copied It**.
+
+☐ **B.3** Start it, log in with `password`, and check the internet works in Edge.
+
+☐ **B.4** **VM → Snapshot → Take Snapshot**, name it `Clean`. Delete the zip in **Downloads** to free space.
+
+---
+
 ## 🆕 Last year's State Round, rebuilt: "Lakeside Robotics League Server" (Windows Server)
 
 **Start here.** Same categories and counts as the official **CP-18 Middle School State Round, Server 2022** (last year's round in your division): **3 forensics + 28 items**: User Auditing 6, Local Policy 5, Application Security 4, Account Policy 2, Prohibited Files 2, Unwanted Software 2, Uncategorized OS 2, and 1 each of Application Updates, Defensive Countermeasures, Malware, Service Auditing, OS Updates. Most items come from the official **CP-18 Round 1 and Round 2** Windows keys. Keep the **website (IIS)**, the **TeamFiles share** and **Remote Desktop** working. Scoring report out of 100 with sounds. **Server only** (2022 or 2025).
@@ -35,7 +64,7 @@ Practice images to download and train on. Most come from the community list main
 | [Score-CP18Server.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/Score-CP18Server.ps1) | The scorer (**don't read it**, it's the answers) |
 | [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
 
-☐ **C.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`). Open it in VMware, log in, check the internet works.
+☐ **C.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`). Open it in VMware, log in, check the internet works. Easiest: [⬇️ Download blank Server image](#download-blank-server-image) does it with one paste.
 
 ☐ **C.2** **Take a VMware snapshot** called `Clean`.
 
@@ -89,7 +118,7 @@ Built to look like a **Middle School State Round Server image**: the same catego
 | [Score-StateServer.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/Score-StateServer.ps1) | The scorer (**don't read it**, it's the answers) |
 | [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
 
-☐ **S.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`) or [Blank Windows Server 2019](https://drive.google.com/file/d/1yxeHNphxZwmdMr_FFPS08XkvLy1i_a7I/view) (unzip and login password `Cyb3rPatr1ot!@`). Open it in VMware, log in, check the internet works.
+☐ **S.1** **Download a blank Server image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (password `password`) or [Blank Windows Server 2019](https://drive.google.com/file/d/1yxeHNphxZwmdMr_FFPS08XkvLy1i_a7I/view) (unzip and login password `Cyb3rPatr1ot!@`). Open it in VMware, log in, check the internet works. Easiest: [⬇️ Download blank Server image](#download-blank-server-image) does it with one paste.
 
 ☐ **S.2** **Take a VMware snapshot** called `Clean`.
 
@@ -162,7 +191,7 @@ A practice image **we built** from the official **CP-19 Middle School Introducto
 | [Instructions](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/README.md) | Full build steps |
 | [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
 
-☐ **P.1** **Download a blank image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (for Server practice) or [Blank Windows 11](https://drive.google.com/file/d/1zElGPOFl2kAzvKU_tZbQi_1PTT5tFCCN/view?usp=sharing) (same system as the Intro Round). Login password for both: `password`. Unzip with 7-Zip, open the `.vmx` in VMware, log in, check the internet works.
+☐ **P.1** **Download a blank image:** [Blank Windows Server 2025](https://drive.google.com/file/d/1ZGyFd5f1dQlnH59P7fWlXiaC5sdluRU-/view?usp=sharing) (for Server practice) or [Blank Windows 11](https://drive.google.com/file/d/1zElGPOFl2kAzvKU_tZbQi_1PTT5tFCCN/view?usp=sharing) (same system as the Intro Round). Login password for both: `password`. Unzip with 7-Zip, open the `.vmx` in VMware, log in, check the internet works. Easiest: [⬇️ Download blank Server image](#download-blank-server-image) does it with one paste.
 
 ☐ **P.2** **Take a VMware snapshot** called `Clean` (the setup makes the VM insecure on purpose).
 
