@@ -288,8 +288,6 @@ document.addEventListener('DOMContentLoaded', function () {
     count.textContent = '✓ ' + done + '/' + boxes.length;
   }
   if (boxes.length) {
-    count = document.createElement('span'); count.className = 'fb-count';
-    bar.appendChild(count);
     var reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'fb-btn fb-reset'; reset.textContent = '↺ Reset checklist';
     reset.addEventListener('click', function () {
@@ -402,124 +400,137 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var hide = false;
   try { hide = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  var btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'fb-btn fb-toggle';
-
   // "Scored only": show only steps marked with a star (scored in past practice/official keys)
   var SKEY = 'staronly:' + location.pathname;
   var starOnly = false;
   try { starOnly = localStorage.getItem(SKEY) === '1'; } catch (e) {}
   groups.forEach(function (g) { g.starred = g.step.textContent.indexOf('\u2B50') !== -1; });
   var nStar = groups.filter(function (g) { return g.starred; }).length;
-  var sbtn = document.createElement('button');
-  sbtn.type = 'button'; sbtn.className = 'fb-btn fb-toggle';
-  sbtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (e.target.closest && e.target.closest('.sw')) {
-      starOnly = !starOnly;
-      try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (err) {}
-      apply();
-    } else if (lmenu.hidden) { lsearch.value = ''; fillList(); lmenu.hidden = false; sbtn.setAttribute('aria-expanded', 'true'); setTimeout(function () { lsearch.focus(); }, 0); }
-    else closeList();
-  });
-
-  // "2/42 ▾" button next to Scored only: list the starred steps not checked yet, click one to jump to it
-  var lwrap = document.createElement('div'); lwrap.className = 'sec-wrap';
-  var lmenu = document.createElement('nav'); lmenu.className = 'sec-menu'; lmenu.hidden = true;
   function stepTitle(st) {
     var bs = Array.prototype.filter.call(st.querySelectorAll('strong'), function (x) { return !/^\s*\d+(\.\d+)*\s*$/.test(x.textContent); });
-    return bs.length ? bs[0].textContent.trim() : st.textContent.replace(/\u2B50/g, '').trim().slice(0, 80);
+    return bs.length ? bs[0].textContent.trim() : st.textContent.replace(/⭐/g, '').trim().slice(0, 80);
   }
-  var lsearch = document.createElement('input');
-  lsearch.type = 'search'; lsearch.className = 'list-search';
-  lsearch.placeholder = 'Search all steps (e.g. guest, ftp, 3.8)';
-  lsearch.setAttribute('aria-label', 'Search all steps');
-  var lres = document.createElement('div');
-  lmenu.appendChild(lsearch); lmenu.appendChild(lres);
   groups.forEach(function (g) {
     var num = g.step.querySelector('strong');
     g.num = num && /^\d+\.\d+$/.test(num.textContent.trim()) ? num.textContent.trim() : '';
     g.title = stepTitle(g.step);
     g.text = (g.step.textContent + ' ' + g.parts.map(function (x) { return x.textContent; }).join(' ')).toLowerCase();
   });
+  function isDone(g) { return g.step.classList.contains('done'); }
   function jump(g) {
-    closeList();
+    lists.forEach(function (L) { L.close(); });
     if (g.step.hidden) {
       if (starOnly && !g.starred) { starOnly = false; try { localStorage.setItem(SKEY, '0'); } catch (e) {} }
-      if (hide && g.step.classList.contains('done')) { hide = false; try { localStorage.setItem(KEY, '0'); } catch (e) {} }
+      if (hide && isDone(g)) { hide = false; try { localStorage.setItem(KEY, '0'); } catch (e) {} }
       apply();
     }
     g.step.scrollIntoView({ behavior: 'smooth', block: 'center' });
     g.step.classList.add('flash'); setTimeout(function () { g.step.classList.remove('flash'); }, 1600);
   }
-  var shown = [];
-  function fillList() {
-    lres.innerHTML = '';
-    var q = lsearch.value.trim().toLowerCase();
-    var t = document.createElement('div'); t.className = 'sec-title';
-    if (!q) {
-      shown = groups.filter(function (g) { return g.starred && !g.step.classList.contains('done'); });
-      t.textContent = shown.length ? 'Starred steps not checked yet (' + shown.length + ')' : 'All starred steps checked 🎉';
-    } else {
-      var words = q.split(/\s+/);
-      var hits = groups.filter(function (g) { return words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
-      var score = function (g) {
-        var h = (g.num + ' ' + g.title).toLowerCase();
-        return (h.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return h.indexOf(w) !== -1; }).length * 10 + (g.starred ? 1 : 0);
-      };
-      hits.forEach(function (g, i) { g.sc = score(g); g.ix = i; });
-      hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
-      shown = hits.slice(0, 60);
-      t.textContent = hits.length ? 'All steps matching "' + lsearch.value.trim() + '" (' + hits.length + ')' : 'No steps match "' + lsearch.value.trim() + '"';
+
+  // A bottom-bar button with a switch + a list popup: tap the switch to toggle, tap the rest to open the list.
+  // Empty search box = the steps in `todo` not checked yet; typing searches all steps (titles and commands).
+  var lists = [];
+  function makeListButton(opt) {
+    var wrap = document.createElement('div'); wrap.className = 'sec-wrap';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'fb-btn fb-toggle'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+    var menu = document.createElement('nav'); menu.className = 'sec-menu'; menu.hidden = true;
+    var search = document.createElement('input');
+    search.type = 'search'; search.className = 'list-search';
+    search.placeholder = 'Search all steps (e.g. guest, ftp, 3.8)';
+    search.setAttribute('aria-label', 'Search all steps');
+    var res = document.createElement('div');
+    menu.appendChild(search); menu.appendChild(res);
+    var shown = [];
+    function fill() {
+      res.innerHTML = '';
+      var q = search.value.trim().toLowerCase();
+      var t = document.createElement('div'); t.className = 'sec-title';
+      if (!q) {
+        shown = groups.filter(function (g) { return opt.todo(g) && !isDone(g); });
+        t.textContent = shown.length ? opt.todoTitle + ' (' + shown.length + ')' : opt.allDone;
+      } else {
+        var words = q.split(/\s+/);
+        var hits = groups.filter(function (g) { return words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
+        hits.forEach(function (g, i) {
+          var h = (g.num + ' ' + g.title).toLowerCase();
+          g.sc = (h.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return h.indexOf(w) !== -1; }).length * 10 + (g.starred ? 1 : 0);
+          g.ix = i;
+        });
+        hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
+        shown = hits.slice(0, 60);
+        t.textContent = hits.length ? 'All steps matching "' + search.value.trim() + '" (' + hits.length + ')' : 'No steps match "' + search.value.trim() + '"';
+      }
+      res.appendChild(t);
+      shown.forEach(function (g) {
+        var a = document.createElement('a');
+        a.href = '#' + (g.step.id || '');
+        a.textContent = (isDone(g) ? '✓ ' : '') + (g.num ? g.num + '  ' : '') + (g.starred ? '⭐ ' : '') + g.title;
+        if (isDone(g)) a.className = 'is-done';
+        a.addEventListener('click', function (e) { e.preventDefault(); jump(g); });
+        res.appendChild(a);
+      });
     }
-    lres.appendChild(t);
-    shown.forEach(function (g) {
-      var a = document.createElement('a');
-      a.href = '#' + (g.step.id || '');
-      a.textContent = (g.step.classList.contains('done') ? '✓ ' : '') + (g.num ? g.num + '  ' : '') + (q && g.starred ? '⭐ ' : '') + g.title;
-      if (g.step.classList.contains('done')) a.className = 'is-done';
-      a.addEventListener('click', function (e) { e.preventDefault(); jump(g); });
-      lres.appendChild(a);
+    var L = {
+      btn: b,
+      close: function () { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); },
+      refresh: function () { if (!menu.hidden) fill(); }
+    };
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target.closest && e.target.closest('.sw')) { opt.toggle(); apply(); return; }
+      if (menu.hidden) {
+        lists.forEach(function (o) { if (o !== L) o.close(); });
+        search.value = ''; fill(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
+        setTimeout(function () { search.focus(); }, 0);
+      } else L.close();
     });
+    search.addEventListener('input', fill);
+    search.addEventListener('keydown', function (e) { if (e.key === 'Enter' && shown.length) { e.preventDefault(); jump(shown[0]); } });
+    document.addEventListener('click', function (e) { if (!menu.hidden && !wrap.contains(e.target)) L.close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') L.close(); });
+    wrap.appendChild(menu); wrap.appendChild(b);
+    L.wrap = wrap;
+    lists.push(L);
+    return L;
   }
-  lsearch.addEventListener('input', fillList);
-  lsearch.addEventListener('keydown', function (e) { if (e.key === 'Enter' && shown.length) { e.preventDefault(); jump(shown[0]); } });
-  function closeList() { lmenu.hidden = true; sbtn.setAttribute('aria-expanded', 'false'); }
-  document.addEventListener('click', function (e) { if (!lmenu.hidden && !lwrap.contains(e.target)) closeList(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
-  lwrap.appendChild(lmenu); lwrap.appendChild(sbtn);
+
+  var starList = makeListButton({
+    todo: function (g) { return g.starred; },
+    todoTitle: 'Starred steps not checked yet', allDone: 'All starred steps checked 🎉',
+    toggle: function () { starOnly = !starOnly; try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (e) {} }
+  });
+  var doneList = makeListButton({
+    todo: function () { return true; },
+    todoTitle: 'Steps not checked yet', allDone: 'All steps checked 🎉',
+    toggle: function () { hide = !hide; try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (e) {} }
+  });
 
   function apply() {
     groups.forEach(function (g) {
-      var off = (hide && g.step.classList.contains('done')) || (starOnly && !g.starred);
+      var off = (hide && isDone(g)) || (starOnly && !g.starred);
       g.step.hidden = off;
       g.parts.forEach(function (p) { p.hidden = off; });
     });
-    var n = steps.filter(function (s) { return s.classList.contains('done'); }).length;
-    btn.innerHTML = '<span class="sw" aria-hidden="true"></span> Hide done' + (hide && n ? ' (' + n + ')' : '');
-    btn.classList.toggle('on', hide);
-    btn.setAttribute('role', 'switch');
-    btn.setAttribute('aria-checked', hide ? 'true' : 'false');
-    btn.title = hide ? 'ON: completed steps are hidden. Click to show them.' : 'OFF: click to hide completed steps.';
-    var starDone = groups.filter(function (g) { return g.starred && g.step.classList.contains('done'); }).length;
-    sbtn.innerHTML = '<span class="sw" title="Turn Scored only on/off"></span> \u2B50 Scored only ' + starDone + '/' + nStar + ' \u25BE';
-    sbtn.setAttribute('aria-haspopup', 'true');
-    if (!lmenu.hidden) fillList();
-    sbtn.classList.toggle('on', starOnly);
-    sbtn.title = 'Switch: show only starred steps (' + (starOnly ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (nStar - starDone) + ' starred steps not checked yet.';
+    var nDone = groups.filter(isDone).length;
+    var starDone = groups.filter(function (g) { return g.starred && isDone(g); }).length;
+    var sb = starList.btn, db = doneList.btn;
+    sb.innerHTML = '<span class="sw" title="Turn Scored only on/off"></span> ⭐ Scored only ' + starDone + '/' + nStar + ' ▾';
+    sb.classList.toggle('on', starOnly);
+    sb.title = 'Switch: show only starred steps (' + (starOnly ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (nStar - starDone) + ' starred steps not checked yet, and search all steps.';
+    db.innerHTML = '<span class="sw" title="Turn Hide done on/off"></span> Hide done ' + nDone + '/' + groups.length + ' ▾';
+    db.classList.toggle('on', hide);
+    db.title = 'Switch: hide checked steps (' + (hide ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (groups.length - nDone) + ' steps not checked yet, and search all steps.';
+    lists.forEach(function (L) { L.refresh(); });
   }
-  btn.addEventListener('click', function () {
-    hide = !hide;
-    try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (e) {}
-    apply();
-  });
   document.addEventListener('change', function (e) {
     if (e.target.classList && e.target.classList.contains('step-cb')) setTimeout(apply, 0);
   });
   var reset = bar.querySelector('.fb-reset');
   if (reset) reset.addEventListener('click', function () { setTimeout(apply, 0); });
-  bar.insertBefore(lwrap, reset || bar.querySelector('.totop'));
-  bar.insertBefore(btn, reset || bar.querySelector('.totop'));
+  bar.insertBefore(starList.wrap, reset || bar.querySelector('.totop'));
+  bar.insertBefore(doneList.wrap, reset || bar.querySelector('.totop'));
   apply();
 });
 
