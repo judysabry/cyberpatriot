@@ -1146,15 +1146,22 @@ Get-SmbShare | Select-Object Name, Path, Description
 
 - **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk (you don't need to type it). Ignore `ADMIN$`, `C$`, `IPC$`.
 
-**Who has access**
+**Who has access: share**
 
 ```powershell
 Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -AutoSize
+```
+
+- **Share permissions** = who may connect over the network (Read / Change / Full). A user needs share **and** folder access; the **stricter** one wins.
+- Look for **Everyone** (especially **Full**), **Guests**, or users the README doesn't mention.
+
+**Who has access: folder**
+
+```powershell
 (Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
 ```
 
-- **First table = share permissions** (who may connect over the network: Read / Change / Full). **Second table = folder (NTFS) permissions** (who may read or write the files). A user needs **both**, and the **stricter** one wins.
-- Look for **Everyone**, **Guests**, or users the README doesn't mention, then fix them in **Grant access**.
+- **Folder (NTFS) permissions** = who may read or write the files. It finds the share's folder by itself, so you only type the share name.
 
 **Check it works**
 
@@ -1183,16 +1190,29 @@ Get-LocalGroupMember -Group '<group>'
 
 - Copy a **Name** from here into the **user or group** box in **Grant access** (e.g. a README group like `Sales`, or a username). If `Get-LocalGroupMember` errors, use `net localgroup '<group>'`.
 
-**Grant access**
+**1. Grant share access**
 
 ```powershell
-Get-SmbShareAccess -Name '<share name>'
-Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
 Grant-SmbShareAccess -Name '<share name>' -AccountName '<user or group>' -AccessRight Change -Force
-(Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
 
-- The last line finds the share's folder by itself and shows its **folder (NTFS) permissions**, so you only type the **share name**.
+- **Do this first**, before removing Everyone, so the share keeps working. **Change** = read and write; use `Read` for read-only. Don't know who? Use `Authenticated Users` (anyone who logs in), or a user/group from the README (**List users & groups**).
+
+**2. Remove Everyone from the share**
+
+```powershell
+Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
+```
+
+- Then check with **Who has access: share**. ⚠️ Never remove the share itself if the README requires it.
+
+**3. Grant folder access**
+
+```powershell
+icacls (Get-SmbShare -Name '<share name>').Path /grant '<user or group>:(OI)(CI)M'
+```
+
+- Only needed if **Who has access: folder** doesn't already let them write. `M` = modify (read and write); use `RX` for read-only. `(OI)(CI)` = also applies to files and subfolders.
 
 **Harden**
 
