@@ -441,9 +441,7 @@ document.addEventListener('DOMContentLoaded', function () {
     search.type = 'search'; search.className = 'list-search';
     search.placeholder = opt.placeholder;
     search.setAttribute('aria-label', opt.heading);
-    var LKEY = 'listhide:' + opt.id + ':' + location.pathname;
-    var hideDoneHere = false;
-    try { hideDoneHere = localStorage.getItem(LKEY) === '1'; } catch (e) {}
+    var hideDoneHere = false; // always starts OFF each time the list opens
     var hd = document.createElement('button');
     hd.type = 'button'; hd.className = 'fb-toggle list-hide';
     function paintHd() {
@@ -456,7 +454,6 @@ document.addEventListener('DOMContentLoaded', function () {
     hd.addEventListener('click', function (e) {
       e.stopPropagation();
       hideDoneHere = !hideDoneHere;
-      try { localStorage.setItem(LKEY, hideDoneHere ? '1' : '0'); } catch (err) {}
       paintHd(); fill(); search.focus();
     });
     var row = document.createElement('div'); row.className = 'list-row';
@@ -511,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (e.target.closest && e.target.closest('.sw')) { opt.toggle(); apply(); return; }
       if (menu.hidden) {
         lists.forEach(function (o) { if (o !== L) o.close(); });
-        search.value = ''; fill(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
+        search.value = ''; hideDoneHere = false; paintHd(); fill(); menu.hidden = false; b.setAttribute('aria-expanded', 'true');
         setTimeout(function () { search.focus(); }, 0);
       } else L.close();
     });
