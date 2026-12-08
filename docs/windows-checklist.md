@@ -1579,6 +1579,7 @@ Get-SmbShare | Select-Object Name, Path, Description
 ```
 
 - Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+- ⚠️ **Never remove `ADMIN$`, `C$` or `IPC$`.** They're Windows' built-in shares: removing them isn't scored, Windows blocks it (*"The request is not supported"*), and they come back after a restart anyway.
 
 **By share name**
 
