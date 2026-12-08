@@ -1647,12 +1647,31 @@ Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
 
 </div>
 
-☐ **9.3** **Check who can access a required share, and remove Everyone.**
+☐ **9.3** **Check who can access a required share, and remove Everyone.** Grant the right users **first**, so the share keeps working. More options (folder permissions, groups): 7.2.
+
+<div class="tabs" markdown="1">
+
+**Who has access**
 
 ```powershell
-Get-SmbShareAccess -Name '<share name>'
+Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -AutoSize
+```
+
+**1. Grant access**
+
+```powershell
+Grant-SmbShareAccess -Name '<share name>' -AccountName 'Authenticated Users' -AccessRight Change -Force
+```
+
+- Anyone who logs in can read and write. If the README names users or a group, put that name instead of `Authenticated Users`.
+
+**2. Remove Everyone**
+
+```powershell
 Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
 ```
+
+</div>
 
 ☐ **9.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
 
