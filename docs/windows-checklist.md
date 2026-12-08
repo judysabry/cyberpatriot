@@ -1549,10 +1549,22 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 
 ☐ **10.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
 
+<div class="tabs" markdown="1">
+
+**1. Find the Id**
+
 ```powershell
 winget list --name <app name>
+```
+
+**2. Uninstall**
+
+```powershell
 winget uninstall --id "<Id>" --source winget
 ```
+
+</div>
+
 *Id cut off with `…`? Maximize the PowerShell window and run it again. Ids like `ARP\Machine\X64\{…}` still work for **uninstall** (keep the quotes). If the program isn't listed or winget hangs, use step 10.4.*
 
 ☐ **10.4** ⭐ **Uninstall a program from the registry list** (works without winget). Find it, run its uninstaller, then confirm it's gone. ⚠️ Check the README first (e.g. Python may be required).
