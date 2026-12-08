@@ -208,8 +208,6 @@ html[data-theme=dark] .fw-desc{color:#9198a1}
 .fw-picker .svc-item input{margin-top:3px}
 
 /* "Helper" tag on lookup steps, shown only while Scored only + Helpers are on */
-.helper-tag { display: none; margin-left: .5em; padding: .05em .45em; border-radius: .6em; font-size: .75em; font-weight: 600; vertical-align: middle; background: rgba(120,140,170,.18); color: inherit; opacity: .85; white-space: nowrap; }
-.show-helper-tags .helper-tag { display: inline-block; }
 .fb-toggle[hidden]{display:none}
 
 /* "Last ✓" button: briefly highlight the step it jumps to */

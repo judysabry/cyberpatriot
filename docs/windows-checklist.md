@@ -467,7 +467,6 @@ Start-Process ms-settings:windowsupdate
 ## 3. Users & Groups
 
 ☐ **3.1** **List all local users** (compare with the README).
-{: .no-helper}
 
 ```powershell
 Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword
@@ -538,7 +537,6 @@ Disable-LocalUser -Name 'Administrator'
 ```
 
 ☐ **3.7** **List administrators** (compare with the README's admin list).
-{: .no-helper}
 
 ```powershell
 Get-LocalGroupMember -Group 'Administrators'
@@ -889,7 +887,6 @@ bcdedit /set nx OptOut
 ## 5. Passwords (after the policy, so new passwords follow it)
 
 ☐ **5.1** **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
-{: .no-helper}
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
@@ -997,7 +994,6 @@ Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $f
 ```
 
 ☐ **6.3** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
-{: .no-helper}
 
 Fast way: reads the exclusions straight from the registry *(no typing needed)*. Lines marked **(policy)** come from Group Policy.
 
@@ -1251,6 +1247,14 @@ Get-LocalGroupMember 'Remote Desktop Users'
 
 <div class="tabs" markdown="1">
 
+**List FTP sites**
+
+```powershell
+Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize
+```
+
+- The FTP site is the one with **ftp** in Bindings. Its **Name** is the `<FTP site>` box in the Harden tabs (keep the single quotes; names have spaces).
+
 **Not required: disable**
 
 ```powershell
@@ -1263,7 +1267,6 @@ Stop-Service ftpsvc -Force; Set-Service ftpsvc -StartupType Disabled
 Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc
 Enable-NetFirewallRule -DisplayGroup 'FTP Server' -EA 0
 Test-NetConnection localhost -Port 21
-Import-Module WebAdministration; Get-ChildItem IIS:\Sites | Format-Table Name, State, Bindings
 ```
 
 **Harden (IIS FTP)**
@@ -1296,6 +1299,14 @@ icacls $root /remove:g Everyone
 ☐ **7.5** ⭐ **Web server (IIS / Apache).** Disable it if it isn't required ("World Wide Web Publishing service stopped and disabled" scored in CP-18 Round 2). If it's required, hide version info and turn off directory listing.
 
 <div class="tabs" markdown="1">
+
+**List websites**
+
+```powershell
+Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize
+```
+
+- Its **Name** (usually `Default Web Site`) is the `<site>` box in **Harden IIS** (keep the single quotes). No output or an error = IIS isn't installed.
 
 **Not required: disable**
 
@@ -1383,7 +1394,6 @@ Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 ## 8. Services & Features
 
 ☐ **8.1** **Search for a service by keyword**, with its **description**. Pick a tab: **Name or description** searches the service name, display name, **and** description (e.g. `ftp`, `telnet`, `smb`, `sharing`, `lanman`); **+ EXE path** also searches where the service's program lives, to find hidden or backdoor services (e.g. keyword `Users` or `Temp` finds a service whose EXE runs from a user or temp folder).
-{: .no-helper}
 
 <div class="tabs" markdown="1">
 
@@ -1553,7 +1563,6 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 ## 9. Shares & Remote Access
 
 ☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
-{: .no-helper}
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path, Description
@@ -1633,7 +1642,6 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, Se
 ## 10. Software & App Updates (remove bad apps first, then update the rest)
 
 ☐ **10.1** **List all installed programs.** The **winget** tab shows the **Id** to use with `winget upgrade/uninstall --id`. The **registry** tab also finds programs hidden from Control Panel and winget.
-{: .no-helper}
 
 <div class="tabs" markdown="1">
 
@@ -2134,27 +2142,33 @@ Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get
 
 ☐ **11.11** ⭐ **Remove a backdoor: stop it and delete its file.** (Netcat backdoor removal scored in the CP-19 Middle School Introductory Round) ⚠️ Answer the forensics questions first.
 
-Step 1: type the backdoor's PID (the **PID** column in 11.10) *(fill in the box)*.
+Step 1: find the backdoor's **PID** (listening programs outside System32 and Program Files) *(no typing needed)*. More ways to look: 11.10.
+
+```powershell
+Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -AutoSize -Wrap
+```
+
+Step 2: type the backdoor's PID from Step 1 *(fill in the box)*.
 
 ```powershell
 $procId = <PID>
 ```
 
-Step 2: stop it and delete its file *(no typing needed)*. It never deletes real Windows programs such as `powershell.exe`.
+Step 3: stop it and delete its file *(no typing needed)*. It never deletes real Windows programs such as `powershell.exe`.
 
 ```powershell
 $exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { Start-Sleep 1; Remove-Item $exe -Force; "Deleted $exe" }
 ```
 
-*Permission denied in Step 2, or it keeps coming back? Use the tabs in [12.5](#step-12-5).*
+*Permission denied in Step 3, or it keeps coming back? Use the tabs in [12.5](#step-12-5).*
 
-Step 3: wait a minute, then check it's gone *(no typing needed)*. **False** = done; check the scoring report.
+Step 4: wait a minute, then check it's gone *(no typing needed)*. **False** = done; check the scoring report.
 
 ```powershell
 "Back again: $([bool](Get-Process | Where-Object { $_.Path -eq $exe }))"
 ```
 
-*Says **True**? Something restarts it: run **Find what starts it** in 11.10, then delete the task ([11.9](#step-11-9)) or Run entry ([11.6](#step-11-6)), and repeat Step 2.*
+*Says **True**? Something restarts it: run **Find what starts it** in 11.10, then delete the task ([11.9](#step-11-9)) or Run entry ([11.6](#step-11-6)), and repeat Step 3.*
 
 ☐ **11.12** **Remove blocks on admin tools** (Task Manager, CMD, Registry Editor, Control Panel).
 
