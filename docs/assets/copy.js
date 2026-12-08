@@ -413,17 +413,18 @@ document.addEventListener('DOMContentLoaded', function () {
   var nStar = groups.filter(function (g) { return g.starred; }).length;
   var sbtn = document.createElement('button');
   sbtn.type = 'button'; sbtn.className = 'fb-btn fb-toggle';
-  sbtn.addEventListener('click', function () {
-    starOnly = !starOnly;
-    try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (e) {}
-    apply();
+  sbtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (e.target.closest && e.target.closest('.sw')) {
+      starOnly = !starOnly;
+      try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (err) {}
+      apply();
+    } else if (lmenu.hidden) { fillList(); lmenu.hidden = false; sbtn.setAttribute('aria-expanded', 'true'); }
+    else closeList();
   });
 
   // "2/42 ▾" button next to Scored only: list the starred steps not checked yet, click one to jump to it
   var lwrap = document.createElement('div'); lwrap.className = 'sec-wrap';
-  var lbtn = document.createElement('button');
-  lbtn.type = 'button'; lbtn.className = 'fb-btn fb-starlist';
-  lbtn.setAttribute('aria-haspopup', 'true'); lbtn.setAttribute('aria-expanded', 'false');
   var lmenu = document.createElement('nav'); lmenu.className = 'sec-menu'; lmenu.hidden = true;
   function stepTitle(st) {
     var bs = Array.prototype.filter.call(st.querySelectorAll('strong'), function (x) { return !/^\s*\d+(\.\d+)*\s*$/.test(x.textContent); });
@@ -449,14 +450,10 @@ document.addEventListener('DOMContentLoaded', function () {
       lmenu.appendChild(a);
     });
   }
-  function closeList() { lmenu.hidden = true; lbtn.setAttribute('aria-expanded', 'false'); }
-  lbtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (lmenu.hidden) { fillList(); lmenu.hidden = false; lbtn.setAttribute('aria-expanded', 'true'); } else closeList();
-  });
+  function closeList() { lmenu.hidden = true; sbtn.setAttribute('aria-expanded', 'false'); }
   document.addEventListener('click', function (e) { if (!lmenu.hidden && !lwrap.contains(e.target)) closeList(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
-  lwrap.appendChild(lmenu); lwrap.appendChild(lbtn);
+  lwrap.appendChild(lmenu); lwrap.appendChild(sbtn);
 
   function apply() {
     groups.forEach(function (g) {
@@ -471,14 +468,11 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.setAttribute('aria-checked', hide ? 'true' : 'false');
     btn.title = hide ? 'ON: completed steps are hidden. Click to show them.' : 'OFF: click to hide completed steps.';
     var starDone = groups.filter(function (g) { return g.starred && g.step.classList.contains('done'); }).length;
-    sbtn.innerHTML = '<span class="sw" aria-hidden="true"></span> \u2B50 Scored only';
-    lbtn.textContent = starDone + '/' + nStar + ' \u25BE';
-    lbtn.title = 'Show the ' + (nStar - starDone) + ' starred steps not checked yet';
+    sbtn.innerHTML = '<span class="sw" title="Turn Scored only on/off"></span> \u2B50 Scored only ' + starDone + '/' + nStar + ' \u25BE';
+    sbtn.setAttribute('aria-haspopup', 'true');
     if (!lmenu.hidden) fillList();
     sbtn.classList.toggle('on', starOnly);
-    sbtn.setAttribute('role', 'switch');
-    sbtn.setAttribute('aria-checked', starOnly ? 'true' : 'false');
-    sbtn.title = starOnly ? 'ON: showing only steps that scored points in past practice/official keys. Click to show all.' : 'OFF: click to show only steps that scored points in past practice/official keys.';
+    sbtn.title = 'Switch: show only starred steps (' + (starOnly ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (nStar - starDone) + ' starred steps not checked yet.';
   }
   btn.addEventListener('click', function () {
     hide = !hide;
@@ -490,8 +484,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   var reset = bar.querySelector('.fb-reset');
   if (reset) reset.addEventListener('click', function () { setTimeout(apply, 0); });
-  bar.insertBefore(sbtn, reset || bar.querySelector('.totop'));
-  if (nStar) bar.insertBefore(lwrap, reset || bar.querySelector('.totop'));
+  bar.insertBefore(lwrap, reset || bar.querySelector('.totop'));
   bar.insertBefore(btn, reset || bar.querySelector('.totop'));
   apply();
 });

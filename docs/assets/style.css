@@ -214,3 +214,4 @@ html[data-theme=dark] .fw-desc{color:#9198a1}
 .fb-last[disabled]{opacity:.5;cursor:default}
 @keyframes flashstep{0%{background:rgba(255,212,59,.55)}100%{background:transparent}}
 .flash-step{animation:flashstep 1.8s ease-out}
+.fb-toggle .sw::before{content:'';position:absolute;inset:-9px -8px}
