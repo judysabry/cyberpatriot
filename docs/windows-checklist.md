@@ -1325,16 +1325,30 @@ Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChanne
 - No anonymous login
 - Require TLS: only if a certificate is assigned to the FTP site, otherwise logins break
 
-**FTP folder permissions**
+**FTP: who has access**
 
 ```powershell
-Import-Module WebAdministration
-$root = (Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath).Replace('%SystemDrive%', $env:SystemDrive)
-(Get-Acl -LiteralPath $root).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
-icacls $root /remove:g Everyone
+Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
 ```
 
-- Scored in the official CP-XV Windows 10 Training key ("Set permissions for the FTP directory"): the FTP folder shouldn't give **Everyone** (or anonymous users) write access. Grant only the README's FTP users.
+- The FTP folder's permissions (who can read or write the files). Scored in the official CP-XV Windows 10 Training key ("Set permissions for the FTP directory"): the FTP folder shouldn't give **Everyone** (or anonymous users) write access. Grant only the README's FTP users.
+
+**FTP: 1. Grant access**
+
+```powershell
+Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath))) /grant '<user or group>:(OI)(CI)M'
+```
+
+- **Do this first**, before removing Everyone. `M` = read and write; use `RX` for read-only. Names: **List users & groups** in 7.2.
+
+**FTP: 2. Remove access**
+
+```powershell
+Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath))) /remove:g '<account to remove>'
+```
+
+- Usually `Everyone`. Copy the name from **FTP: who has access**, then check again there.
+- Who may **log in** to FTP is a separate list: IIS Manager → the FTP site → **FTP Authorization Rules** (remove "All Users" / anonymous Write if the README doesn't need it).
 
 </div>
 
