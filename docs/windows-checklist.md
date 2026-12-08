@@ -1364,7 +1364,31 @@ Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariabl
 Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize
 ```
 
-- Its **Name** (usually `Default Web Site`) is the `<site>` box in **Harden IIS** (keep the single quotes). No output or an error = IIS isn't installed.
+- Its **Name** (usually `Default Web Site`) is the `<site>` box in **Website: who has access**
+
+```powershell
+Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+```
+
+- The website folder's permissions (usually `C:\inetpub\wwwroot`). Visitors only **read** pages, so **Everyone** or **Users** with **Modify / Write / FullControl** is a problem (scored in the Lakeside practice image).
+
+**Website: 1. Grant access**
+
+```powershell
+Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<site>' -Name physicalPath))) /grant '<user or group>:(OI)(CI)M'
+```
+
+- Only if the README says someone must edit the website. `M` = read and write; `RX` = read-only. The web server itself doesn't need this.
+
+**Website: 2. Remove access**
+
+```powershell
+Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<site>' -Name physicalPath))) /remove:g '<account to remove>'
+```
+
+- Usually `Everyone`. Copy the name from **Website: who has access**, then check again there and check the site still works (**Check it works**).
+
+**Harden IIS** (keep the single quotes). No output or an error = IIS isn't installed.
 
 **Real folder path**
 
