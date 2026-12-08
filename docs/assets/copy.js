@@ -414,7 +414,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // "Helpers": while Scored only is on, also show the lookup steps (List / Find / Check ...) you need before a scored fix
   var HELP_RE = /^(List|Find|Check|Search|Inspect|Look|Save|Show)\b/;
   groups.forEach(function (g) {
-    g.helper = !g.starred && HELP_RE.test(g.step.textContent.replace(/^[^A-Za-z]+/, ''));
+    g.helper = !g.starred && !g.step.classList.contains('no-helper') && HELP_RE.test(g.step.textContent.replace(/^[^A-Za-z]+/, ''));
     if (g.helper) {
       var tag = document.createElement('span');
       tag.className = 'helper-tag'; tag.textContent = '\uD83D\uDD0E Helper';

@@ -467,16 +467,37 @@ Start-Process ms-settings:windowsupdate
 ## 3. Users & Groups
 
 ☐ **3.1** **List all local users** (compare with the README).
+{: .no-helper}
 
 ```powershell
 Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword
 ```
 
-☐ **3.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (next step).
+☐ **3.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (last tab).
+
+<div class="tabs" markdown="1">
+
+**List users**
+
+```powershell
+Get-LocalUser | Format-Table Name, Enabled, Description
+```
+
+- Compare with the README's authorized users.
+
+**Delete**
 
 ```powershell
 Remove-LocalUser -Name '<user>'
 ```
+
+**Disable instead**
+
+```powershell
+Disable-LocalUser -Name '<user>'
+```
+
+</div>
 
 ☐ **3.3** **Disable a user** (safer than deleting).
 
@@ -486,9 +507,23 @@ Disable-LocalUser -Name '<user>'
 
 ☐ **3.4** ⭐ **Create a user the README lists but is missing.** It asks for a password.
 
+<div class="tabs" markdown="1">
+
+**List users**
+
+```powershell
+Get-LocalUser | Format-Table Name, Enabled, Description
+```
+
+- Compare with the README's authorized users.
+
+**Create**
+
 ```powershell
 New-LocalUser -Name '<user>' -Password (Read-Host -AsSecureString 'Password')
 ```
+
+</div>
 
 ☐ **3.5** ⭐ **Disable the Guest account.**
 
@@ -503,6 +538,7 @@ Disable-LocalUser -Name 'Administrator'
 ```
 
 ☐ **3.7** **List administrators** (compare with the README's admin list).
+{: .no-helper}
 
 ```powershell
 Get-LocalGroupMember -Group 'Administrators'
@@ -510,9 +546,23 @@ Get-LocalGroupMember -Group 'Administrators'
 
 ☐ **3.8** ⭐ **Remove admin rights from a user who shouldn't have them.**
 
+<div class="tabs" markdown="1">
+
+**List admins**
+
+```powershell
+Get-LocalGroupMember -Group 'Administrators'
+```
+
+- Compare with the README's admin list.
+
+**Remove admin**
+
 ```powershell
 Remove-LocalGroupMember -Group 'Administrators' -Member '<user>'
 ```
+
+</div>
 
 ☐ **3.9** **Give admin rights to a README admin who lacks them.**
 
@@ -839,6 +889,7 @@ bcdedit /set nx OptOut
 ## 5. Passwords (after the policy, so new passwords follow it)
 
 ☐ **5.1** **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
+{: .no-helper}
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
@@ -856,6 +907,14 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 ☐ **5.2** ⭐ **Set a strong password for a user** (everyone except yourself). Click **🔑 Password** (top bar) to copy a policy-safe password, run the command, and **paste it at the prompt** (don't type it into the command). **Write it down.**
 
 <div class="tabs" markdown="1">
+
+**Who needs it**
+
+```powershell
+Get-LocalUser | Where-Object Enabled | Format-Table Name, PasswordRequired, PasswordLastSet, PasswordExpires
+```
+
+- Reset everyone except yourself anyway (Windows can't show if a password is weak or blank). Full problem list: 5.1.
 
 **net user (recommended)**
 
@@ -938,6 +997,7 @@ Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $f
 ```
 
 ☐ **6.3** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
+{: .no-helper}
 
 Fast way: reads the exclusions straight from the registry *(no typing needed)*. Lines marked **(policy)** come from Group Policy.
 
@@ -951,18 +1011,55 @@ Slow way (can take a minute or more, especially when Defender is off or still st
 
 ☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ **Never remove exclusions for the scoring engine:** `C:\CyberPatriot` (competition) or `C:\aeacus` (practice images). Removing them can let Defender block scoring. *(Do before 6.9 Tamper Protection.)*
 
+<div class="tabs" markdown="1">
+
+**List exclusions**
+
+```powershell
+$found=0; foreach($b in 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Exclusions','HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions'){ foreach($t in 'Paths','Extensions','Processes'){ $k=Get-Item "$b\$t" -EA 0; if($k){ foreach($v in $k.Property){ $found++; "$t : $v" + $(if($b -like '*Policies*'){' (policy)'}) } } } }; if(!$found){'No exclusions found'}
+```
+
+- **(policy)** lines come back after removing; see the note in 6.3.
+
+**Remove folder**
+
 ```powershell
 Remove-MpPreference -ExclusionPath '<path>'
+```
+
+**Remove file type**
+
+```powershell
 Remove-MpPreference -ExclusionExtension '<extension>'
+```
+
+**Remove program**
+
+```powershell
 Remove-MpPreference -ExclusionProcess '<program.exe>'
 ```
 
+</div>
+
 ☐ **6.5** ⭐ **Server only: install Defender if it's missing** (scored in CP17 Server 2022: "Defender Antivirus Service has been installed"). Restart afterwards.
+
+<div class="tabs" markdown="1">
+
+**Check**
 
 ```powershell
 Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+```
+
+- **Installed** = nothing to do. **Available** = missing: use **Install**.
+
+**Install**
+
+```powershell
 Install-WindowsFeature -Name Windows-Defender
 ```
+
+</div>
 
 ☐ **6.6** **Update signatures and run a quick scan.**
 
@@ -1286,6 +1383,7 @@ Stop-Service WinRM -Force; Set-Service WinRM -StartupType Disabled
 ## 8. Services & Features
 
 ☐ **8.1** **Search for a service by keyword**, with its **description**. Pick a tab: **Name or description** searches the service name, display name, **and** description (e.g. `ftp`, `telnet`, `smb`, `sharing`, `lanman`); **+ EXE path** also searches where the service's program lives, to find hidden or backdoor services (e.g. keyword `Users` or `Temp` finds a service whose EXE runs from a user or temp folder).
+{: .no-helper}
 
 <div class="tabs" markdown="1">
 
@@ -1317,6 +1415,14 @@ foreach ($s in $svc) { if (Get-Service $s -EA 0) { Stop-Service $s -Force -EA 0;
 ☐ **8.3** ⭐ **Stop and disable one service.** (Service Auditing: 2 items in the CP-XVI Middle School State Round, Server 2022) ⚠️ Check the README first: never disable a required service. Pick the tab that matches what you know.
 
 <div class="tabs" markdown="1">
+
+**Find service**
+
+```powershell
+Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<keyword>*' -or $_.DisplayName -like '*<keyword>*' -or $_.Description -like '*<keyword>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
+```
+
+- Type a word like `ftp` or `telnet`. The **Name** column is the service name for the next tab.
 
 **Service name**
 
@@ -1447,14 +1553,23 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 ## 9. Shares & Remote Access
 
 ☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+{: .no-helper}
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path, Description
 ```
 
-☐ **9.2** ⭐ **Remove an unauthorized share.** Pick a tab: use the share's **Name** (hidden shares end in **`$`**, so include it and keep the single quotes, e.g. `'secret$'`), or the folder **Path** from 9.1.
+☐ **9.2** ⭐ **Remove an unauthorized share.** Pick a tab: use the share's **Name** (hidden shares end in **`$`**, so include it and keep the single quotes, e.g. `'secret$'`), or the folder **Path** from the first tab.
 
 <div class="tabs" markdown="1">
+
+**List shares**
+
+```powershell
+Get-SmbShare | Select-Object Name, Path, Description
+```
+
+- Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
 
 **By share name**
 
@@ -1518,6 +1633,7 @@ Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, Se
 ## 10. Software & App Updates (remove bad apps first, then update the rest)
 
 ☐ **10.1** **List all installed programs.** The **winget** tab shows the **Id** to use with `winget upgrade/uninstall --id`. The **registry** tab also finds programs hidden from Control Panel and winget.
+{: .no-helper}
 
 <div class="tabs" markdown="1">
 
@@ -2071,11 +2187,25 @@ DISM /Online /Cleanup-Image /RestoreHealth
 
 ## 12. Files
 
-☐ **12.1** ⭐ **Find prohibited media** (delete after forensics, if the README prohibits it).
+☐ **12.1** ⭐ **Find and delete prohibited media** (delete after forensics, if the README prohibits it).
+
+<div class="tabs" markdown="1">
+
+**Find**
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.flac,*.aac,*.m4a,*.ogg,*.wma,*.avi,*.mov,*.mkv,*.wmv | Select-Object FullName, Length
 ```
+
+**Delete**
+
+```powershell
+Remove-Item '<path>' -Force
+```
+
+- Paste a full path from **Find**. Permission denied, or it's a running program? Use the tabs in [12.5](#step-12-5).
+
+</div>
 
 ☐ **12.2** **Delete a file.**
 
@@ -2093,10 +2223,25 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.
 
 ☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
 
+<div class="tabs" markdown="1">
+
+**Find**
+
 ```powershell
 cmd /c dir /s /b /a-d C:\Users C:\ProgramData "C:\Program Files" "C:\Program Files (x86)" 2>$null | Select-String -Pattern 'brutus|metasploit|shellshock|exploit|nmap|wireshark|cain|hashcat|hydra|ophcrack|mimikatz|netcat|keylog|ripper|crack'
 ```
-*Fast: it lists names only, then filters. Each result is a full path to check.*
+
+- Fast: it lists names only, then filters. Each result is a full path to check.
+
+**Delete**
+
+```powershell
+Remove-Item '<path>' -Force
+```
+
+- Paste a full path from **Find**. Permission denied, or it's a running program? Use the tabs in [12.5](#step-12-5).
+
+</div>
 
 ☐ **12.5** ⭐ **Find hacking tools and scripts** (netcat, Tini, mimikatz, psexec). ("Removed Tini backdoor" scored in CP-18 Round 2; Tini listens on TCP **7777**)
 
