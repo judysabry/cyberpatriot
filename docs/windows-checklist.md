@@ -939,9 +939,15 @@ Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $f
 
 ☐ **6.3** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
 
+Fast way: reads the exclusions straight from the registry *(no typing needed)*. Lines marked **(policy)** come from Group Policy.
+
 ```powershell
-Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess
+$found=0; foreach($b in 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Exclusions','HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions'){ foreach($t in 'Paths','Extensions','Processes'){ $k=Get-Item "$b\$t" -EA 0; if($k){ foreach($v in $k.Property){ $found++; "$t : $v" + $(if($b -like '*Policies*'){' (policy)'}) } } } }; if(!$found){'No exclusions found (if you expected some, use Windows Security below)'}
 ```
+
+Slow way (can take a minute or more, especially when Defender is off or still starting): `Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProcess`. Or GUI: **Windows Security → Virus & threat protection → Manage settings → Exclusions → Add or remove exclusions**.
+
+> A **(policy)** exclusion comes back after `Remove-MpPreference`. Delete it from the registry instead *(fill in the box)*: `Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions\Paths' -Name '<path>'` (use `Extensions` or `Processes` for those types).
 
 ☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ **Never remove exclusions for the scoring engine:** `C:\CyberPatriot` (competition) or `C:\aeacus` (practice images). Removing them can let Defender block scoring. *(Do before 6.9 Tamper Protection.)*
 
