@@ -1255,6 +1255,22 @@ Import-Module WebAdministration; Get-Website | Format-Table Name, State, Physica
 
 - The FTP site is the one with **ftp** in Bindings. Its **Name** is the `<FTP site>` box in the Harden tabs (keep the single quotes; names have spaces).
 
+**Real folder path**
+
+```powershell
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+```
+
+- Turns `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. Use the **Folder** in permission commands (12.7, 12.8): `Get-Acl` and `icacls` don't understand `%…%`.
+
+**Any %…% path**
+
+```powershell
+[Environment]::ExpandEnvironmentVariables('<path with %>')
+```
+
+- Paste any path with `%…%` in it (e.g. `%SystemDrive%\inetpub\ftproot`, `%windir%\Temp`) to get the real path.
+
 **Not required: disable**
 
 ```powershell
@@ -1307,6 +1323,22 @@ Import-Module WebAdministration; Get-Website | Format-Table Name, State, Physica
 ```
 
 - Its **Name** (usually `Default Web Site`) is the `<site>` box in **Harden IIS** (keep the single quotes). No output or an error = IIS isn't installed.
+
+**Real folder path**
+
+```powershell
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+```
+
+- Turns `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. Use the **Folder** in permission commands (12.7, 12.8): `Get-Acl` and `icacls` don't understand `%…%`.
+
+**Any %…% path**
+
+```powershell
+[Environment]::ExpandEnvironmentVariables('<path with %>')
+```
+
+- Paste any path with `%…%` in it (e.g. `%SystemDrive%\inetpub\ftproot`, `%windir%\Temp`) to get the real path.
 
 **Not required: disable**
 
