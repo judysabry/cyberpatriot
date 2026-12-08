@@ -405,6 +405,30 @@ cd $HOME\cyberpatriot; git pull; claude
 
 > **Red text** saying "not recognized"? Close Terminal, open it again, and paste the W.2 block again (finished parts are skipped).
 
+☐ **W.4** **To remove Claude** from the PC: close Claude first (type `/exit`), then paste this *(no typing needed)*. It deletes the Claude program, its login and its settings.
+
+```
+& {
+  Remove-Item "$env:USERPROFILE\.local\bin\claude.exe" -Force -ErrorAction SilentlyContinue
+  Remove-Item "$env:USERPROFILE\.local\share\claude" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item "$env:USERPROFILE\.claude" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item "$env:USERPROFILE\.claude.json" -Force -ErrorAction SilentlyContinue
+  if (Get-Command claude -ErrorAction SilentlyContinue) { Write-Host 'Claude is still there' -ForegroundColor Red } else { Write-Host 'Claude removed' -ForegroundColor Green }
+}
+```
+
+☐ **W.5** *(Optional)* **Also remove everything else** the W.2 block added: the repo folder, the GitHub login, the GitHub tool and Git. ⚠️ Changes inside the repo folder that you didn't push are lost.
+
+```
+& {
+  Set-Location $HOME
+  gh auth logout
+  Remove-Item "$HOME\cyberpatriot" -Recurse -Force -ErrorAction SilentlyContinue
+  winget uninstall --id GitHub.cli -e
+  winget uninstall --id Git.Git -e
+}
+```
+
 ---
 
 ## More image lists
