@@ -886,7 +886,7 @@ bcdedit /set nx OptOut
 
 ## 5. Passwords (after the policy, so new passwords follow it)
 
-☐ **5.1** **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
+☐ **5.1** ⭐ **Find which users break the password policy** (scored as "User X has a password" / "User X password expires"). Lists every enabled user with its problems; fix each with 5.2 to 5.5. Windows can't show password length, complexity, or whether a password is blank, so **reset passwords for all users except yourself** anyway. *"Last-set date unknown"* is common on competition images and does **not** mean blank; ignore it for your own account (marked **(you)**).
 
 ```powershell
 Get-LocalUser | Where-Object Enabled | ForEach-Object {
