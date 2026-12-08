@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
       starOnly = !starOnly;
       try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (err) {}
       apply();
-    } else if (lmenu.hidden) { fillList(); lmenu.hidden = false; sbtn.setAttribute('aria-expanded', 'true'); }
+    } else if (lmenu.hidden) { lsearch.value = ''; fillList(); lmenu.hidden = false; sbtn.setAttribute('aria-expanded', 'true'); setTimeout(function () { lsearch.focus(); }, 0); }
     else closeList();
   });
 
@@ -430,26 +430,60 @@ document.addEventListener('DOMContentLoaded', function () {
     var bs = Array.prototype.filter.call(st.querySelectorAll('strong'), function (x) { return !/^\s*\d+(\.\d+)*\s*$/.test(x.textContent); });
     return bs.length ? bs[0].textContent.trim() : st.textContent.replace(/\u2B50/g, '').trim().slice(0, 80);
   }
+  var lsearch = document.createElement('input');
+  lsearch.type = 'search'; lsearch.className = 'list-search';
+  lsearch.placeholder = 'Search all steps (e.g. guest, ftp, 3.8)';
+  lsearch.setAttribute('aria-label', 'Search all steps');
+  var lres = document.createElement('div');
+  lmenu.appendChild(lsearch); lmenu.appendChild(lres);
+  groups.forEach(function (g) {
+    var num = g.step.querySelector('strong');
+    g.num = num && /^\d+\.\d+$/.test(num.textContent.trim()) ? num.textContent.trim() : '';
+    g.title = stepTitle(g.step);
+    g.text = (g.step.textContent + ' ' + g.parts.map(function (x) { return x.textContent; }).join(' ')).toLowerCase();
+  });
+  function jump(g) {
+    closeList();
+    if (g.step.hidden) {
+      if (starOnly && !g.starred) { starOnly = false; try { localStorage.setItem(SKEY, '0'); } catch (e) {} }
+      if (hide && g.step.classList.contains('done')) { hide = false; try { localStorage.setItem(KEY, '0'); } catch (e) {} }
+      apply();
+    }
+    g.step.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    g.step.classList.add('flash'); setTimeout(function () { g.step.classList.remove('flash'); }, 1600);
+  }
+  var shown = [];
   function fillList() {
-    lmenu.innerHTML = '';
-    var todo = groups.filter(function (g) { return g.starred && !g.step.classList.contains('done'); });
+    lres.innerHTML = '';
+    var q = lsearch.value.trim().toLowerCase();
     var t = document.createElement('div'); t.className = 'sec-title';
-    t.textContent = todo.length ? 'Starred steps not checked yet (' + todo.length + ')' : 'All starred steps checked \uD83C\uDF89';
-    lmenu.appendChild(t);
-    todo.forEach(function (g) {
-      var num = g.step.querySelector('strong');
-      var n = num && /^\d+\.\d+$/.test(num.textContent.trim()) ? num.textContent.trim() : '';
+    if (!q) {
+      shown = groups.filter(function (g) { return g.starred && !g.step.classList.contains('done'); });
+      t.textContent = shown.length ? 'Starred steps not checked yet (' + shown.length + ')' : 'All starred steps checked 🎉';
+    } else {
+      var words = q.split(/\s+/);
+      var hits = groups.filter(function (g) { return words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
+      var score = function (g) {
+        var h = (g.num + ' ' + g.title).toLowerCase();
+        return (h.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return h.indexOf(w) !== -1; }).length * 10 + (g.starred ? 1 : 0);
+      };
+      hits.forEach(function (g, i) { g.sc = score(g); g.ix = i; });
+      hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
+      shown = hits.slice(0, 60);
+      t.textContent = hits.length ? 'All steps matching "' + lsearch.value.trim() + '" (' + hits.length + ')' : 'No steps match "' + lsearch.value.trim() + '"';
+    }
+    lres.appendChild(t);
+    shown.forEach(function (g) {
       var a = document.createElement('a');
       a.href = '#' + (g.step.id || '');
-      a.textContent = (n ? n + '  ' : '') + stepTitle(g.step);
-      a.addEventListener('click', function (e) {
-        e.preventDefault(); closeList();
-        g.step.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        g.step.classList.add('flash'); setTimeout(function () { g.step.classList.remove('flash'); }, 1600);
-      });
-      lmenu.appendChild(a);
+      a.textContent = (g.step.classList.contains('done') ? '✓ ' : '') + (g.num ? g.num + '  ' : '') + (q && g.starred ? '⭐ ' : '') + g.title;
+      if (g.step.classList.contains('done')) a.className = 'is-done';
+      a.addEventListener('click', function (e) { e.preventDefault(); jump(g); });
+      lres.appendChild(a);
     });
   }
+  lsearch.addEventListener('input', fillList);
+  lsearch.addEventListener('keydown', function (e) { if (e.key === 'Enter' && shown.length) { e.preventDefault(); jump(shown[0]); } });
   function closeList() { lmenu.hidden = true; sbtn.setAttribute('aria-expanded', 'false'); }
   document.addEventListener('click', function (e) { if (!lmenu.hidden && !lwrap.contains(e.target)) closeList(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeList(); });
