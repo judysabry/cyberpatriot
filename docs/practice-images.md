@@ -375,6 +375,36 @@ Work **up** the ladder: move to the next level once you hit the target score on 
 
 **Build your own:** start from a blank image, plant problems taken from an official answer key (e.g. CP18 Windows 11 Practice), and score them with [Aeacus](https://github.com/elysium-suite/aeacus), the same engine as the Dictator practice image.
 
+### 🤖 Install Claude Code on a Windows PC (to build images for you)
+
+For your **own Windows PC** (the one with VMware), **not** inside a practice VM and **never during a scored round**. It installs Git, the GitHub tool and Claude Code, downloads this repo and starts Claude.
+
+☐ **W.1** Right-click **Start** → **Terminal** (not Admin). The line should start with `PS`.
+
+☐ **W.2** Copy and paste this whole block, then press **Enter** *(no typing needed)*. Click **Yes** on Windows pop-ups. When it asks GitHub questions, press **Enter** for each one and log in as **judysabry** in the browser. Then log into Claude in the browser.
+
+```
+& {
+  winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+  winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
+  $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+  irm https://claude.ai/install.ps1 | iex
+  $env:Path += ";$env:USERPROFILE\.local\bin"
+  gh auth login --web --git-protocol https
+  if (-not (Test-Path "$HOME\cyberpatriot")) { gh repo clone judysabry/cyberpatriot "$HOME\cyberpatriot" }
+  Set-Location "$HOME\cyberpatriot"
+  claude
+}
+```
+
+☐ **W.3** **Next time**, open Terminal and paste just this *(no typing needed)*:
+
+```
+cd $HOME\cyberpatriot; git pull; claude
+```
+
+> **Red text** saying "not recognized"? Close Terminal, open it again, and paste the W.2 block again (finished parts are skipped).
+
 ---
 
 ## More image lists
