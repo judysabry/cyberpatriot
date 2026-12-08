@@ -436,12 +436,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'fb-btn fb-toggle'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
     var menu = document.createElement('nav'); menu.className = 'sec-menu'; menu.hidden = true;
+    var head = document.createElement('div'); head.className = 'list-head'; head.textContent = opt.heading;
     var search = document.createElement('input');
     search.type = 'search'; search.className = 'list-search';
-    search.placeholder = 'Search all steps (e.g. guest, ftp, 3.8)';
-    search.setAttribute('aria-label', 'Search all steps');
+    search.placeholder = opt.placeholder;
+    search.setAttribute('aria-label', opt.heading);
     var res = document.createElement('div');
-    menu.appendChild(search); menu.appendChild(res);
+    menu.appendChild(head); menu.appendChild(search); menu.appendChild(res);
     var shown = [];
     function fill() {
       res.innerHTML = '';
@@ -452,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
         t.textContent = shown.length ? opt.todoTitle + ' (' + shown.length + ')' : opt.allDone;
       } else {
         var words = q.split(/\s+/);
-        var hits = groups.filter(function (g) { return words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
+        var hits = groups.filter(function (g) { return opt.todo(g) && words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
         hits.forEach(function (g, i) {
           var h = (g.num + ' ' + g.title).toLowerCase();
           g.sc = (h.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return h.indexOf(w) !== -1; }).length * 10 + (g.starred ? 1 : 0);
@@ -460,13 +461,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
         shown = hits.slice(0, 60);
-        t.textContent = hits.length ? 'All steps matching "' + search.value.trim() + '" (' + hits.length + ')' : 'No steps match "' + search.value.trim() + '"';
+        t.textContent = hits.length ? opt.what + ' matching "' + search.value.trim() + '" (' + hits.length + ')' : 'No ' + opt.what.toLowerCase() + ' match "' + search.value.trim() + '"';
       }
       res.appendChild(t);
       shown.forEach(function (g) {
         var a = document.createElement('a');
         a.href = '#' + (g.step.id || '');
-        a.textContent = (isDone(g) ? '✓ ' : '') + (g.num ? g.num + '  ' : '') + (g.starred ? '⭐ ' : '') + g.title;
+        var box = document.createElement('span');
+        box.className = 'li-box' + (isDone(g) ? ' on' : '');
+        box.textContent = isDone(g) ? '\u2713' : '';
+        box.title = isDone(g) ? 'Checked' : 'Not checked yet';
+        a.appendChild(box);
+        a.appendChild(document.createTextNode((g.num ? g.num + '  ' : '') + (g.starred ? '\u2B50 ' : '') + g.title));
         if (isDone(g)) a.className = 'is-done';
         a.addEventListener('click', function (e) { e.preventDefault(); jump(g); });
         res.appendChild(a);
@@ -498,11 +504,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var starList = makeListButton({
     todo: function (g) { return g.starred; },
+    heading: '\u2B50 Search starred', placeholder: 'Search starred steps (e.g. guest, ftp, 3.8)', what: 'Starred steps',
     todoTitle: 'Starred steps not checked yet', allDone: 'All starred steps checked 🎉',
     toggle: function () { starOnly = !starOnly; try { localStorage.setItem(SKEY, starOnly ? '1' : '0'); } catch (e) {} }
   });
   var doneList = makeListButton({
     todo: function () { return true; },
+    heading: '\uD83D\uDD0D Search all checklist', placeholder: 'Search all steps (e.g. guest, ftp, 3.8)', what: 'Steps',
     todoTitle: 'Steps not checked yet', allDone: 'All steps checked 🎉',
     toggle: function () { hide = !hide; try { localStorage.setItem(KEY, hide ? '1' : '0'); } catch (e) {} }
   });
@@ -518,7 +526,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var sb = starList.btn, db = doneList.btn;
     sb.innerHTML = '<span class="sw" title="Turn Scored only on/off"></span> ⭐ Scored only ' + starDone + '/' + nStar + ' ▾';
     sb.classList.toggle('on', starOnly);
-    sb.title = 'Switch: show only starred steps (' + (starOnly ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (nStar - starDone) + ' starred steps not checked yet, and search all steps.';
+    sb.title = 'Switch: show only starred steps (' + (starOnly ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (nStar - starDone) + ' starred steps not checked yet, and search starred steps.';
     db.innerHTML = '<span class="sw" title="Turn Hide done on/off"></span> Hide done ' + nDone + '/' + groups.length + ' ▾';
     db.classList.toggle('on', hide);
     db.title = 'Switch: hide checked steps (' + (hide ? 'ON' : 'OFF') + '). Rest of the button: list the ' + (groups.length - nDone) + ' steps not checked yet, and search all steps.';

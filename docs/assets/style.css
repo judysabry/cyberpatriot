@@ -218,5 +218,12 @@ html[data-theme=dark] .fw-desc{color:#9198a1}
 
 .list-search{position:sticky;top:-6px;z-index:1;display:block;box-sizing:border-box;width:100%;margin:0 0 4px;padding:8px 10px;font:14px -apple-system,BlinkMacSystemFont,sans-serif;border:1px solid #d0d7de;border-radius:8px;background:#fff;color:#1f2328}
 .list-search:focus{outline:2px solid #0969da;outline-offset:0;border-color:#0969da}
-.sec-menu a.is-done{opacity:.6}
 html[data-theme=dark] .list-search{background:#0d1117;color:#e6edf3;border-color:#30363d}
+.list-head{font-weight:700;font-size:14px;padding:6px 10px 4px;color:#1f2328}
+html[data-theme=dark] .list-head{color:#e6edf3}
+.li-box{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-right:8px;vertical-align:-2px;border:1.5px solid #8c959f;border-radius:4px;font-size:11px;font-weight:700;line-height:1;color:#fff;flex:none;box-sizing:border-box}
+.li-box.on{background:#1a7f37;border-color:#1a7f37}
+.sec-menu a.is-done{color:#57606a!important}
+html[data-theme=dark] .li-box{border-color:#6e7681}
+html[data-theme=dark] .li-box.on{background:#2ea043;border-color:#2ea043}
+html[data-theme=dark] .sec-menu a.is-done{color:#9198a1!important}
