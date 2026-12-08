@@ -2347,9 +2347,33 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 
 ☐ **12.7** **Check permissions on a folder** (no Everyone / Users Full Control).
 
+<div class="tabs" markdown="1">
+
+**Check permissions**
+
 ```powershell
 (Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
 ```
+
+- Use a real path like `C:\inetpub\wwwroot`. Path has `%…%` in it? Use the next tab first.
+
+**Resolve %…% path**
+
+```powershell
+[Environment]::ExpandEnvironmentVariables('<path with %>')
+```
+
+- Turns e.g. `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. `Get-Acl` and `icacls` don't understand `%…%`.
+
+**Website & FTP folders**
+
+```powershell
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+```
+
+- The real folder of every IIS website and FTP site, ready to paste into **Check permissions**.
+
+</div>
 
 ☐ **12.8** **Remove "Everyone" from a folder's permissions.**
 
