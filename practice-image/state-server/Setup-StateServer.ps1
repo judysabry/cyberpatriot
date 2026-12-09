@@ -32,11 +32,36 @@ $scoreDir = 'C:\PracticeScoring'
 $dl = 'C:\PracticeSetup\downloads'
 New-Item -ItemType Directory -Force -Path $scoreDir, $dl | Out-Null
 
-# ---------------------------------------------------------------- Roles the README needs
-Say 'Installing the Web Server (IIS), FTP and SMB1 features (several minutes)'
-Install-WindowsFeature Web-Server, Web-Mgmt-Console, Web-Ftp-Server | Out-Null
-$smb1 = $true
-try { Install-WindowsFeature FS-SMB1 -ErrorAction Stop | Out-Null } catch { $smb1 = $false; Warn 'SMB1 feature not available on this Windows version: the SMBv1 item will not be scored.' }
+# ---------------------------------------------------------------- Slow parts run in the background
+# Installing IIS/FTP/SMB1 takes 5-15 minutes and the app downloads take a few more, so both start now
+# and run while everything else is set up. The IIS-dependent steps wait for them near the end.
+$sw = [Diagnostics.Stopwatch]::StartNew()
+Say 'Starting the Web Server (IIS), FTP and SMB1 install in the background (5-15 minutes)'
+$featJob = Start-Job -ScriptBlock {
+    $ErrorActionPreference = 'Stop'
+    Install-WindowsFeature Web-Server, Web-Mgmt-Console, Web-Ftp-Server | Out-Null
+    try { Install-WindowsFeature FS-SMB1 -ErrorAction Stop | Out-Null; $true } catch { $false }
+}
+$plan = @(
+    @{ n = 'Notepad++ 8.5.8 (old)'; u = 'https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.5.8/npp.8.5.8.Installer.x64.exe'; f = 'npp.8.5.8.exe'; a = '/S'; key = 'notepadpp' },
+    @{ n = 'Firefox ESR 115.0 (old)'; u = 'https://ftp.mozilla.org/pub/firefox/releases/115.0esr/win64/en-US/Firefox%20Setup%20115.0esr.exe'; f = 'firefox-115.0esr.exe'; a = '/S /MaintenanceService=false'; key = 'firefox' },
+    @{ n = 'Angry IP Scanner'; u = 'https://github.com/angryip/ipscan/releases/download/3.9.1/ipscan-3.9.1-setup.exe'; f = 'ipscan-3.9.1-setup.exe'; a = '/S'; key = 'angryip' }
+)
+$dlJobs = @{}
+if (-not $SkipDownloads) {
+    Say 'Downloading Notepad++, Firefox ESR and Angry IP Scanner in the background'
+    foreach ($a in $plan) {
+        $path = Join-Path $dl $a.f
+        if (-not (Test-Path $path)) {
+            $dlJobs[$a.key] = Start-Job -ArgumentList $a.u, $path -ScriptBlock {
+                param($u, $p)
+                $ProgressPreference = 'SilentlyContinue'
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing
+            }
+        }
+    }
+}
 
 # ---------------------------------------------------------------- Account Policy (1) + Local Policy (3)
 Say 'Weakening policies'
@@ -77,18 +102,10 @@ Set-Service TermService -StartupType Automatic
 Start-Service TermService -ErrorAction SilentlyContinue
 Enable-NetFirewallRule -DisplayGroup 'Remote Desktop' -ErrorAction SilentlyContinue
 
-Say 'Website: directory browsing on, Everyone can modify the web folder'
-'<html><body><h1>Orbit Rocketry Club</h1><p>Next launch: Saturday.</p></body></html>' | Set-Content 'C:\inetpub\wwwroot\index.html'
-New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\gallery' | Out-Null
-'photo list' | Set-Content 'C:\inetpub\wwwroot\gallery\photos.txt'
-& "$env:WINDIR\System32\inetsrv\appcmd.exe" set config 'Default Web Site' /section:directoryBrowse /enabled:true | Out-Null
-icacls 'C:\inetpub\wwwroot' /grant 'Everyone:(OI)(CI)M' | Out-Null
-
-Say 'File share ClubDocs (required) with Everyone Full Control, and SMB1 on'
+Say 'File share ClubDocs (required) with Everyone Full Control'
 New-Item -ItemType Directory -Force -Path 'C:\Shares\ClubDocs' | Out-Null
 if (Get-SmbShare -Name ClubDocs -ErrorAction SilentlyContinue) { Remove-SmbShare -Name ClubDocs -Force }
 New-SmbShare -Name ClubDocs -Path 'C:\Shares\ClubDocs' -FullAccess Everyone | Out-Null
-if ($smb1) { try { Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force -ErrorAction Stop } catch { $smb1 = $false; Warn 'Could not turn on SMB1: the SMBv1 item will not be scored.' } }
 
 # ---------------------------------------------------------------- Uncategorized OS Settings (2)
 Say 'Remote Assistance on, hidden share of the whole C: drive'
@@ -98,20 +115,11 @@ Set-ItemProperty $ra -Name fAllowToGetHelp -Value 1 -Type DWord
 if (Get-SmbShare -Name 'Backup$' -ErrorAction SilentlyContinue) { Remove-SmbShare -Name 'Backup$' -Force }
 New-SmbShare -Name 'Backup$' -Path 'C:\' -FullAccess Everyone | Out-Null
 
-# ---------------------------------------------------------------- Service Auditing (2)
-Say 'FTP and Remote Registry running (not needed)'
-Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc -ErrorAction SilentlyContinue
-Set-Service RemoteRegistry -StartupType Automatic; Start-Service RemoteRegistry -ErrorAction SilentlyContinue
-
-# ---------------------------------------------------------------- OS Updates (1) + Defensive Countermeasures (1)
-Say 'Automatic updates off, Defender real-time protection off'
-$au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
-New-Item $au -Force | Out-Null
-Set-ItemProperty $au -Name NoAutoUpdate -Value 1 -Type DWord
-Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
-Set-Service wuauserv -StartupType Disabled
+# ---------------------------------------------------------------- Defensive Countermeasures (1)
+Say 'Defender real-time protection off'
 $defender = $true
 try { Set-MpPreference -DisableRealtimeMonitoring $true } catch { $defender = $false; Warn 'Defender not found: the Defender item will not be scored.' }
+
 
 # ---------------------------------------------------------------- Malware (2)
 Say 'Planting a backdoor (TCP 31337) and a fake keylogger'
@@ -140,25 +148,23 @@ Cara Diaz,3400 0000 0000 009,02/29,789
 '@ | Set-Content 'C:\Users\Public\Documents\Finance\member_payments.csv'
 
 # ---------------------------------------------------------------- Software: Updates (2) + Unwanted (2)
-function Install-FromUrl($name, $url, $file, $installArgs) {
-    $path = Join-Path $dl $file
-    if (-not (Test-Path $path)) { Say "Downloading $name"; Invoke-WebRequest -Uri $url -OutFile $path -UseBasicParsing }
-    Say "Installing $name"
-    $p = Start-Process $path -ArgumentList $installArgs -Wait -PassThru
-    if ($p.ExitCode -ne 0) { Warn "$name installer exit code $($p.ExitCode)" }
-}
-$apps = @{ defender = $defender; smb1 = $smb1 }
+$apps = @{ defender = $defender }
 if ($SkipDownloads) {
     Warn 'Skipping downloads: the Notepad++, Firefox and Angry IP Scanner items will not be scored.'
 } else {
-    $plan = @(
-        @{ n = 'Notepad++ 8.5.8 (old)'; u = 'https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.5.8/npp.8.5.8.Installer.x64.exe'; f = 'npp.8.5.8.exe'; a = '/S'; key = 'notepadpp' },
-        @{ n = 'Firefox ESR 115.0 (old)'; u = 'https://ftp.mozilla.org/pub/firefox/releases/115.0esr/win64/en-US/Firefox%20Setup%20115.0esr.exe'; f = 'firefox-115.0esr.exe'; a = '/S /MaintenanceService=false'; key = 'firefox' },
-        @{ n = 'Angry IP Scanner'; u = 'https://github.com/angryip/ipscan/releases/download/3.9.1/ipscan-3.9.1-setup.exe'; f = 'ipscan-3.9.1-setup.exe'; a = '/S'; key = 'angryip' }
-    )
     foreach ($a in $plan) {
-        try { Install-FromUrl $a.n $a.u $a.f $a.a; $apps[$a.key] = $true }
-        catch { Warn "Could not install $($a.n): $($_.Exception.Message)"; $apps[$a.key] = $false }
+        $path = Join-Path $dl $a.f
+        try {
+            if ($dlJobs.ContainsKey($a.key)) {
+                Say "Waiting for the $($a.n) download"
+                Wait-Job $dlJobs[$a.key] | Out-Null
+                Receive-Job $dlJobs[$a.key] -ErrorAction Stop | Out-Null
+            }
+            Say "Installing $($a.n)"
+            $p = Start-Process $path -ArgumentList $a.a -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Warn "$($a.n) installer exit code $($p.ExitCode)" }
+            $apps[$a.key] = $true
+        } catch { Warn "Could not install $($a.n): $($_.Exception.Message)"; $apps[$a.key] = $false }
     }
 }
 
@@ -233,6 +239,37 @@ mrivera
 </body></html>
 "@ | Set-Content -Path (Join-Path $desktop 'README.html') -Encoding UTF8
 
+# ---------------------------------------------------------------- Wait for IIS / FTP / SMB1, then the steps that need them
+if ($featJob.State -eq 'Running') { Say 'Waiting for the IIS / FTP / SMB1 install to finish (it started in the background)' }
+while ($featJob.State -eq 'Running') { Start-Sleep 20; if ($featJob.State -eq 'Running') { Write-Host "    ...still installing ($([int]$sw.Elapsed.TotalMinutes) min so far). Don't close this window." } }
+$smb1 = [bool](Receive-Job $featJob -ErrorAction Stop | Select-Object -Last 1)
+Remove-Job $featJob
+if (-not $smb1) { Warn 'SMB1 feature not available on this Windows version: the SMBv1 item will not be scored.' }
+$apps.smb1 = $smb1
+
+Say 'Website: directory browsing on, Everyone can modify the web folder'
+'<html><body><h1>Orbit Rocketry Club</h1><p>Next launch: Saturday.</p></body></html>' | Set-Content 'C:\inetpub\wwwroot\index.html'
+New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\gallery' | Out-Null
+'photo list' | Set-Content 'C:\inetpub\wwwroot\gallery\photos.txt'
+& "$env:WINDIR\System32\inetsrv\appcmd.exe" set config 'Default Web Site' /section:directoryBrowse /enabled:true | Out-Null
+icacls 'C:\inetpub\wwwroot' /grant 'Everyone:(OI)(CI)M' | Out-Null
+
+Say 'SMB1 on'
+if ($smb1) { try { Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force -ErrorAction Stop } catch { $smb1 = $false; $apps.smb1 = $false; Warn 'Could not turn on SMB1: the SMBv1 item will not be scored.' } }
+
+# ---------------------------------------------------------------- Service Auditing (2)
+Say 'FTP and Remote Registry running (not needed)'
+Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc -ErrorAction SilentlyContinue
+Set-Service RemoteRegistry -StartupType Automatic; Start-Service RemoteRegistry -ErrorAction SilentlyContinue
+
+# ---------------------------------------------------------------- OS Updates (1)
+Say 'Automatic updates off'
+$au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+New-Item $au -Force | Out-Null
+Set-ItemProperty $au -Name NoAutoUpdate -Value 1 -Type DWord
+Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
+Set-Service wuauserv -StartupType Disabled
+
 # ---------------------------------------------------------------- Scoring
 Say 'Installing the scorer'
 Copy-Item (Join-Path $PSScriptRoot 'Score-StateServer.ps1') "$scoreDir\Score-StateServer.ps1" -Force
@@ -254,4 +291,5 @@ try {
 } catch { Write-Host "Sounds not installed: $_" -ForegroundColor Yellow }
 
 Remove-Item 'C:\PracticeSetup' -Recurse -Force -ErrorAction SilentlyContinue
+Say "Setup took $([int]$sw.Elapsed.TotalMinutes) minutes."
 Say 'Done. Restart the VM (needed for SMB1), take a snapshot called "State practice start", then open README.html on the Desktop.'

@@ -102,7 +102,7 @@ New-Item -ItemType Directory C:\Setup -Force
 
 </div>
 
-☐ **C.4** **Run the setup** (about 15 minutes; installs IIS and FTP, downloads Notepad++):
+☐ **C.4** **Run the setup** (usually about 10 minutes: the slow IIS / FTP install runs in the background while it sets up the rest; it shows how many minutes so far):
 
 <div class="tabs" markdown="1">
 
@@ -174,7 +174,7 @@ New-Item -ItemType Directory C:\Setup -Force
 
 </div>
 
-☐ **S.4** **Run the setup** (20–30 minutes: it installs IIS, FTP and three apps):
+☐ **S.4** **Run the setup** (usually 10–20 minutes: the slow IIS / FTP install and the app downloads run in the background while it sets up the rest; it shows how many minutes so far):
 
 <div class="tabs" markdown="1">
 

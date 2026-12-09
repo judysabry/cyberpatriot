@@ -35,9 +35,26 @@ $scoreDir = 'C:\PracticeScoring'
 $dl = 'C:\PracticeSetup\downloads'
 New-Item -ItemType Directory -Force -Path $scoreDir, $dl | Out-Null
 
-# ---------------------------------------------------------------- Roles the README needs
-Say 'Installing the Web Server (IIS) and FTP (several minutes)'
-Install-WindowsFeature Web-Server, Web-Mgmt-Console, Web-Ftp-Server | Out-Null
+# ---------------------------------------------------------------- Slow parts run in the background
+# Installing IIS/FTP takes 5-15 minutes, so it starts now (with the Notepad++ download) and runs while
+# everything else is set up. The IIS-dependent steps wait for it near the end.
+$sw = [Diagnostics.Stopwatch]::StartNew()
+Say 'Starting the Web Server (IIS) and FTP install in the background (5-15 minutes)'
+$featJob = Start-Job -ScriptBlock {
+    $ErrorActionPreference = 'Stop'
+    Install-WindowsFeature Web-Server, Web-Mgmt-Console, Web-Ftp-Server | Out-Null
+}
+$nppPath = Join-Path $dl 'npp.8.5.8.exe'
+$nppJob = $null
+if (-not $SkipDownloads -and -not (Test-Path $nppPath)) {
+    Say 'Downloading Notepad++ 8.5.8 (old) in the background'
+    $nppJob = Start-Job -ArgumentList $nppPath -ScriptBlock {
+        param($p)
+        $ProgressPreference = 'SilentlyContinue'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri 'https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.5.8/npp.8.5.8.Installer.x64.exe' -OutFile $p -UseBasicParsing
+    }
+}
 
 # ---------------------------------------------------------------- Account Policy (2) + Local Policy (5)
 Say 'Weakening password and security policies'
@@ -85,13 +102,6 @@ Set-Service TermService -StartupType Automatic
 Start-Service TermService -ErrorAction SilentlyContinue
 Enable-NetFirewallRule -DisplayGroup 'Remote Desktop' -ErrorAction SilentlyContinue
 
-Say 'Website: directory browsing on, Everyone can modify the web folder'
-'<html><body><h1>Lakeside Robotics League</h1><p>Regional qualifier: March 14.</p></body></html>' | Set-Content 'C:\inetpub\wwwroot\index.html'
-New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\results' | Out-Null
-'match results' | Set-Content 'C:\inetpub\wwwroot\results\scores.txt'
-& "$env:WINDIR\System32\inetsrv\appcmd.exe" set config 'Default Web Site' /section:directoryBrowse /enabled:true | Out-Null
-icacls 'C:\inetpub\wwwroot' /grant 'Everyone:(OI)(CI)M' | Out-Null
-
 Say 'File share TeamFiles (required) with Everyone Full Control'
 New-Item -ItemType Directory -Force -Path 'C:\Shares\TeamFiles' | Out-Null
 'Robot build checklist' | Set-Content 'C:\Shares\TeamFiles\build-checklist.txt'
@@ -107,17 +117,8 @@ $ss = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'
 if (-not (Test-Path $ss)) { New-Item $ss -Force | Out-Null }
 Set-ItemProperty $ss -Name EnableSmartScreen -Value 0 -Type DWord
 
-# ---------------------------------------------------------------- Service Auditing (1)
-Say 'FTP running (not needed)'
-Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc -ErrorAction SilentlyContinue
-
-# ---------------------------------------------------------------- OS Updates (1) + Defensive Countermeasures (1)
-Say 'Automatic updates off, firewall off'
-$au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
-New-Item $au -Force | Out-Null
-Set-ItemProperty $au -Name NoAutoUpdate -Value 1 -Type DWord
-Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
-Set-Service wuauserv -StartupType Disabled
+# ---------------------------------------------------------------- Defensive Countermeasures (1)
+Say 'Firewall off'
 Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled False
 
 # ---------------------------------------------------------------- Malware (1)
@@ -168,11 +169,13 @@ if ($SkipDownloads) {
     $apps.notepadpp = $false
 } else {
     try {
-        $path = Join-Path $dl 'npp.8.5.8.exe'
-        Say 'Downloading Notepad++ 8.5.8 (old)'
-        Invoke-WebRequest -Uri 'https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.5.8/npp.8.5.8.Installer.x64.exe' -OutFile $path -UseBasicParsing
+        if ($nppJob) {
+            Say 'Waiting for the Notepad++ download'
+            Wait-Job $nppJob | Out-Null
+            Receive-Job $nppJob -ErrorAction Stop | Out-Null
+        }
         Say 'Installing Notepad++ 8.5.8'
-        Start-Process $path -ArgumentList '/S' -Wait
+        Start-Process $nppPath -ArgumentList '/S' -Wait
         $apps.notepadpp = $true
     } catch { Warn "Could not install Notepad++: $($_.Exception.Message)"; $apps.notepadpp = $false }
 }
@@ -241,6 +244,31 @@ nortiz
 </body></html>
 "@ | Set-Content -Path (Join-Path $desktop 'README.html') -Encoding UTF8
 
+# ---------------------------------------------------------------- Wait for IIS / FTP, then the steps that need them
+if ($featJob.State -eq 'Running') { Say 'Waiting for the IIS / FTP install to finish (it started in the background)' }
+while ($featJob.State -eq 'Running') { Start-Sleep 20; if ($featJob.State -eq 'Running') { Write-Host "    ...still installing ($([int]$sw.Elapsed.TotalMinutes) min so far). Don't close this window." } }
+Receive-Job $featJob -ErrorAction Stop | Out-Null
+Remove-Job $featJob
+
+Say 'Website: directory browsing on, Everyone can modify the web folder'
+'<html><body><h1>Lakeside Robotics League</h1><p>Regional qualifier: March 14.</p></body></html>' | Set-Content 'C:\inetpub\wwwroot\index.html'
+New-Item -ItemType Directory -Force -Path 'C:\inetpub\wwwroot\results' | Out-Null
+'match results' | Set-Content 'C:\inetpub\wwwroot\results\scores.txt'
+& "$env:WINDIR\System32\inetsrv\appcmd.exe" set config 'Default Web Site' /section:directoryBrowse /enabled:true | Out-Null
+icacls 'C:\inetpub\wwwroot' /grant 'Everyone:(OI)(CI)M' | Out-Null
+
+# ---------------------------------------------------------------- Service Auditing (1)
+Say 'FTP running (not needed)'
+Set-Service ftpsvc -StartupType Automatic; Start-Service ftpsvc -ErrorAction SilentlyContinue
+
+# ---------------------------------------------------------------- OS Updates (1)
+Say 'Automatic updates off'
+$au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+New-Item $au -Force | Out-Null
+Set-ItemProperty $au -Name NoAutoUpdate -Value 1 -Type DWord
+Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
+Set-Service wuauserv -StartupType Disabled
+
 # ---------------------------------------------------------------- Scoring
 Say 'Installing the scorer'
 Copy-Item (Join-Path $PSScriptRoot 'Score-CP18Server.ps1') "$scoreDir\Score-CP18Server.ps1" -Force
@@ -262,4 +290,5 @@ try {
 } catch { Write-Host "Sounds not installed: $_" -ForegroundColor Yellow }
 
 Remove-Item 'C:\PracticeSetup' -Recurse -Force -ErrorAction SilentlyContinue
+Say "Setup took $([int]$sw.Elapsed.TotalMinutes) minutes."
 Say 'Done. Restart the VM, take a snapshot called "CP18 practice start", then open README.html on the Desktop.'
