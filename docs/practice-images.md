@@ -78,59 +78,30 @@ Three images **we built** with setup scripts, a scoring report out of 100, and a
 
 ☐ **C.2** **Take a VMware snapshot** called `Clean`.
 
-☐ **C.3** **Inside the VM, open PowerShell as Administrator** and download the scripts. Run the tabs left to right *(no typing needed)*:
-
-<div class="tabs" markdown="1">
-
-**1. Make folder**
+☐ **C.3** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), then paste this **whole block** and press **Enter** *(no typing needed)*. It downloads both scripts and runs the setup (about 10 minutes; the slow IIS / FTP install runs in the background and it shows how many minutes so far). Wait for **Done**.
 
 ```
-New-Item -ItemType Directory C:\Setup -Force
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Setup-CP18Server.ps1 -OutFile C:\Setup\Setup-CP18Server.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Score-CP18Server.ps1 -OutFile C:\Setup\Score-CP18Server.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP18Server.ps1
+}
 ```
 
-**2. Download setup**
+☐ **C.4** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP18 practice start`.
 
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Setup-CP18Server.ps1 -OutFile C:\Setup\Setup-CP18Server.ps1 -UseBasicParsing
-```
+☐ **C.5** **Practice like the real round:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md) (try **⭐ Scored only**). Watch **Practice Scoring Report** on the Desktop.
 
-**3. Download scorer**
-
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server/Score-CP18Server.ps1 -OutFile C:\Setup\Score-CP18Server.ps1 -UseBasicParsing
-```
-
-</div>
-
-☐ **C.4** **Run the setup** (usually about 10 minutes: the slow IIS / FTP install runs in the background while it sets up the rest; it shows how many minutes so far):
-
-<div class="tabs" markdown="1">
-
-**1. Allow scripts**
-
-```
-Set-ExecutionPolicy -Scope Process Bypass -Force
-```
-
-**2. Run setup**
-
-```
-C:\Setup\Setup-CP18Server.ps1
-```
-
-</div>
-
-☐ **C.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP18 practice start`.
-
-☐ **C.6** **Practice like the real round:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md) (try **⭐ Scored only**). Watch **Practice Scoring Report** on the Desktop.
-
-☐ **C.7** **See the score right away** (optional):
+☐ **C.6** **See the score right away** (optional):
 
 ```
 powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18Server.ps1
 ```
 
-☐ **C.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/ANSWER-KEY.md)**, write down what you missed, revert to `CP18 practice start`, and repeat until you get 100 in under 2 hours.
+☐ **C.7** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server/ANSWER-KEY.md)**, write down what you missed, revert to `CP18 practice start`, and repeat until you get 100 in under 2 hours.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Robot2026`.
 
@@ -150,53 +121,24 @@ Built to look like a **Middle School State Round Server image**: the same catego
 
 ☐ **S.2** **Take a VMware snapshot** called `Clean`.
 
-☐ **S.3** **Inside the VM, open PowerShell as Administrator** and download the scripts. Run the tabs left to right *(no typing needed)*:
-
-<div class="tabs" markdown="1">
-
-**1. Make folder**
+☐ **S.3** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), then paste this **whole block** and press **Enter** *(no typing needed)*. It downloads both scripts and runs the setup (usually 10–20 minutes; the slow IIS / FTP install and the app downloads run in the background and it shows how many minutes so far). Wait for **Done**.
 
 ```
-New-Item -ItemType Directory C:\Setup -Force
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Setup-StateServer.ps1 -OutFile C:\Setup\Setup-StateServer.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\Setup\Score-StateServer.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-StateServer.ps1
+}
 ```
 
-**2. Download setup**
+☐ **S.4** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `State practice start`.
 
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Setup-StateServer.ps1 -OutFile C:\Setup\Setup-StateServer.ps1 -UseBasicParsing
-```
+☐ **S.5** **Practice like the real round:** a **4-hour timer**, `README.html` first, forensics questions first, then the [Windows Checklist](windows-checklist.md) including **§7 Critical Services** and **§13 Windows Server**. Watch **Practice Scoring Report** on the Desktop. Lost points? Check the **Penalties** list: you probably broke a critical service.
 
-**3. Download scorer**
-
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/state-server/Score-StateServer.ps1 -OutFile C:\Setup\Score-StateServer.ps1 -UseBasicParsing
-```
-
-</div>
-
-☐ **S.4** **Run the setup** (usually 10–20 minutes: the slow IIS / FTP install and the app downloads run in the background while it sets up the rest; it shows how many minutes so far):
-
-<div class="tabs" markdown="1">
-
-**1. Allow scripts**
-
-```
-Set-ExecutionPolicy -Scope Process Bypass -Force
-```
-
-**2. Run setup**
-
-```
-C:\Setup\Setup-StateServer.ps1
-```
-
-</div>
-
-☐ **S.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `State practice start`.
-
-☐ **S.6** **Practice like the real round:** a **4-hour timer**, `README.html` first, forensics questions first, then the [Windows Checklist](windows-checklist.md) including **§7 Critical Services** and **§13 Windows Server**. Watch **Practice Scoring Report** on the Desktop. Lost points? Check the **Penalties** list: you probably broke a critical service.
-
-☐ **S.7** **See the score right away** (optional):
+☐ **S.6** **See the score right away** (optional):
 
 ```
 powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-StateServer.ps1
@@ -228,7 +170,7 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 
 </div>
 
-☐ **S.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md)**, write down what you missed, revert to `State practice start`, and try again until you get 100 in under 2 hours.
+☐ **S.7** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/state-server/ANSWER-KEY.md)**, write down what you missed, revert to `State practice start`, and try again until you get 100 in under 2 hours.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Orbit2026`.
 
@@ -249,53 +191,24 @@ A practice image **we built** from the official **CP-19 Middle School Introducto
 
 ☐ **P.2** **Take a VMware snapshot** called `Clean` (the setup makes the VM insecure on purpose).
 
-☐ **P.3** **Inside the VM, open PowerShell as Administrator** and download the two scripts. Run the tabs left to right *(no typing needed)*:
-
-<div class="tabs" markdown="1">
-
-**1. Make folder**
+☐ **P.3** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), then paste this **whole block** and press **Enter** *(no typing needed)*. It downloads both scripts and runs the setup (20–30 minutes; it downloads about 500 MB of apps). Wait for **Done**. No internet? Change the last line to `& C:\Setup\Setup-PracticeImage.ps1 -SkipDownloads`.
 
 ```
-New-Item -ItemType Directory C:\Setup -Force
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Setup-PracticeImage.ps1 -OutFile C:\Setup\Setup-PracticeImage.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\Setup\Score-PracticeImage.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-PracticeImage.ps1
+}
 ```
 
-**2. Download setup**
+☐ **P.4** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `Practice start`. Revert to it whenever you want to practice again.
 
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Setup-PracticeImage.ps1 -OutFile C:\Setup\Setup-PracticeImage.ps1 -UseBasicParsing
-```
+☐ **P.5** **Practice:** set a **4-hour timer**, open `README.html` on the Desktop, do the forensics questions first, then use the [Windows Checklist](windows-checklist.md). Watch your points in **Practice Scoring Report** on the Desktop.
 
-**3. Download scorer**
-
-```
-[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/Score-PracticeImage.ps1 -OutFile C:\Setup\Score-PracticeImage.ps1 -UseBasicParsing
-```
-
-</div>
-
-☐ **P.4** **Run the setup** (20–30 minutes; it downloads about 500 MB of apps). Run the tabs left to right. No internet? Add `-SkipDownloads` in **2. Run setup**.
-
-<div class="tabs" markdown="1">
-
-**1. Allow scripts**
-
-```
-Set-ExecutionPolicy -Scope Process Bypass -Force
-```
-
-**2. Run setup**
-
-```
-C:\Setup\Setup-PracticeImage.ps1
-```
-
-</div>
-
-☐ **P.5** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `Practice start`. Revert to it whenever you want to practice again.
-
-☐ **P.6** **Practice:** set a **4-hour timer**, open `README.html` on the Desktop, do the forensics questions first, then use the [Windows Checklist](windows-checklist.md). Watch your points in **Practice Scoring Report** on the Desktop.
-
-☐ **P.7** **See the score right away** (optional):
+☐ **P.6** **See the score right away** (optional):
 
 ```
 powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-PracticeImage.ps1
@@ -327,7 +240,7 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 
 </div>
 
-☐ **P.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
+☐ **P.7** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Launch2026`.
 
