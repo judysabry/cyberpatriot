@@ -12,7 +12,7 @@ Practice images to download and train on. Most come from the community list main
 
 | # | Image | OS | Why |
 |---|---|---|---|
-| 1 | **Official Introductory Round image + answers** | Win/Linux | Same season and division, one round earlier. **Ask your coach** (coaches' dashboard; answers are published, Rules Book 3009) |
+| 1 | **Official Introductory Round answers** (read only, **not** the image) | Win/Linux | Same season and division: see which items were scored, then practice them on our own images. ⚠️ Don't train on the round's **image** itself: "using images … from current or previous competition rounds for training" is a violation (Rules Book 3009.3.3) |
 | 2 | **CP-19 official Practice / Training images** | Win 11, Linux | Same season and scoring style. **Ask your coach** |
 | 3 | [CyberPatriot Interactive Demo](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | Windows 10 | **Official** (made by CyberPatriot), easy, shows the real format |
 | 4 | [Santa's Workshop](https://drive.google.com/file/d/1T7Lj5rHqq3JD2O1tZf_24vTytdOKytXO/view) | Windows 10 | Easy, has a PDF answer key |
@@ -284,7 +284,7 @@ Work **up** the ladder: move to the next level once you hit the target score on 
 
 **Windows desktop extras** (same skills, if you have time): Santa's Workshop (Easy), Among the Reindeer (Medium), PPTH (Hard, Windows 11). See the tables below.
 
-**With 9 days left:** do **L.1 → L.2 → L.4 → L.6 → L.5**, plus your coach's official Introductory Round image when you get it. Everything else is extra.
+**With 9 days left:** do **L.1 → L.2 → L.4 → L.6 → L.5**, plus the official Introductory Round **answers** (not the image, Rules Book 3009.3.3). Everything else is extra.
 
 ---
 
@@ -293,7 +293,7 @@ Work **up** the ladder: move to the next level once you hit the target score on 
 | Image | OS | Where |
 |---|---|---|
 | Current season training / practice / exhibition images | Win 10/11, Server, Linux | **Your coach**, from the coaches' dashboard (free, no registration fee) |
-| Released round images + answers (e.g. Middle School Introductory Round) | Varies | **Your coach** (Rules Book 3009) |
+| Released round **answers** (e.g. Middle School Introductory Round). Not the round images: training on them is a violation (Rules Book 3009.3.3) | Varies | **Your coach** (Rules Book 3009) |
 | [CyberPatriot Interactive Demo](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | Windows 10 | Public copy |
 | **CP-18 Round 1 answers & vulnerabilities** (a real **scored round**, Windows 11 + Mint 21) | Win 11, Linux | [Course Hero copy](https://www.coursehero.com/file/253011559/CP-18-Round-1-Answers-and-Vulnerabilitiespdf/) (account may be needed; also on Studocu) · or ask your coach |
 | Official answer keys (CP-XIII → CP-18) | Win, Server, Linux | [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) |
