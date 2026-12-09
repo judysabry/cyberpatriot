@@ -424,6 +424,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (hide && isDone(g)) { hide = false; try { localStorage.setItem(KEY, '0'); } catch (e) {} }
       apply();
     }
+    // open any tab panels that hide the step (e.g. a step inside a non-active tab)
+    for (var el = g.step; el; el = el.parentElement) {
+      if (el.classList && el.classList.contains('tab-panel') && el.hidden) {
+        var box = el.parentElement, ps = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('tab-panel'); });
+        var nav = box.querySelector(':scope > .tab-nav'), k = ps.indexOf(el);
+        if (nav && nav.children[k]) nav.children[k].click();
+      }
+    }
     g.step.scrollIntoView({ behavior: 'smooth', block: 'center' });
     g.step.classList.add('flash'); setTimeout(function () { g.step.classList.remove('flash'); }, 1600);
   }

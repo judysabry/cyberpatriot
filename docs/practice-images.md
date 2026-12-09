@@ -56,7 +56,15 @@ A **Blank Windows Server 2025** VM with **no extraction password**. Login passwo
 
 ---
 
-## 🆕 Last year's State Round, rebuilt: "Lakeside Robotics League Server" (Windows Server)
+## 🛠️ Our own practice images (pick a tab)
+
+Three images **we built** with setup scripts, a scoring report out of 100, and an answer key. Pick one tab; each has its own steps. Start with **Lakeside** (same categories as last year's Middle School State Round).
+
+<div class="tabs image-tabs" markdown="1">
+
+**🆕 Lakeside Robotics League (CP-18 State)**
+
+### 🆕 Last year's State Round, rebuilt: "Lakeside Robotics League Server" (Windows Server)
 
 **Start here.** Same categories and counts as the official **CP-18 Middle School State Round, Server 2022** (last year's round in your division): **3 forensics + 28 items**: User Auditing 6, Local Policy 5, Application Security 4, Account Policy 2, Prohibited Files 2, Unwanted Software 2, Uncategorized OS 2, and 1 each of Application Updates, Defensive Countermeasures, Malware, Service Auditing, OS Updates. Most items come from the official **CP-18 Round 1 and Round 2** Windows keys. Keep the **website (IIS)**, the **TeamFiles share** and **Remote Desktop** working. Scoring report out of 100 with sounds. **Server only** (2022 or 2025).
 
@@ -126,9 +134,9 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18Server.ps1
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Robot2026`.
 
----
+**🏆 State Round #2 (CP-XVI State)**
 
-## 🏆 Our own State Round practice image #2 (Windows Server, CP-XVI style)
+### 🏆 Our own State Round practice image #2 (Windows Server, CP-XVI style)
 
 Built to look like a **Middle School State Round Server image**: the same categories and counts as the official **CP-XVI Middle School State Round, Server 2022** (3 forensics + 27 items: Application Security 6, User Auditing 4, Local Policy 3, Malware 2, Service Auditing 2, …). The server runs a **website (IIS)**, a **file share** and **Remote Desktop** that you must keep working, like a real round. Scoring report out of 100, updated every minute. **Server only** (2019, 2022 or 2025).
 
@@ -224,9 +232,9 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Orbit2026`.
 
----
+**🛠️ Orbit Rocketry Club (CP-19 Intro)**
 
-## 🛠️ Our own practice image: "Orbit Rocketry Club"
+### 🛠️ Our own practice image: "Orbit Rocketry Club"
 
 A practice image **we built** from the official **CP-19 Middle School Introductory Round** answers: the same 3 forensics answers and 12 scored items, plus 7 State-style extras (mostly users). It has a **scoring report that updates every minute**, out of 100 points. Works on **Windows 11** and **Windows Server**.
 
@@ -322,6 +330,8 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 ☐ **P.8** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/ANSWER-KEY.md)**, write down what you missed, and re-read those checklist steps.
 
 > First run: if the setup shows **red errors**, take a screenshot so we can fix the script. All new users' passwords are `Launch2026`.
+
+</div>
 
 ---
 
