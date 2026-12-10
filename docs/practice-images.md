@@ -293,10 +293,28 @@ Work **up** the ladder: move to the next level once you hit the target score on 
 | Image | OS | Where |
 |---|---|---|
 | Current season training / practice / exhibition images | Win 10/11, Server, Linux | **Your coach**, from the coaches' dashboard (free, no registration fee) |
+| **CP-19 Training Round 2, Windows 11 (Middle School)** ⭐ this season's official training image, coach-approved | Win 11 | [Download zip (8 GB)](https://cp19.s3.us-east-1.amazonaws.com/cp19_tr2/cp19_tr2_m_win11.zip) · or the script below. **Extraction password: from your coach** (not written here, Rules Book 3009.2.7) |
 | Released round **answers** (e.g. Middle School Introductory Round). Not the round images: training on them is a violation (Rules Book 3009.3.3) | Varies | **Your coach** (Rules Book 3009) |
 | [CyberPatriot Interactive Demo](https://drive.google.com/file/d/1dUlgiUYiImBJhohCno-2lnrWiWgfQyIa/view?usp=sharing) | Windows 10 | Public copy |
 | **CP-18 Round 1 answers & vulnerabilities** (a real **scored round**, Windows 11 + Mint 21) | Win 11, Linux | [Course Hero copy](https://www.coursehero.com/file/253011559/CP-18-Round-1-Answers-and-Vulnerabilitiespdf/) (account may be needed; also on Studocu) · or ask your coach |
 | Official answer keys (CP-XIII → CP-18) | Win, Server, Linux | [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) |
+
+**Download and unzip CP-19 Training Round 2 (Windows 11)** on your own Windows PC: right-click Start → **Terminal**, paste this whole block, press **Enter**. It installs 7-Zip, downloads the 8 GB zip (shows progress) and unzips it to `C:\VMs\CP19-TR2-Win11`. When 7-Zip asks **Enter password**, type the password from your coach (nothing shows as you type) and press **Enter**. At the end it prints the `.vmx` to open in VMware (**File → Open**).
+
+```
+& {
+  winget install --id 7zip.7zip -e --accept-source-agreements --accept-package-agreements
+  New-Item -ItemType Directory C:\VMs -Force | Out-Null
+  $zip = "$env:USERPROFILE\Downloads\cp19_tr2_m_win11.zip"
+  curl.exe -L -C - -o $zip "https://cp19.s3.us-east-1.amazonaws.com/cp19_tr2/cp19_tr2_m_win11.zip"
+  & "C:\Program Files\7-Zip\7z.exe" x $zip -o"C:\VMs\CP19-TR2-Win11" -y
+  Get-ChildItem C:\VMs\CP19-TR2-Win11 -Recurse -Filter *.vmx | Select-Object -ExpandProperty FullName
+}
+```
+
+- Download stopped halfway? Paste the block again: `-C -` continues where it left off.
+- Wrong password? 7-Zip says *Wrong password*; paste the block again (the download is skipped) and retype it.
+- Take a VMware **snapshot** before you start, and delete the image when your coach says the training window is over (Rules Book 3009.2.2).
 
 ---
 
