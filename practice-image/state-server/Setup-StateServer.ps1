@@ -12,7 +12,29 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-function Say($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
+# Progress: step N of total, percent, minutes so far and about how many minutes are left.
+$script:Clock = [Diagnostics.Stopwatch]::StartNew()
+$script:UsualMin = 10   # how long this setup usually takes
+$script:StepNow = 0
+$script:StepTotal = [Math]::Max(1, @(Select-String -Path $PSCommandPath -Pattern '^\s*Say\s+["''](?!Done|Setup took)').Count)
+function Progress-Text {
+    $m = $script:Clock.Elapsed.TotalMinutes
+    $f = [Math]::Min(1, $script:StepNow / $script:StepTotal)
+    $pct = [int][Math]::Min(99, 100 * ($f + [Math]::Min(1, $m / $script:UsualMin)) / 2)
+    $left = [Math]::Ceiling($script:UsualMin - $m)
+    $leftTxt = if ($left -ge 2) { "about $left min left" } elseif ($left -ge 1) { 'about 1 min left' } else { 'almost done (a bit slower than usual)' }
+    Write-Progress -Activity 'Setting up the practice image' -Status "$pct% done | $([int]$m) min so far | $leftTxt" -PercentComplete $pct
+    "$pct% | $([int]$m) min so far | $leftTxt"
+}
+function Say($msg) {
+    if ($msg -match '^(Done|Setup took)') {
+        Write-Progress -Activity 'Setting up the practice image' -Completed
+        Write-Host "==> [100%] $msg" -ForegroundColor Green; return
+    }
+    $script:StepNow++
+    $p = Progress-Text
+    Write-Host "==> [step $([Math]::Min($script:StepNow, $script:StepTotal))/$($script:StepTotal) | $p] $msg" -ForegroundColor Cyan
+}
 function Warn($msg) { Write-Host "!!  $msg" -ForegroundColor Yellow }
 
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
@@ -241,7 +263,7 @@ mrivera
 
 # ---------------------------------------------------------------- Wait for IIS / FTP / SMB1, then the steps that need them
 if ($featJob.State -eq 'Running') { Say 'Waiting for the IIS / FTP / SMB1 install to finish (it started in the background)' }
-while ($featJob.State -eq 'Running') { Start-Sleep 20; if ($featJob.State -eq 'Running') { Write-Host "    ...still installing ($([int]$sw.Elapsed.TotalMinutes) min so far). Don't close this window." } }
+while ($featJob.State -eq 'Running') { Start-Sleep 20; if ($featJob.State -eq 'Running') { Write-Host "    ...still installing ($(Progress-Text)). Don't close this window." } }
 $smb1 = [bool](Receive-Job $featJob -ErrorAction Stop | Select-Object -Last 1)
 Remove-Job $featJob
 if (-not $smb1) { Warn 'SMB1 feature not available on this Windows version: the SMBv1 item will not be scored.' }
