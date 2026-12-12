@@ -651,7 +651,8 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
 
 ☐ **4.1** ⭐ **Apply password policy, lockout policy, and key user rights in one step.**
 Values: history 24 · max age 90 · min age 1 · min length 12 · complexity on · no reversible encryption · lockout after **5** tries (the official key penalizes < 5) for 30 min · Guest disabled · anonymous SID lookup off.
-User rights: debug / take ownership / drivers / backup / restore = Administrators; **change system time** = Administrators + LOCAL SERVICE ⭐; **create global objects** = Administrators + SERVICE accounts ⭐; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users.
+User rights: debug / take ownership / drivers / backup / restore = Administrators; **change system time** = Administrators + LOCAL SERVICE ⭐; **create global objects** = Administrators + SERVICE accounts ⭐; "act as OS", "create token", "lock pages", "Credential Manager" = no one; Guests denied network, local, and RDP logon; network and local logon = Administrators + Users ("**Everyone may not access this computer from the network**" ⭐ scored in CP-17 and CP-18 Server 2022 Practice).
+Scored in Server keys: max password age, password history, lockout threshold, lockout observation window (ResetLockoutCount), no reversible encryption.
 ⚠️ **Workstations only.** On a domain controller, use §13.
 
 ```powershell
@@ -767,7 +768,7 @@ secpol.msc
 - **User rights:** look for **Everyone**, **Guests**, or regular users on sensitive rights (e.g. SeDebugPrivilege, SeTakeOwnershipPrivilege, SeSystemtimePrivilege). Fix with 4.1.
 - **On a domain controller:** check the domain policy with `Get-ADDefaultDomainPasswordPolicy` (see §13).
 
-☐ **4.3** ⭐ **Turn on all auditing (Success + Failure).** This doesn't show on secpol's "Audit Policy" page, so verify with the second line.
+☐ **4.3** ⭐ **Turn on all auditing (Success + Failure).** This doesn't show on secpol's "Audit Policy" page, so verify with the second line. (Scored subcategories include *Detailed File Share [Failure]* in CP-17 Server 2022 Practice and *Security State Change [Success]* in CP-18 Server 2019 Training 2.)
 
 ```powershell
 auditpol /set /category:* /success:enable /failure:enable
@@ -796,7 +797,7 @@ wevtutil sl Security /ms:209715200
 - *Shutdown without logon* = Disabled
 - *Machine inactivity limit* 900 s
 - *No anonymous enumeration of SAM accounts / shares* ⭐
-- *Everyone doesn't include anonymous*
+- *Let Everyone permissions apply to anonymous users* = Disabled ⭐ (CP-17 and CP-18 Server 2022 Practice)
 - *No LM hash*
 - *NTLMv2 only* (refuse LM & NTLM)
 - *No storage of network credentials*
@@ -1442,7 +1443,7 @@ Get-Service Apache* | Restart-Service
 
 </div>
 
-☐ **7.6** **DNS Server.** Disable it on images that don't need it (scored in 2 Server 2022 keys). On a domain controller it's required, so harden it instead.
+☐ **7.6** ⭐ **DNS Server.** Disable it on images that don't need it ("DNS Server service has been stopped and disabled": CP-17 and CP-18 Server 2022 Practice). On a domain controller it's required, so harden it instead.
 
 <div class="tabs" markdown="1">
 
@@ -1461,7 +1462,7 @@ Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUp
 
 </div>
 
-☐ **7.7** **Mail (SMTP).** Disable it unless the README requires it (scored in 2 Server keys).
+☐ **7.7** ⭐ **Mail (SMTP).** Disable it unless the README requires it ("SMTP service has been stopped and disabled": CP-18 Server 2019 Training and Training 2).
 
 ```powershell
 Stop-Service SMTPSVC -Force -EA 0; Set-Service SMTPSVC -StartupType Disabled -EA 0
@@ -1660,7 +1661,7 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 
 ## 9. Shares & Remote Access
 
-☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
+☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares. Any **other** share whose path is the whole drive `C:\` is not built-in: remove it in 9.2 ("File share disabled for C drive" scored in CP-18 Server 2019 Training 2).
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path, Description
@@ -1923,7 +1924,7 @@ Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Setti
 
 ☐ **10.9** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
 
-☐ **10.10** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
+☐ **10.10** ⭐ **Update apps** (Chrome, Firefox, Notepad++, PuTTY, etc.). ⚠️ Update **in place**: don't uninstall a required app or install it to another folder ("not installed at the default location" is **−5** in 5 Server keys). Run `winget upgrade` first: the **Id** column is the Id to use. winget is on Windows 10/11 only, if present.
 
 <div class="tabs" markdown="1">
 
