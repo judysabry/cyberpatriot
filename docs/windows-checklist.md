@@ -1046,7 +1046,7 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusio
 Remove-MpPreference -ExclusionPath '<path>'
 ```
 
-**Remove file type**
+**Remove extension**
 
 ```powershell
 Remove-MpPreference -ExclusionExtension '<extension>'
