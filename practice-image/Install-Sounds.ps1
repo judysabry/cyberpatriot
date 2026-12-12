@@ -12,7 +12,10 @@ if (-not (Test-Path $scoreDir)) { Write-Host 'C:\PracticeScoring not found. Buil
 # 1. Newest scorer (it writes the state file the sound player watches)
 if (-not $NoScorerUpdate) {
     $base = 'https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image'
-    if (Test-Path "$scoreDir\Score-CP18Server.ps1") { $name = 'Score-CP18Server.ps1'; $url = "$base/cp18-server/$name" }
+    $known = @{ 'Score-CP17S19Training.ps1' = 'cp17-server2019-training'; 'Score-CP17S22Practice.ps1' = 'cp17-server2022-practice'; 'Score-CP18S19Training.ps1' = 'cp18-server2019-training'; 'Score-CP18S19Training2.ps1' = 'cp18-server2019-training2'; 'Score-CP18S22Practice.ps1' = 'cp18-server2022-practice'; 'Score-CPXIVS19Practice.ps1' = 'cpxiv-server2019-practice'; 'Score-CPXIIIS16Training.ps1' = 'cpxiii-server2016-training' }
+    $hit = $known.Keys | Where-Object { Test-Path "$scoreDir\$_" } | Select-Object -First 1
+    if ($hit) { $name = $hit; $url = "$base/$($known[$hit])/$name" }
+    elseif (Test-Path "$scoreDir\Score-CP18Server.ps1") { $name = 'Score-CP18Server.ps1'; $url = "$base/cp18-server/$name" }
     elseif (Test-Path "$scoreDir\Score-StateServer.ps1") { $name = 'Score-StateServer.ps1'; $url = "$base/state-server/$name" }
     else { $name = 'Score-PracticeImage.ps1'; $url = "$base/$name" }
     try {

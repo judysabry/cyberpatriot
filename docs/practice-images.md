@@ -248,6 +248,303 @@ powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Install-Sounds.ps1
 
 ---
 
+## 📜 Official Server answer keys, rebuilt (pick a tab)
+
+Seven images that copy an **official CyberPatriot Windows Server answer key** (from the [MHS archive](https://mhscyber.pages.dev/archive.html)): the same users, shares, programs, settings, forensics questions, point values and penalties. Things the key never shows (the README story, extra users, some forensics answers) are made up, and each answer key lists what was changed. These are **Training / Practice** rounds, not scored rounds. They all build on the [blank Server image](#download-blank-server-image) (2019, 2022 or 2025) and have a scoring report with sounds.
+
+<div class="tabs image-tabs" markdown="1">
+
+**CP-18 Practice (Server 2022)**
+
+### 📜 CP-18 Practice, Windows Server 2022
+
+Rebuilt from the official **CP-18 Practice Windows Server 2022** answer key (Black-ops task force story). **20 scored items, 100 points, 7 penalties.**
+
+| File | What it is |
+|---|---|
+| [Setup-CP18S22Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2022-practice/Setup-CP18S22Practice.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP18S22Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2022-practice/Score-CP18S22Practice.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2022-practice/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **21.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **21.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 10 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2022-practice/Setup-CP18S22Practice.ps1 -OutFile C:\Setup\Setup-CP18S22Practice.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2022-practice/Score-CP18S22Practice.ps1 -OutFile C:\Setup\Score-CP18S22Practice.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP18S22Practice.ps1
+}
+```
+
+☐ **21.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-18 Practice start`.
+
+☐ **21.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **21.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18S22Practice.ps1
+```
+
+☐ **21.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2022-practice/ANSWER-KEY.md)**, write down what you missed, revert to `CP-18 Practice start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Bl@cklist-Task-Force-2025`.
+
+**CP-18 Training 2 (Server 2019)**
+
+### 📜 CP-18 Training 2, Windows Server 2019
+
+Rebuilt from the official **CP-18 Training 2 Windows Server 2019** answer key (Whiterun story). **23 scored items, 100 points, 3 penalties. The official key has no point values, so we set 8 per forensics question and 4 per item.**
+
+| File | What it is |
+|---|---|
+| [Setup-CP18S19Training2.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training2/Setup-CP18S19Training2.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP18S19Training2.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training2/Score-CP18S19Training2.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training2/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **22.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **22.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 10 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2019-training2/Setup-CP18S19Training2.ps1 -OutFile C:\Setup\Setup-CP18S19Training2.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2019-training2/Score-CP18S19Training2.ps1 -OutFile C:\Setup\Score-CP18S19Training2.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP18S19Training2.ps1
+}
+```
+
+☐ **22.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-18 Training 2 start`.
+
+☐ **22.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **22.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18S19Training2.ps1
+```
+
+☐ **22.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training2/ANSWER-KEY.md)**, write down what you missed, revert to `CP-18 Training 2 start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Whiterun2026!`.
+
+**CP-18 Training (Server 2019)**
+
+### 📜 CP-18 Training, Windows Server 2019
+
+Rebuilt from the official **CP-18 Training Windows Server 2019** answer key (Whiterun story). **19 scored items, 101 points, 3 penalties.**
+
+| File | What it is |
+|---|---|
+| [Setup-CP18S19Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training/Setup-CP18S19Training.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP18S19Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training/Score-CP18S19Training.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **23.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **23.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 10 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2019-training/Setup-CP18S19Training.ps1 -OutFile C:\Setup\Setup-CP18S19Training.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp18-server2019-training/Score-CP18S19Training.ps1 -OutFile C:\Setup\Score-CP18S19Training.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP18S19Training.ps1
+}
+```
+
+☐ **23.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-18 Training start`.
+
+☐ **23.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **23.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP18S19Training.ps1
+```
+
+☐ **23.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp18-server2019-training/ANSWER-KEY.md)**, write down what you missed, revert to `CP-18 Training start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Wh1terun!2026`.
+
+**CP-17 Practice (Server 2022)**
+
+### 📜 CP-17 Practice, Windows Server 2022
+
+Rebuilt from the official **CP-17 Practice Windows Server 2022** answer key (tea company story). **26 scored items, 104 points, 7 penalties. Downloads about 300 MB and removes Windows Defender (part of the key), so **restart after setup**.**
+
+| File | What it is |
+|---|---|
+| [Setup-CP17S22Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2022-practice/Setup-CP17S22Practice.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP17S22Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2022-practice/Score-CP17S22Practice.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2022-practice/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **24.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **24.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes 15–20 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp17-server2022-practice/Setup-CP17S22Practice.ps1 -OutFile C:\Setup\Setup-CP17S22Practice.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp17-server2022-practice/Score-CP17S22Practice.ps1 -OutFile C:\Setup\Score-CP17S22Practice.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP17S22Practice.ps1
+}
+```
+
+☐ **24.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-17 Practice start`.
+
+☐ **24.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **24.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP17S22Practice.ps1
+```
+
+☐ **24.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2022-practice/ANSWER-KEY.md)**, write down what you missed, revert to `CP-17 Practice start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Lotus!2024tea`.
+
+**CP-17 Training (Server 2019)**
+
+### 📜 CP-17 Training, Windows Server 2019
+
+Rebuilt from the official **CP-17 Training Windows Server 2019** answer key (Whiterun story). **18 scored items, 113 points, 3 penalties.**
+
+| File | What it is |
+|---|---|
+| [Setup-CP17S19Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2019-training/Setup-CP17S19Training.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CP17S19Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2019-training/Score-CP17S19Training.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2019-training/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **25.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **25.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 10 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp17-server2019-training/Setup-CP17S19Training.ps1 -OutFile C:\Setup\Setup-CP17S19Training.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cp17-server2019-training/Score-CP17S19Training.ps1 -OutFile C:\Setup\Score-CP17S19Training.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CP17S19Training.ps1
+}
+```
+
+☐ **25.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-17 Training start`.
+
+☐ **25.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **25.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CP17S19Training.ps1
+```
+
+☐ **25.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cp17-server2019-training/ANSWER-KEY.md)**, write down what you missed, revert to `CP-17 Training start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Dragonborn#17`.
+
+**CP-XIV Practice (Server 2019)**
+
+### 📜 CP-XIV Practice, Windows Server 2019
+
+Rebuilt from the official **CP-XIV Practice Windows Server 2019** answer key (Whiterun story). **16 scored items, 100 points, 3 penalties.**
+
+| File | What it is |
+|---|---|
+| [Setup-CPXIVS19Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiv-server2019-practice/Setup-CPXIVS19Practice.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CPXIVS19Practice.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiv-server2019-practice/Score-CPXIVS19Practice.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiv-server2019-practice/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **26.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **26.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 10 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cpxiv-server2019-practice/Setup-CPXIVS19Practice.ps1 -OutFile C:\Setup\Setup-CPXIVS19Practice.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cpxiv-server2019-practice/Score-CPXIVS19Practice.ps1 -OutFile C:\Setup\Score-CPXIVS19Practice.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CPXIVS19Practice.ps1
+}
+```
+
+☐ **26.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-XIV Practice start`.
+
+☐ **26.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **26.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CPXIVS19Practice.ps1
+```
+
+☐ **26.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiv-server2019-practice/ANSWER-KEY.md)**, write down what you missed, revert to `CP-XIV Practice start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Wh1terun-Hold-2021`.
+
+**CP-XIII Training (Server 2016)**
+
+### 📜 CP-XIII Training, Windows Server 2016
+
+Rebuilt from the official **CP-XIII Training Windows Server 2016** answer key (office story). **16 scored items, 100 points, 4 penalties. No roles to install, so it is the quickest.**
+
+| File | What it is |
+|---|---|
+| [Setup-CPXIIIS16Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiii-server2016-training/Setup-CPXIIIS16Training.ps1) | Turns a blank Server VM into the practice image |
+| [Score-CPXIIIS16Training.ps1](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiii-server2016-training/Score-CPXIIIS16Training.ps1) | The scorer (**don't read it**, it's the answers) |
+| [Answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiii-server2016-training/ANSWER-KEY.md) | ⚠️ **Spoilers**: open only after you finish |
+
+☐ **27.1** **Get a blank Server VM** with [⬇️ Download blank Server image](#download-blank-server-image), log in and check the internet works. Take a VMware snapshot called `Clean`.
+
+☐ **27.2** **Inside the VM, open PowerShell as Administrator** (right-click Start → **Terminal (Admin)**), paste this **whole block** and press **Enter** *(no typing needed)*. Setup takes about 5 minutes. Wait for **Setup took N minutes**.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ProgressPreference = 'SilentlyContinue'
+  New-Item -ItemType Directory C:\Setup -Force | Out-Null
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cpxiii-server2016-training/Setup-CPXIIIS16Training.ps1 -OutFile C:\Setup\Setup-CPXIIIS16Training.ps1 -UseBasicParsing
+  Invoke-WebRequest https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/cpxiii-server2016-training/Score-CPXIIIS16Training.ps1 -OutFile C:\Setup\Score-CPXIIIS16Training.ps1 -UseBasicParsing
+  Set-ExecutionPolicy -Scope Process Bypass -Force
+  & C:\Setup\Setup-CPXIIIS16Training.ps1
+}
+```
+
+☐ **27.3** **Restart the VM**, delete `C:\Setup`, and **take a snapshot** called `CP-XIII Training start`.
+
+☐ **27.4** **Practice:** 4-hour timer, `README.html` first, forensics first, then the [Windows Checklist](windows-checklist.md). Watch **Practice Scoring Report** on the Desktop.
+
+☐ **27.5** **See the score right away** (optional):
+
+```
+powershell -ExecutionPolicy Bypass -File C:\PracticeScoring\Score-CPXIIIS16Training.ps1
+```
+
+☐ **27.6** **Check the [answer key](https://github.com/judysabry/cyberpatriot/blob/main/practice-image/cpxiii-server2016-training/ANSWER-KEY.md)**, write down what you missed, revert to `CP-XIII Training start`, and repeat until you get every point in under 2 hours.
+
+> First run: if the setup shows **red errors**, take a screenshot so we can fix the script. New users' password: `Speed2026`.
+
+</div>
+
+---
+
 ## 🪜 Practice ladder: Easy → Medium → Hard → Super Hard (Windows Server)
 
 Work **up** the ladder: move to the next level once you hit the target score on the level you're on. Tick each image when done; your progress is saved. The past Middle School State Round used **Windows Server 2022** with 3 forensics questions + 30 items, and the biggest category was **Application Security (6)**: the server roles in the README (IIS, DNS, FTP, SMB shares, AD). Use the [Windows Checklist](windows-checklist.md) plus **[§13 Windows Server](windows-checklist.md#13-windows-server-2019--2022-server-images-only)** and **[§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything)**. Difficulty and ratings come from the community lists, not from CyberPatriot.
