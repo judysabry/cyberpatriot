@@ -56,7 +56,8 @@ window.CPSearch = (function () {
     Array.prototype.forEach.call(c.querySelectorAll('input'), function (i) { i.replaceWith(document.createTextNode(/checkbox|radio/.test(i.type) ? '' : (i.value || i.placeholder || ''))); });
     return c.textContent.replace(/\s+/g, ' ').trim();
   }
-  return { words: words, query: query, score: score, text: text };
+  function hits(q, w) { var l = [{ w: w.toLowerCase(), s: stem(w.toLowerCase()) }]; return wordScore(q, l) > 0; }
+  return { words: words, query: query, score: score, text: text, hits: hits };
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -724,7 +725,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     for (var p = node.previousElementSibling, n = 0; p && n < 3; p = p.previousElementSibling, n++) {
       if (/^(H1|H2|H3|PRE)$/.test(p.tagName) || p.querySelector('pre')) break;
-      if (/^(P|LI|UL|OL|BLOCKQUOTE)$/.test(p.tagName) && p.textContent.trim()) { parts.push(CPSearch.text(p)); break; }
+      if (/^(P|LI|UL|OL|BLOCKQUOTE)$/.test(p.tagName) && p.textContent.trim()) { parts.push(CPSearch.text(p)); capEls.push(p); break; }
     }
     if (parts.length < 2 && panel) {
       var outer = panel.parentElement.previousElementSibling;
@@ -732,11 +733,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     return parts.join(' › ');
   }
-  var cmds = Array.prototype.filter.call(document.querySelectorAll('pre'), function (pre) { return !pre.closest('.floatbar, .sec-menu'); }).map(function (pre) {
-    var sec = sectionOf(pre), cap = captionOf(pre), code = CPSearch.text(pre);
-    var title = cap || (sec ? sec.title : 'Command');
-    return { pre: pre, cmd: true, title: title, sec: sec ? sec.title : '', code: code,
-             tw: CPSearch.words(title), bw: CPSearch.words(code + ' ' + (sec ? sec.title : '')) };
+  // Every piece of content is a search result: commands, table rows, list items and paragraphs.
+  var pieces = [], capEls = [], caps = new Map();
+  Array.prototype.forEach.call(document.querySelectorAll('pre'), function (pre) { caps.set(pre, captionOf(pre)); });
+  Array.prototype.forEach.call(document.querySelectorAll('pre, tr, li, p, dd'), function (el) {
+    if (el.closest('.floatbar, .sec-menu, .toc, nav, header, .topbar, .tab-nav, h1, h2, h3, thead')) return;
+    var tag = el.tagName;
+    if (capEls.indexOf(el) !== -1) return;                       // a command's caption shows with the command
+    if (tag !== 'PRE') {
+      if (el.querySelector('pre, li, p, table')) return;          // only the smallest pieces
+      if (tag === 'P' && el.closest('li, td, th')) return;
+    }
+    var sec = sectionOf(el), txt = tag === 'PRE' ? CPSearch.text(el) : CPSearch.text(el);
+    if (!txt || txt.length < 3) return;
+    var it = { el: el, cmd: tag === 'PRE', text: txt, sec: sec ? sec.title : '' };
+    if (it.cmd) it.cap = caps.get(el) || '';
+    if (tag === 'TR') it.text = Array.prototype.map.call(el.children, function (c) { return CPSearch.text(c); }).join('  ·  ');
+    it.tw = CPSearch.words(it.text + ' ' + (it.cap || ''));
+    it.bw = CPSearch.words(it.sec);
+    it.lw = CPSearch.words((it.cap || it.text).slice(0, 110));  // the first line: step title or caption
+    it.len = it.text.length + (it.cap || '').length;
+    pieces.push(it);
   });
   var wrap = document.createElement('div'); wrap.className = 'sec-wrap';
   var btn = document.createElement('button');
@@ -744,10 +761,10 @@ document.addEventListener('DOMContentLoaded', function () {
   btn.title = 'Search and jump to any section';
   btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
   var menu = document.createElement('nav'); menu.className = 'sec-menu'; menu.hidden = true;
-  var head = document.createElement('div'); head.className = 'list-head'; head.textContent = '🔍 Search sections & commands';
+  var head = document.createElement('div'); head.className = 'list-head'; head.textContent = '🔍 Search this page';
   var search = document.createElement('input');
   search.type = 'search'; search.className = 'list-search';
-  search.placeholder = 'Search sections and commands (e.g. port listen)';
+  search.placeholder = 'Search everything on this page (e.g. port listen)';
   search.setAttribute('aria-label', 'Search sections');
   var subs = true; // in-list switch: show sub-sections (h3) too; starts ON each time the list opens
   var sw = document.createElement('button');
@@ -767,7 +784,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var shown = [];
   function jump(it) {
     close();
-    var target = it.cmd ? it.pre : it.h;
+    var target = it.el || it.h;
     for (var el = target; el; el = el.parentElement) {
       if (el.tagName === 'DETAILS') el.open = true;
       if (el.classList && el.classList.contains('tab-panel') && el.hidden) {
@@ -776,30 +793,33 @@ document.addEventListener('DOMContentLoaded', function () {
         if (nav && nav.children[k]) nav.children[k].click();
       }
     }
-    if (!it.cmd) history.replaceState(null, '', '#' + it.h.id);
-    target.scrollIntoView({ behavior: 'smooth', block: it.cmd ? 'center' : 'start' });
+    if (it.h) history.replaceState(null, '', '#' + it.h.id);
+    target.scrollIntoView({ behavior: 'smooth', block: it.h ? 'start' : 'center' });
     target.classList.remove('flash-step'); void target.offsetWidth; target.classList.add('flash-step');
   }
-  function snippet(text, qw) {
-    var low = text.toLowerCase(), i = -1;
-    for (var k = 0; k < qw.length && i < 0; k++) i = low.indexOf(qw[k].slice(0, 4));
-    if (i < 0) i = 0;
-    var st = Math.max(0, i - 30);
-    return (st ? '…' : '') + text.slice(st, i + 80).replace(/\s+/g, ' ').trim() + (text.length > i + 80 ? '…' : '');
+  function marked(parent, text, qw) { // writes text into parent, highlighting the words that matched
+    String(text).split(/([A-Za-z0-9$]+)/).forEach(function (part, i) {
+      if (i % 2 && qw.some(function (q) { return CPSearch.hits(q, part); })) {
+        var m = document.createElement('mark'); m.textContent = part; parent.appendChild(m);
+      } else if (part) parent.appendChild(document.createTextNode(part));
+    });
   }
+  function cut(t, n) { return t.length > n ? t.slice(0, n - 1) + '…' : t; }
   function makeRow(it, q, qw, cur) {
     var a = document.createElement('a');
-    a.href = it.cmd ? '#' : '#' + it.h.id;
-    if (it.cmd) {
-      a.className = 'sec-cmd';
-      a.appendChild(document.createTextNode(it.title.length > 90 ? it.title.slice(0, 88) + '…' : it.title));
-      var c = document.createElement('code'); c.className = 'sec-code'; c.textContent = it.code.length > 110 ? it.code.slice(0, 108) + '\u2026' : it.code; a.appendChild(c);
-      if (it.sec) { var sn = document.createElement('span'); sn.className = 'sec-snip'; sn.textContent = it.sec; a.appendChild(sn); }
-    } else {
+    a.href = it.h ? '#' + it.h.id : '#';
+    if (it.h) {
       a.textContent = (it.sub && !q ? '↳ ' : '') + it.title;
       if (it.sub && !q) a.className = 'sec-sub';
       if (it === cur) a.classList.add('current');
-      if (q && it.tsc < 2.5 * 4 * qw.length) { var sp = document.createElement('span'); sp.className = 'sec-snip'; sp.textContent = snippet(it.body, qw); a.appendChild(sp); }
+    } else {
+      a.className = 'sec-hit';
+      if (it.cmd && it.cap) { var cp = document.createElement('span'); cp.className = 'sec-cap'; marked(cp, cut(it.cap, 160), qw); a.appendChild(cp); }
+      var body = document.createElement(it.cmd ? 'code' : 'span');
+      body.className = it.cmd ? 'sec-code' : 'sec-text';
+      marked(body, cut(it.text, it.cmd ? 300 : 260), qw);
+      a.appendChild(body);
+      if (it.sec) { var sn = document.createElement('span'); sn.className = 'sec-snip'; sn.textContent = it.sec; a.appendChild(sn); }
     }
     a.addEventListener('click', function (e) { e.preventDefault(); jump(it); });
     return a;
@@ -818,16 +838,19 @@ document.addEventListener('DOMContentLoaded', function () {
       if (cur) setTimeout(function () { var c = res.querySelector('a.current'); if (c) c.scrollIntoView({ block: 'nearest' }); }, 0);
       return;
     }
-    function rank(list) {
-      return list.map(function (it, i) { it.tsc = CPSearch.score(qw, it.tw, it.bw); it.ix = i; return it; })
+    function rank(list, bodyToo) {
+      return list.map(function (it, i) { it.tsc = CPSearch.score(qw, it.tw, bodyToo ? it.bw : []); it.ix = i; return it; })
         .filter(function (it) { return it.tsc > 0; })
         .sort(function (x, y) { return (y.tsc - x.tsc) || (x.ix - y.ix); });
     }
-    var sh = rank(pool), ch = rank(cmds).slice(0, 40);
-    shown = ch.concat(sh);
-    if (!shown.length) { title('Nothing matches "' + search.value.trim() + '"'); return; }
-    if (ch.length) { title('Commands (' + ch.length + (ch.length === 40 ? '+' : '') + ')'); ch.forEach(function (it) { res.appendChild(makeRow(it, q, qw)); }); }
-    if (sh.length) { title('Sections (' + sh.length + ')'); sh.forEach(function (it) { res.appendChild(makeRow(it, q, qw, cur)); }); }
+    var sh = rank(pool, false), ph = rank(pieces, true);
+    ph.forEach(function (it) { it.tsc += (CPSearch.score(qw, it.lw, []) ? 12 : 0) + (it.cmd ? 6 : 0) - Math.min(4, it.len / 150); });
+    ph.sort(function (x, y) { return (y.tsc - x.tsc) || (x.ix - y.ix); });
+    var more = ph.length > 60; ph = ph.slice(0, 60);
+    shown = ph.length ? ph.concat(sh) : sh;
+    if (!ph.length && !sh.length) { title('Nothing matches "' + search.value.trim() + '"'); return; }
+    if (ph.length) { title('Matches (' + ph.length + (more ? '+, type more words to narrow' : '') + ')'); ph.forEach(function (it) { res.appendChild(makeRow(it, q, qw)); }); }
+    if (sh.length) { title('Sections named like this (' + sh.length + ')'); sh.forEach(function (it) { res.appendChild(makeRow(it, q, qw, cur)); }); }
   }
   function open() { search.value = ''; subs = true; paintSw(); fill(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(function () { search.focus(); }, 0); }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
