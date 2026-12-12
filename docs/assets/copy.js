@@ -635,41 +635,110 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// "Sections" menu button in the bottom toolbar: jump to any section
+// "Sections" button in the bottom toolbar: search box + list of every section (h2) and sub-section (h3).
+// Empty box = the whole list; typing searches headings first, then the text inside each section. Enter jumps to the first result.
 document.addEventListener('DOMContentLoaded', function () {
   var bar = document.querySelector('.floatbar');
-  var heads = Array.prototype.filter.call(document.querySelectorAll('h2'), function (h) { return !h.closest('blockquote'); });
-  if (!bar || heads.length < 2) return;
-  var wrap = document.createElement('div');
-  wrap.className = 'sec-wrap';
-  var btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'fb-btn'; btn.textContent = '☰ Sections';
-  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-  var menu = document.createElement('nav');
-  menu.className = 'sec-menu'; menu.hidden = true;
-  var title = document.createElement('div'); title.className = 'sec-title'; title.textContent = 'Jump to section';
-  menu.appendChild(title);
-  var top = document.createElement('a'); top.href = '#'; top.textContent = '↑ Top of page';
-  top.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); close(); });
-  menu.appendChild(top);
-  heads.forEach(function (h) {
+  var heads = Array.prototype.filter.call(document.querySelectorAll('h2, h3'), function (h) { return !h.closest('blockquote, .sec-menu, .floatbar'); });
+  if (!bar || heads.filter(function (h) { return h.tagName === 'H2'; }).length < 2) return;
+  var items = heads.map(function (h) {
     if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-');
-    var a = document.createElement('a');
-    a.href = '#' + h.id;
-    a.textContent = h.textContent.trim();
-    a.addEventListener('click', function () { close(); });
-    menu.appendChild(a);
+    var body = [], n = h.nextElementSibling;
+    while (n && !/^(H1|H2|H3)$/.test(n.tagName)) { body.push(n.textContent); n = n.nextElementSibling; }
+    var title = h.textContent.trim();
+    return { h: h, title: title, sub: h.tagName === 'H3', t: title.toLowerCase(), body: body.join(' ').replace(/\s+/g, ' ') };
   });
-  function open() { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); highlight(); }
-  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-  function highlight() {
-    var cur = null;
-    heads.forEach(function (h) { if (h.getBoundingClientRect().top < 120) cur = h; });
-    Array.prototype.forEach.call(menu.querySelectorAll('a'), function (a) {
-      a.classList.toggle('current', !!cur && a.getAttribute('href') === '#' + cur.id);
-    });
+  var wrap = document.createElement('div'); wrap.className = 'sec-wrap';
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'fb-btn'; btn.textContent = '🔍 Sections ▾';
+  btn.title = 'Search and jump to any section';
+  btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+  var menu = document.createElement('nav'); menu.className = 'sec-menu'; menu.hidden = true;
+  var head = document.createElement('div'); head.className = 'list-head'; head.textContent = '🔍 Search sections';
+  var search = document.createElement('input');
+  search.type = 'search'; search.className = 'list-search';
+  search.placeholder = 'Search this page (e.g. hash, owner, port)';
+  search.setAttribute('aria-label', 'Search sections');
+  var subs = true; // in-list switch: show sub-sections (h3) too; starts ON each time the list opens
+  var sw = document.createElement('button');
+  sw.type = 'button'; sw.className = 'fb-toggle list-hide';
+  function paintSw() {
+    sw.innerHTML = '<span class="sw" aria-hidden="true"></span> Sub-sections';
+    sw.classList.toggle('on', subs);
+    sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', subs ? 'true' : 'false');
+    sw.title = subs ? 'ON: list shows sections and sub-sections' : 'OFF: list shows main sections only';
   }
-  btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) open(); else close(); });
+  paintSw();
+  sw.addEventListener('click', function (e) { e.stopPropagation(); subs = !subs; paintSw(); fill(); search.focus(); });
+  var row = document.createElement('div'); row.className = 'list-row';
+  row.appendChild(search); row.appendChild(sw);
+  var res = document.createElement('div');
+  menu.appendChild(head); menu.appendChild(row); menu.appendChild(res);
+  var shown = [];
+  function jump(it) {
+    close();
+    for (var el = it.h; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS') el.open = true;
+      if (el.classList && el.classList.contains('tab-panel') && el.hidden) {
+        var box = el.parentElement, ps = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('tab-panel'); });
+        var nav = box.querySelector(':scope > .tab-nav'), k = ps.indexOf(el);
+        if (nav && nav.children[k]) nav.children[k].click();
+      }
+    }
+    history.replaceState(null, '', '#' + it.h.id);
+    it.h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    it.h.classList.remove('flash-step'); void it.h.offsetWidth; it.h.classList.add('flash-step');
+  }
+  function snippet(it, words) {
+    var low = it.body.toLowerCase(), i = -1;
+    for (var k = 0; k < words.length && i < 0; k++) i = low.indexOf(words[k]);
+    if (i < 0) return '';
+    var st = Math.max(0, i - 30);
+    return (st ? '…' : '') + it.body.slice(st, i + 70).trim() + '…';
+  }
+  function fill() {
+    res.innerHTML = '';
+    var q = search.value.trim().toLowerCase();
+    var t = document.createElement('div'); t.className = 'sec-title';
+    var cur = null;
+    items.forEach(function (it) { if (it.h.getBoundingClientRect().top < 120 && it.h.offsetParent) cur = it; });
+    var words = q ? q.split(/\s+/) : [];
+    var pool = items.filter(function (it) { return subs || !it.sub; });
+    if (!q) { shown = pool; t.textContent = (subs ? 'All sections' : 'Main sections') + ' (' + pool.length + ')'; }
+    else {
+      var hits = pool.filter(function (it) {
+        var all = it.t + ' ' + it.body.toLowerCase();
+        return words.every(function (w) { return all.indexOf(w) !== -1; });
+      });
+      hits.forEach(function (it, i) {
+        it.sc = (it.t.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return it.t.indexOf(w) !== -1; }).length * 10;
+        it.ix = i;
+      });
+      hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
+      shown = hits;
+      t.textContent = hits.length ? 'Sections matching "' + search.value.trim() + '" (' + hits.length + ')' : 'Nothing matches "' + search.value.trim() + '"';
+    }
+    res.appendChild(t);
+    shown.forEach(function (it) {
+      var a = document.createElement('a');
+      a.href = '#' + it.h.id;
+      a.textContent = (it.sub && !q ? '↳ ' : '') + it.title;
+      if (it.sub && !q) a.className = 'sec-sub';
+      if (it === cur) a.classList.add('current');
+      if (q && it.sc < 10) {
+        var sn = document.createElement('span'); sn.className = 'sec-snip'; sn.textContent = snippet(it, words);
+        a.appendChild(sn);
+      }
+      a.addEventListener('click', function (e) { e.preventDefault(); jump(it); });
+      res.appendChild(a);
+    });
+    if (!q && cur) setTimeout(function () { var c = res.querySelector('a.current'); if (c) c.scrollIntoView({ block: 'nearest' }); }, 0);
+  }
+  function open() { search.value = ''; subs = true; paintSw(); fill(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(function () { search.focus(); }, 0); }
+  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) { document.querySelectorAll('.sec-menu').forEach(function (m) { if (m !== menu && !m.hidden) m.parentElement.querySelector('button.fb-btn').click(); }); open(); } else close(); });
+  search.addEventListener('input', fill);
+  search.addEventListener('keydown', function (e) { if (e.key === 'Enter' && shown.length) { e.preventDefault(); jump(shown[0]); } });
   document.addEventListener('click', function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   wrap.appendChild(menu); wrap.appendChild(btn);
