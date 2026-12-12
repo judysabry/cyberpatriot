@@ -23,6 +23,19 @@ Practice images to download and train on. Most come from the community list main
 
 **How to train:** set a 4-hour timer → read the README → forensics first → work the [Windows Checklist](windows-checklist.md) top to bottom (try **⭐ Scored only** first) → compare with the answer key and write down what you missed.
 
+**Finished? Click Submit.** Our images' **Practice Scoring Report** has a **Submit** button. It opens a page listing every scored item you **missed** (with points) and your penalties. Press **Back to the live score** to keep working. Built your image **before 12 Dec 2026**? It has no button yet: paste this in an **Administrator** PowerShell inside the VM *(no typing needed)*. It updates the scorer, and the button appears within a minute.
+
+```
+& {
+  [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+  $dirs = @{ 'Score-PracticeImage.ps1' = ''; 'Score-CP18Server.ps1' = 'cp18-server/'; 'Score-StateServer.ps1' = 'state-server/'; 'Score-CP18S22Practice.ps1' = 'cp18-server2022-practice/'; 'Score-CP18S19Training2.ps1' = 'cp18-server2019-training2/'; 'Score-CP18S19Training.ps1' = 'cp18-server2019-training/'; 'Score-CP17S22Practice.ps1' = 'cp17-server2022-practice/'; 'Score-CP17S19Training.ps1' = 'cp17-server2019-training/'; 'Score-CPXIVS19Practice.ps1' = 'cpxiv-server2019-practice/'; 'Score-CPXIIIS16Training.ps1' = 'cpxiii-server2016-training/' }
+  Get-ChildItem C:\PracticeScoring\Score-*.ps1 | Where-Object { $dirs.ContainsKey($_.Name) } | ForEach-Object {
+    Invoke-WebRequest "https://raw.githubusercontent.com/judysabry/cyberpatriot/main/practice-image/$($dirs[$_.Name])$($_.Name)" -OutFile $_.FullName -UseBasicParsing
+    "Updated $($_.Name)"
+  }
+}
+```
+
 **Forensics asks "where is the file…" / "what is the path of…"?** Use [Forensics Guide → 🔍 Find a file by name](forensics-guide.md#-find-a-file-by-name): type part of the file name, copy the **FullName** it shows, and answer with that full path, no quotes (e.g. `C:\Users\awalker\Documents\password.txt`). Need its owner, dates or hash next? Same guide, [File & folder attributes](forensics-guide.md#️-file--folder-attributes-timestamps-hidden-owner).
 
 ---

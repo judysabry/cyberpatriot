@@ -106,11 +106,11 @@ foreach ($u in 'dmorgan', 'lwhite', 'bkim', 'sjones', 'tnguyen') {
 
 function Planted($item) { -not $item.need -or $cfg.apps.($item.need) }
 
-$found = @(); $total = 0; $possible = 0; $count = 0
+$found = @(); $missed = @(); $total = 0; $possible = 0; $count = 0
 foreach ($c in $checks) {
     if (-not (Planted $c)) { continue }
     $possible += $c.p; $count++
-    if (& $c.ok) { $found += $c; $total += $c.p }
+    if (& $c.ok) { $found += $c; $total += $c.p } else { $missed += $c }
 }
 $lost = @()
 foreach ($pen in $penalties) {
@@ -122,15 +122,35 @@ $rows = ($found | ForEach-Object { "<li>$($_.t) - $($_.p) pts</li>" }) -join "`n
 $penRows = ($lost | ForEach-Object { "<li class='pen'>$($_.t) - $($_.p) pts</li>" }) -join "`n"
 @"
 <!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Practice Scoring Report</title>
-<style>body{font-family:Segoe UI,Arial;max-width:760px;margin:30px auto}h1{color:#1d3c6e}.score{font-size:28px;font-weight:bold}.pen{color:#c00}li{margin:4px 0}</style></head><body>
+<style>body{font-family:Segoe UI,Arial;max-width:760px;margin:30px auto}h1{color:#1d3c6e}.score{font-size:28px;font-weight:bold}.pen{color:#c00}li{margin:4px 0}a.btn{display:inline-block;background:#1d3c6e;color:#fff;padding:10px 26px;border-radius:6px;font-size:18px;font-weight:bold;text-decoration:none}a.btn:hover{background:#2c5aa0}</style></head><body>
 <h1>Practice Scoring Report: State Round Server</h1>
 <p>Updated $stamp (refreshes every 30 seconds; the scorer runs every minute)</p>
 <p class="score">$total out of $possible points</p>
 <p>$($found.Count) out of $count scored security issues fixed</p>
+<p><a class="btn" href="MissedItems.html">Submit</a> &nbsp;Shows the items you missed (spoilers!)</p>
 <h2>Penalties</h2><ul>$penRows</ul>
 <h2>Fixed vulnerabilities</h2><ul>$rows</ul>
 </body></html>
 "@ | Set-Content "$scoreDir\ScoringReport.html" -Encoding UTF8
+# Submit page: what is still missing. A separate file with no auto-refresh, so it stays put and needs no scripts.
+function Enc($x) { [Net.WebUtility]::HtmlEncode("$x") }
+$missedPts = 0; foreach ($c in $missed) { $missedPts += $c.p }
+$missRows = ($missed | ForEach-Object { "<li>$(Enc $_.t): $($_.p) pts</li>" }) -join "`n"
+if (-not $missRows) { $missRows = '<li>Nothing! You found every scored item.</li>' }
+$missPen = ($lost | ForEach-Object { "<li class='pen'>$(Enc $_.t): -$($_.p) pts</li>" }) -join "`n"
+if (-not $missPen) { $missPen = '<li>None</li>' }
+@"
+<!doctype html><html><head><meta charset="utf-8"><title>Missed Items</title>
+<style>body{font-family:Segoe UI,Arial;max-width:760px;margin:30px auto}h1{color:#1d3c6e}.score{font-size:28px;font-weight:bold}.pen{color:#c00}.miss{color:#b45f06}li{margin:4px 0}a.btn{display:inline-block;background:#1d3c6e;color:#fff;padding:10px 26px;border-radius:6px;font-size:18px;font-weight:bold;text-decoration:none}</style></head><body>
+<h1>Submitted: State Round Server</h1>
+<p>Scored $stamp. This page does not refresh: press F5 or Submit again to re-check.</p>
+<p class="score">$total out of $possible points</p>
+<p>$($found.Count) out of $count scored security issues fixed. You missed $($missed.Count) items worth $missedPts points.</p>
+<h2 class="miss">Missed items</h2><ul class="miss">$missRows</ul>
+<h2>Penalties</h2><ul>$missPen</ul>
+<p><a class="btn" href="ScoringReport.html">Back to the live score</a></p>
+</body></html>
+"@ | Set-Content "$scoreDir\MissedItems.html" -Encoding UTF8
 # Read by the sound player (Install-Sounds.ps1).
 @($found | ForEach-Object { "F|$($_.t)" }) + @($lost | ForEach-Object { "L|$($_.t)" }) | Set-Content "$scoreDir\state.txt"
 
