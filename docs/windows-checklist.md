@@ -1171,6 +1171,22 @@ Get-SmbShare | Select-Object Name, Path, Description
 
 - **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk (you don't need to type it). Ignore `ADMIN$`, `C$`, `IPC$`.
 
+**Remove a share: by name**
+
+```powershell
+Remove-SmbShare -Name '<share name>' -Force
+```
+
+- For a share the README **doesn't** list (unauthorized). Only the sharing stops: the folder and its files stay. Answer forensics questions about it first. ⚠️ Never remove `ADMIN$`, `C$`, `IPC$` or a README-required share.
+
+**Remove a share: by path**
+
+```powershell
+Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
+```
+
+- Use if **by name** gives an error. Copy the **Path** from **List shares**.
+
 **Who has access: share**
 
 ```powershell
