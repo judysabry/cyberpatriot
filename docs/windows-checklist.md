@@ -1016,7 +1016,29 @@ Slow way (can take a minute or more, especially when Defender is off or still st
 $found=0; foreach($b in 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Exclusions','HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions'){ foreach($t in 'Paths','Extensions','Processes'){ $k=Get-Item "$b\$t" -EA 0; if($k){ foreach($v in $k.Property){ $found++; "$t : $v" + $(if($b -like '*Policies*'){' (policy)'}) } } } }; if(!$found){'No exclusions found'}
 ```
 
-- **(policy)** lines come back after removing; see the note in 6.3.
+- A **(policy)** line comes back if you only use the Remove tabs: use the three **Policy** tabs first, then the Remove tab for the same item (images often set both).
+
+**Policy: 1. Open editor**
+
+```powershell
+gpedit.msc
+```
+
+- **Computer Configuration → Administrative Templates → Windows Components → Microsoft Defender Antivirus → Exclusions** → double-click **Extension Exclusions** (file types), **Path Exclusions** (folders) or **Process Exclusions** (programs) → **Not Configured** → **OK**. ("Windows Defender does not exclude .exe file extensions" scored in CP-17 and CP-18 Server 2022 Practice.)
+
+**Policy: 2. Apply now**
+
+```powershell
+gpupdate /target:computer /force
+```
+
+**Policy: 3. Still listed?**
+
+```powershell
+Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions\Extensions' -Name '<extension>'
+```
+
+- Only if a **(policy)** line is still there after steps 1 and 2. Type the name exactly as listed (e.g. `exe`). For folders use `Paths`, for programs `Processes` instead of `Extensions`.
 
 **Remove folder**
 
@@ -1029,6 +1051,8 @@ Remove-MpPreference -ExclusionPath '<path>'
 ```powershell
 Remove-MpPreference -ExclusionExtension '<extension>'
 ```
+
+- For `.exe`, remove both spellings: type `exe`, run it, then `.exe` and run it again.
 
 **Remove program**
 
