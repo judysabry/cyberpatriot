@@ -562,7 +562,17 @@ document.addEventListener('DOMContentLoaded', function () {
         var box = document.createElement('span');
         box.className = 'li-box' + (isDone(g) ? ' on' : '');
         box.textContent = isDone(g) ? '\u2713' : '';
-        box.title = isDone(g) ? 'Checked' : 'Not checked yet';
+        box.title = isDone(g) ? 'Tap to untick this step' : 'Tap to tick this step';
+        box.setAttribute('role', 'checkbox'); box.setAttribute('aria-checked', isDone(g) ? 'true' : 'false');
+        box.addEventListener('click', function (e) {
+          // the box ticks/unticks the step; the rest of the row still jumps to it
+          e.preventDefault(); e.stopPropagation();
+          var cb = g.step.querySelector('.step-cb');
+          if (!cb) return;
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+          search.focus({ preventScroll: true });
+        });
         a.appendChild(box);
         a.appendChild(document.createTextNode((g.num ? g.num + '  ' : '') + (g.starred ? '\u2B50 ' : '') + g.title));
         if (isDone(g)) a.className = 'is-done';
