@@ -1832,9 +1832,30 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 
 ☐ **10.2** ⭐ **Search for common prohibited software** (hacking tools, remote access, P2P, games, junk). (scored removals: Angry IP Scanner, AnyDesk, Minesweeper in the CP-19 Middle School Introductory Round; Wireshark, CCleaner in CP-18 Round 1; TicTacToe, Cursor in CP-18 Round 2)
 
+*Every program removed in the official Windows/Server keys: Wireshark, CCleaner, PC Cleaner, NetStumbler, Vistumbler, Nmap, Hashcat, Hash Suite, Angry IP Scanner, Burp Suite, Metasploit (and its installer), Brutus (zip), TeamViewer, AnyDesk, TV 3L PC, Open TFTP Server, BitTorrent, Adaware Web Companion, Reimage Repair, RealPlayer, Jellyfin Media Player, Python 3, GooseDesktop, Pong, Minesweeper, TicTacToe, Cursor, a shellshock script, and the netcat and Tini backdoors (11.11, 12.5).*
+
+<div class="tabs" markdown="1">
+
+**Installed programs**
+
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|netstumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|tictactoe|tic tac toe|cursor|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|stumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|reimage|tv ?3l|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|tictactoe|tic tac toe|cursor|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
 ```
+
+- Remove what you find with 10.3 or 10.4.
+
+**Portable programs and archives**
+
+```powershell
+Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -match 'goose|pong|brutus|metasploit|shellshock|hashcat|hash ?suite|nmap|wireshark|stumbler|ophcrack|cain|mimikatz|angry ?ip|anydesk|teamviewer|cleaner|tftp|tictactoe|minesweeper|crack' | Select-Object FullName
+```
+
+- Finds programs that were just unzipped or copied (no uninstall entry, so the **Installed programs** tab misses them), plus zips and installers. Scored this way: GooseDesktop folder, **pong** folder in the home folder, **brutus** zip in Public Downloads, **Metasploit** installer in C:\TODO.
+- Searches all of C:\ except Windows, so give it a minute.
+- Delete what you find with the **No uninstall string** tab in 10.4.
+
+</div>
+
 *(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
 ☐ **10.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
@@ -1905,6 +1926,42 @@ msiexec /x '<GUID with braces>' /qn
 
 - Quoted path: put **&** in front in PowerShell. Add options (e.g. /S) after the closing quote.
 - "File not found": the program is already removed and only its leftover registry entry remains.
+
+**No uninstall string (portable)**
+
+For a program that has **no** uninstall string, e.g. GooseDesktop or Pong (it was unzipped or copied, never installed). You delete its folder.
+
+Step 1: if it's running, find where its EXE is *(fill in the box)*. Write the path down: a forensics question may ask for it.
+
+```powershell
+Get-Process '*<app name>*' -EA 0 | Select-Object Name, Path
+```
+
+Step 2: not running? Find its files *(fill in the box)*. Searches all of C:\ except Windows, so give it a minute.
+
+```powershell
+Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -like '*<app name>*' | Select-Object FullName
+```
+
+Step 3: close it *(fill in the box)*. Otherwise Windows says the folder "is open in another program".
+
+```powershell
+Get-Process '*<app name>*' -EA 0 | Stop-Process -Force
+```
+
+Step 4: **this step deletes it.** Paste the **folder** that holds the EXE (the path from Step 1 or 2 without `\<name>.exe` on the end). For a single file, e.g. a `.zip` or `.msi`, paste the whole file path.
+
+```powershell
+Remove-Item '<folder or file path>' -Recurse -Force
+```
+
+Step 5: check that nothing starts it again *(fill in the box)*. No output = nothing to fix. If something shows, remove it: a Run key with [11.6](#step-11-6), a Startup folder shortcut found in [11.7](#step-11-7) with `Remove-Item`, a scheduled task with the **Comes back** tab in [12.5](#step-12-5).
+
+```powershell
+Get-CimInstance Win32_StartupCommand | Where-Object Command -like '*<app name>*' | Select-Object Name, Command, Location
+```
+
+Step 6: run **Step 2** again. No output = removed. Then check the scoring report.
 
 **Other ways**
 
