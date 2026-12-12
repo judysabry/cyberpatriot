@@ -2313,10 +2313,10 @@ Step 2: type the backdoor's PID from Step 1 *(fill in the box)*.
 $procId = <PID>
 ```
 
-Step 3: stop it and delete its file *(no typing needed)*. It never deletes real Windows programs such as `powershell.exe`.
+Step 3: stop it and delete its file *(no typing needed)*. It waits until the program has fully closed, tries the delete for up to 10 seconds, and says **Deleted** or **NOT deleted**. It never deletes real Windows programs such as `powershell.exe`.
 
 ```powershell
-$exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { Start-Sleep 1; Remove-Item $exe -Force; "Deleted $exe" }
+$exe = (Get-Process -Id $procId).Path; Stop-Process -Id $procId -Force; Wait-Process -Id $procId -Timeout 15 -EA 0; if ((Split-Path $exe -Leaf) -in 'powershell.exe','pwsh.exe','cmd.exe','svchost.exe') { "Kept $exe (real Windows program): delete what starts it instead (11.10, Find what starts it)" } else { foreach ($i in 1..10) { Remove-Item $exe -Force -EA 0; if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }; if (Test-Path $exe) { "NOT deleted: $exe is still in use or protected. See 12.5 below." } else { "Deleted $exe" } }
 ```
 
 *Permission denied in Step 3, or it keeps coming back? Use the tabs in [12.5](#step-12-5).*
