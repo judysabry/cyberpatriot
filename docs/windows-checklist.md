@@ -1016,7 +1016,27 @@ Slow way (can take a minute or more, especially when Defender is off or still st
 $found=0; foreach($b in 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Exclusions','HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions'){ foreach($t in 'Paths','Extensions','Processes'){ $k=Get-Item "$b\$t" -EA 0; if($k){ foreach($v in $k.Property){ $found++; "$t : $v" + $(if($b -like '*Policies*'){' (policy)'}) } } } }; if(!$found){'No exclusions found'}
 ```
 
-- A **(policy)** line comes back if you only use the Remove tabs: use the three **Policy** tabs first, then the Remove tab for the same item (images often set both).
+- A line ending in **(policy)** comes back after the Remove tabs: use the **Policy** tabs for it (rare; images may set both, so check the list again after).
+
+**Remove folder**
+
+```powershell
+Remove-MpPreference -ExclusionPath '<path>'
+```
+
+**Remove extension**
+
+```powershell
+Remove-MpPreference -ExclusionExtension '<extension>'
+```
+
+- For `.exe`, remove both spellings: type `exe`, run it, then `.exe` and run it again.
+
+**Remove program**
+
+```powershell
+Remove-MpPreference -ExclusionProcess '<program.exe>'
+```
 
 **Policy: 1. Open editor**
 
@@ -1039,26 +1059,6 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusio
 ```
 
 - Only if a **(policy)** line is still there after steps 1 and 2. Type the name exactly as listed (e.g. `exe`). For folders use `Paths`, for programs `Processes` instead of `Extensions`.
-
-**Remove folder**
-
-```powershell
-Remove-MpPreference -ExclusionPath '<path>'
-```
-
-**Remove extension**
-
-```powershell
-Remove-MpPreference -ExclusionExtension '<extension>'
-```
-
-- For `.exe`, remove both spellings: type `exe`, run it, then `.exe` and run it again.
-
-**Remove program**
-
-```powershell
-Remove-MpPreference -ExclusionProcess '<program.exe>'
-```
 
 </div>
 
