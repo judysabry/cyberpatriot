@@ -1,3 +1,64 @@
+// Forgiving search used by every search box on the site.
+// Each typed word may be the start of a word ("list"), another ending ("listening" ~ "listens"),
+// or have a small typo ("listneing", "prot"). Every typed word must match somewhere.
+window.CPSearch = (function () {
+  function stem(w) { return w.length > 5 ? w.replace(/(ings|ing|ers|er|ed|es|s)$/, '') : w.replace(/s$/, ''); }
+  function words(text) {
+    var raw = String(text).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+    var out = {}, all = raw.split(/[^a-z0-9$]+/).concat(String(text).toLowerCase().split(/[^a-z0-9$.\-]+/));
+    all.forEach(function (w) { if (w) out[w] = 1; });
+    return Object.keys(out).map(function (w) { return { w: w, s: stem(w) }; });
+  }
+  function dist(a, b, max) { // Damerau-Levenshtein (adjacent swaps count as 1), gives up above max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var best = max + 1;
+      for (j = 1; j <= b.length; j++) {
+        var c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        if (d[i][j] < best) best = d[i][j];
+      }
+      if (best > max) return max + 1;
+    }
+    return d[a.length][b.length];
+  }
+  function wordScore(q, list) { // best match of one typed word against a word list (0 = no match)
+    var qs = stem(q), best = 0;
+    for (var i = 0; i < list.length && best < 3; i++) {
+      var w = list[i].w, sc = 0, m = Math.min(q.length, w.length), tol = m >= 8 ? 2 : m >= 4 ? 1 : 0;
+      if (w === q) sc = 3;
+      else if (w.indexOf(q) === 0 || list[i].s === qs) sc = 2.5;
+      else if (q.length >= 3 && w.indexOf(q) !== -1) sc = 2;
+      else if (tol && (dist(qs, list[i].s, tol) <= tol || (w.length > q.length && dist(q, w.slice(0, q.length), 1) <= 1))) sc = 1;
+      if (sc > best) best = sc;
+    }
+    return best;
+  }
+  function query(q) { return String(q).toLowerCase().split(/[^a-z0-9$.\-]+/).filter(Boolean); }
+  // score(queryWords, titleWords, bodyWords): 0 when some typed word matches nothing
+  function score(qw, title, body) {
+    var total = 0;
+    for (var i = 0; i < qw.length; i++) {
+      var t = wordScore(qw[i], title), b = t >= 2.5 ? 0 : wordScore(qw[i], body);
+      if (!t && !b) return 0;
+      total += t ? t * 4 : b;
+    }
+    return total;
+  }
+  // Text of an element without button labels ("Copy", "Reset"); fill-in boxes give their current value
+  function text(el) {
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('button, .cp, .tab-nav'), function (b) { b.remove(); });
+    Array.prototype.forEach.call(c.querySelectorAll('input'), function (i) { i.replaceWith(document.createTextNode(/checkbox|radio/.test(i.type) ? '' : (i.value || i.placeholder || ''))); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  return { words: words, query: query, score: score, text: text };
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
   function flash(btn) {
     btn.textContent = '✓ Copied';
@@ -480,12 +541,14 @@ document.addEventListener('DOMContentLoaded', function () {
         shown = base;
         t.textContent = shown.length ? opt.what + ' (' + nDoneAll + '/' + nAll + ' done' + (hideDoneHere ? ', showing ' + shown.length + ' not done' : '') + ')' : 'All ' + opt.what.toLowerCase() + ' checked \uD83C\uDF89';
       } else {
-        var words = q.split(/\s+/);
-        var hits = base.filter(function (g) { return words.every(function (w) { return g.text.indexOf(w) !== -1 || g.num.indexOf(w) === 0; }); });
-        hits.forEach(function (g, i) {
+        var qw = CPSearch.query(q);
+        var hits = base.filter(function (g, i) {
+          if (!g.tw) { g.tw = CPSearch.words(g.num + ' ' + g.title); g.bw = CPSearch.words(g.text); }
           var h = (g.num + ' ' + g.title).toLowerCase();
-          g.sc = (h.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return h.indexOf(w) !== -1; }).length * 10 + (g.starred ? 1 : 0);
+          var sc = /^\d+(\.\d*)?$/.test(q) ? (g.num.indexOf(q) === 0 ? 100 : 0) : CPSearch.score(qw, g.tw, g.bw);
+          g.sc = sc ? sc + (h.indexOf(q) !== -1 ? 100 : 0) + (g.starred ? 0.5 : 0) : 0;
           g.ix = i;
+          return sc > 0;
         });
         hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
         shown = hits;
@@ -644,9 +707,36 @@ document.addEventListener('DOMContentLoaded', function () {
   var items = heads.map(function (h) {
     if (!h.id) h.id = h.textContent.trim().toLowerCase().replace(/[^\w]+/g, '-');
     var body = [], n = h.nextElementSibling;
-    while (n && !/^(H1|H2|H3)$/.test(n.tagName)) { body.push(n.textContent); n = n.nextElementSibling; }
+    while (n && !/^(H1|H2|H3)$/.test(n.tagName)) { body.push(CPSearch.text(n)); n = n.nextElementSibling; }
     var title = h.textContent.trim();
     return { h: h, title: title, sub: h.tagName === 'H3', t: title.toLowerCase(), body: body.join(' ').replace(/\s+/g, ' ') };
+  });
+  items.forEach(function (it) { it.tw = CPSearch.words(it.title); it.bw = CPSearch.words(it.body); });
+  // Every command block is also a search result, labelled with its section, tab and caption
+  function sectionOf(el) { var hit = null; items.forEach(function (it) { if (it.h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) hit = it; }); return hit; }
+  function captionOf(pre) {
+    var parts = [], node = pre.closest('div.highlighter-rouge') || pre;
+    var panel = pre.closest('.tab-panel');
+    if (panel) {
+      var box = panel.parentElement, ps = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('tab-panel'); });
+      var nav = box.querySelector(':scope > .tab-nav'), k = ps.indexOf(panel);
+      if (nav && nav.children[k]) parts.push(CPSearch.text(nav.children[k]));
+    }
+    for (var p = node.previousElementSibling, n = 0; p && n < 3; p = p.previousElementSibling, n++) {
+      if (/^(H1|H2|H3|PRE)$/.test(p.tagName) || p.querySelector('pre')) break;
+      if (/^(P|LI|UL|OL|BLOCKQUOTE)$/.test(p.tagName) && p.textContent.trim()) { parts.push(CPSearch.text(p)); break; }
+    }
+    if (parts.length < 2 && panel) {
+      var outer = panel.parentElement.previousElementSibling;
+      if (outer && !/^(H1|H2|H3)$/.test(outer.tagName) && outer.textContent.trim()) parts.unshift(CPSearch.text(outer).slice(0, 120));
+    }
+    return parts.join(' › ');
+  }
+  var cmds = Array.prototype.filter.call(document.querySelectorAll('pre'), function (pre) { return !pre.closest('.floatbar, .sec-menu'); }).map(function (pre) {
+    var sec = sectionOf(pre), cap = captionOf(pre), code = CPSearch.text(pre);
+    var title = cap || (sec ? sec.title : 'Command');
+    return { pre: pre, cmd: true, title: title, sec: sec ? sec.title : '', code: code,
+             tw: CPSearch.words(title), bw: CPSearch.words(code + ' ' + (sec ? sec.title : '')) };
   });
   var wrap = document.createElement('div'); wrap.className = 'sec-wrap';
   var btn = document.createElement('button');
@@ -654,10 +744,10 @@ document.addEventListener('DOMContentLoaded', function () {
   btn.title = 'Search and jump to any section';
   btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
   var menu = document.createElement('nav'); menu.className = 'sec-menu'; menu.hidden = true;
-  var head = document.createElement('div'); head.className = 'list-head'; head.textContent = '🔍 Search sections';
+  var head = document.createElement('div'); head.className = 'list-head'; head.textContent = '🔍 Search sections & commands';
   var search = document.createElement('input');
   search.type = 'search'; search.className = 'list-search';
-  search.placeholder = 'Search this page (e.g. hash, owner, port)';
+  search.placeholder = 'Search sections and commands (e.g. port listen)';
   search.setAttribute('aria-label', 'Search sections');
   var subs = true; // in-list switch: show sub-sections (h3) too; starts ON each time the list opens
   var sw = document.createElement('button');
@@ -677,7 +767,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var shown = [];
   function jump(it) {
     close();
-    for (var el = it.h; el; el = el.parentElement) {
+    var target = it.cmd ? it.pre : it.h;
+    for (var el = target; el; el = el.parentElement) {
       if (el.tagName === 'DETAILS') el.open = true;
       if (el.classList && el.classList.contains('tab-panel') && el.hidden) {
         var box = el.parentElement, ps = Array.prototype.filter.call(box.children, function (c) { return c.classList.contains('tab-panel'); });
@@ -685,54 +776,58 @@ document.addEventListener('DOMContentLoaded', function () {
         if (nav && nav.children[k]) nav.children[k].click();
       }
     }
-    history.replaceState(null, '', '#' + it.h.id);
-    it.h.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    it.h.classList.remove('flash-step'); void it.h.offsetWidth; it.h.classList.add('flash-step');
+    if (!it.cmd) history.replaceState(null, '', '#' + it.h.id);
+    target.scrollIntoView({ behavior: 'smooth', block: it.cmd ? 'center' : 'start' });
+    target.classList.remove('flash-step'); void target.offsetWidth; target.classList.add('flash-step');
   }
-  function snippet(it, words) {
-    var low = it.body.toLowerCase(), i = -1;
-    for (var k = 0; k < words.length && i < 0; k++) i = low.indexOf(words[k]);
-    if (i < 0) return '';
+  function snippet(text, qw) {
+    var low = text.toLowerCase(), i = -1;
+    for (var k = 0; k < qw.length && i < 0; k++) i = low.indexOf(qw[k].slice(0, 4));
+    if (i < 0) i = 0;
     var st = Math.max(0, i - 30);
-    return (st ? '…' : '') + it.body.slice(st, i + 70).trim() + '…';
+    return (st ? '…' : '') + text.slice(st, i + 80).replace(/\s+/g, ' ').trim() + (text.length > i + 80 ? '…' : '');
   }
-  function fill() {
-    res.innerHTML = '';
-    var q = search.value.trim().toLowerCase();
-    var t = document.createElement('div'); t.className = 'sec-title';
-    var cur = null;
-    items.forEach(function (it) { if (it.h.getBoundingClientRect().top < 120 && it.h.offsetParent) cur = it; });
-    var words = q ? q.split(/\s+/) : [];
-    var pool = items.filter(function (it) { return subs || !it.sub; });
-    if (!q) { shown = pool; t.textContent = (subs ? 'All sections' : 'Main sections') + ' (' + pool.length + ')'; }
-    else {
-      var hits = pool.filter(function (it) {
-        var all = it.t + ' ' + it.body.toLowerCase();
-        return words.every(function (w) { return all.indexOf(w) !== -1; });
-      });
-      hits.forEach(function (it, i) {
-        it.sc = (it.t.indexOf(q) !== -1 ? 100 : 0) + words.filter(function (w) { return it.t.indexOf(w) !== -1; }).length * 10;
-        it.ix = i;
-      });
-      hits.sort(function (x, y) { return (y.sc - x.sc) || (x.ix - y.ix); });
-      shown = hits;
-      t.textContent = hits.length ? 'Sections matching "' + search.value.trim() + '" (' + hits.length + ')' : 'Nothing matches "' + search.value.trim() + '"';
-    }
-    res.appendChild(t);
-    shown.forEach(function (it) {
-      var a = document.createElement('a');
-      a.href = '#' + it.h.id;
+  function makeRow(it, q, qw, cur) {
+    var a = document.createElement('a');
+    a.href = it.cmd ? '#' : '#' + it.h.id;
+    if (it.cmd) {
+      a.className = 'sec-cmd';
+      a.appendChild(document.createTextNode(it.title.length > 90 ? it.title.slice(0, 88) + '…' : it.title));
+      var c = document.createElement('code'); c.className = 'sec-code'; c.textContent = it.code.length > 110 ? it.code.slice(0, 108) + '\u2026' : it.code; a.appendChild(c);
+      if (it.sec) { var sn = document.createElement('span'); sn.className = 'sec-snip'; sn.textContent = it.sec; a.appendChild(sn); }
+    } else {
       a.textContent = (it.sub && !q ? '↳ ' : '') + it.title;
       if (it.sub && !q) a.className = 'sec-sub';
       if (it === cur) a.classList.add('current');
-      if (q && it.sc < 10) {
-        var sn = document.createElement('span'); sn.className = 'sec-snip'; sn.textContent = snippet(it, words);
-        a.appendChild(sn);
-      }
-      a.addEventListener('click', function (e) { e.preventDefault(); jump(it); });
-      res.appendChild(a);
-    });
-    if (!q && cur) setTimeout(function () { var c = res.querySelector('a.current'); if (c) c.scrollIntoView({ block: 'nearest' }); }, 0);
+      if (q && it.tsc < 2.5 * 4 * qw.length) { var sp = document.createElement('span'); sp.className = 'sec-snip'; sp.textContent = snippet(it.body, qw); a.appendChild(sp); }
+    }
+    a.addEventListener('click', function (e) { e.preventDefault(); jump(it); });
+    return a;
+  }
+  function fill() {
+    res.innerHTML = '';
+    var q = search.value.trim().toLowerCase(), qw = CPSearch.query(q);
+    var cur = null;
+    items.forEach(function (it) { if (it.h.getBoundingClientRect().top < 120 && it.h.offsetParent) cur = it; });
+    var pool = items.filter(function (it) { return subs || !it.sub; });
+    function title(txt) { var t = document.createElement('div'); t.className = 'sec-title'; t.textContent = txt; res.appendChild(t); }
+    if (!qw.length) {
+      shown = pool;
+      title((subs ? 'All sections' : 'Main sections') + ' (' + pool.length + ')');
+      pool.forEach(function (it) { res.appendChild(makeRow(it, '', [], cur)); });
+      if (cur) setTimeout(function () { var c = res.querySelector('a.current'); if (c) c.scrollIntoView({ block: 'nearest' }); }, 0);
+      return;
+    }
+    function rank(list) {
+      return list.map(function (it, i) { it.tsc = CPSearch.score(qw, it.tw, it.bw); it.ix = i; return it; })
+        .filter(function (it) { return it.tsc > 0; })
+        .sort(function (x, y) { return (y.tsc - x.tsc) || (x.ix - y.ix); });
+    }
+    var sh = rank(pool), ch = rank(cmds).slice(0, 40);
+    shown = ch.concat(sh);
+    if (!shown.length) { title('Nothing matches "' + search.value.trim() + '"'); return; }
+    if (ch.length) { title('Commands (' + ch.length + (ch.length === 40 ? '+' : '') + ')'); ch.forEach(function (it) { res.appendChild(makeRow(it, q, qw)); }); }
+    if (sh.length) { title('Sections (' + sh.length + ')'); sh.forEach(function (it) { res.appendChild(makeRow(it, q, qw, cur)); }); }
   }
   function open() { search.value = ''; subs = true; paintSw(); fill(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(function () { search.focus(); }, 0); }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
