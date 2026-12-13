@@ -339,7 +339,7 @@ snap list
 ---
 
 ## 8. Backdoors ⭐
-- ☐ **8.1** **Listening programs:** `sudo ss -tlnp`. Look for `nc`, `python`, or unknown names. Kill and remove them:
+- ☐ **8.1** ⚠️ Answer forensics questions about the backdoor first (0.2). **Listening programs:** `sudo ss -tlnp`. Look for `nc`, `python`, or unknown names. Kill and remove them:
   `ps -ef | grep -E 'nc|python'` → `sudo kill <PID>` → delete the file → check that nothing restarts it.
 - ☐ **8.2** **Cron jobs** (scheduled tasks):
   ```bash
@@ -356,7 +356,7 @@ snap list
   ```bash
   sudo find /home -type f \( -iname '*.mp3' -o -iname '*.ogg' -o -iname '*.mp4' -o -iname '*.wav' -o -iname '*.flac' -o -iname '*.avi' -o -iname '*.mov' \)
   ```
-  Delete them after forensics: `sudo rm '<path>'`
+  Delete them after forensics (0.2): `sudo rm '<path>'`
 - ☐ **9.2** ⭐ **/etc/shadow permissions:** `sudo chmod 640 /etc/shadow` (check: `ls -l /etc/shadow`; it should be `-rw-r-----`)
 - ☐ **9.3** **GRUB config not world-readable:** `sudo chmod 600 /boot/grub/grub.cfg`
 - ☐ **9.4** **Sensitive files in public FTP folders** (`/srv/ftp`, `/var/ftp`): remove them.

@@ -23,17 +23,17 @@
 
 ☐ **0.2** **Answer the forensics questions first.** Fixes can destroy evidence. See the [Forensics guide](forensics-guide.md).
 
-☐ **0.3** **Start Windows Update now.** It runs in the background (§2).
+☐ **0.3** **Start Windows Update now.** It runs in the background (details: 2.7 to 2.9).
 
 ```powershell
 Start-Process ms-settings:windowsupdate
 ```
 
-☐ **0.4** **Take a snapshot of the system** (§1). Then work through the sections in order (§2 → §12, then §14).
+☐ **0.4** **Take a snapshot of the system** (§1). Then work through the sections in order (§2 → §12, then §13 on **Server** images, then §14). **Domain controller?** Do the user and password parts with §13 (13.3 to 13.6) instead of §3 to §5.
 
 ☐ **0.5** **Check the scoring report after every few changes.** If points go **down**, undo the last change.
 
-☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score.
+☐ **0.6** **Restart after updates** (write down passwords first), then re-check the score (14.3).
 
 > **Last year's Middle School State Round** (official CP-18 category list, **Windows Server 2022**): **3 forensics + 28 items**: User Auditing **6**, Local Policy **5**, Application Security **4**, Account Policy 2, Prohibited Files 2, Unwanted Software 2, Uncategorized OS 2, and 1 each of Application Updates, Defensive Countermeasures, Malware, Service Auditing, OS Updates.
 >
@@ -465,6 +465,8 @@ Start-Process ms-settings:windowsupdate
 ---
 
 ## 3. Users & Groups
+
+> **Domain controller** (Server with Active Directory)? These local-user commands don't work there: use 13.3 to 13.6.
 
 ☐ **3.1** **List all local users** (compare with the README).
 
@@ -1122,7 +1124,7 @@ start windowsdefender:
 
 </div>
 
-☐ **6.6** **Update signatures and run a quick scan.**
+☐ **6.6** **Update signatures and run a quick scan.** ⚠️ Answer the forensics questions first (0.2): the scan can quarantine a backdoor (e.g. netcat) that a question asks about.
 
 ```powershell
 Update-MpSignature
@@ -1711,7 +1713,7 @@ Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program F
 ```
 ⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
 
-☐ **8.6** **Delete a malicious service** (after forensics).
+☐ **8.6** **Delete a malicious service** (after forensics, 0.2). Find it with 8.5 first.
 
 ```powershell
 Stop-Service '<service name>' -Force; sc.exe delete '<service name>'
@@ -1800,7 +1802,7 @@ Revoke-SmbShareAccess -Name '<share name>' -AccountName 'Everyone' -Force
 
 </div>
 
-☐ **9.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it).
+☐ **9.4** ⭐ **Turn OFF Remote Desktop** (only if the README doesn't require it). ⚠️ On **Server** images it's usually required: check 7.3 first.
 
 ```powershell
 Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 1 -Type DWord
@@ -1896,7 +1898,7 @@ Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Ge
 
 </div>
 
-*(Forensics first: a question may need Wireshark. Check the README: Python, for example, may be required.)*
+*(Forensics first (0.2): a question may need Wireshark. Check the README: Python, for example, may be required.)*
 
 ☐ **10.3** ⭐ **Uninstall a program with winget.** Find its **Id** with `winget list --name`, then uninstall by Id.
 
@@ -2457,7 +2459,7 @@ DISM /Online /Cleanup-Image /RestoreHealth
 
 ## 12. Files
 
-☐ **12.1** ⭐ **Find and delete prohibited media** (delete after forensics, if the README prohibits it).
+☐ **12.1** ⭐ **Find and delete prohibited media** (delete after forensics (0.2), if the README prohibits it).
 
 <div class="tabs" markdown="1">
 
@@ -2491,7 +2493,7 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.
 Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml,*.json | Select-String -Pattern '\b(?:\d[ -]?){13,16}\b' -List | Select-Object Path, Line
 ```
 
-☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it.
+☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it. Unzipped programs (GooseDesktop, Pong): search with the **Portable programs** tab in 10.2 and delete with the **No uninstall string** tab in 10.4.
 
 <div class="tabs" markdown="1">
 
@@ -2713,13 +2715,13 @@ gpresult /r
 
 ☐ **14.1** **All forensics answers saved?** No penalties (red) on the scoring report?
 
-☐ **14.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them)
+☐ **14.2** **Required services still running?** (e.g. IIS, DNS, RDP, if the README requires them; full check: **Check status** in 7.1)
 
 ```powershell
 Get-CimInstance Win32_Service | Where-Object { $_.Name -like '*<required service>*' -or $_.DisplayName -like '*<required service>*' } | Format-Table Name, DisplayName, State, StartMode, Description -Wrap
 ```
 
-☐ **14.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO or scheduled task undoing your fixes).
+☐ **14.3** **Restart, then re-check the score.** Look for settings that reverted (a GPO undoing your fixes: 13.9; a scheduled task: 11.8).
 
 ```powershell
 Restart-Computer
