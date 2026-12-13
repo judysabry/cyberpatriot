@@ -753,7 +753,7 @@ Get-Content "$env:TEMP\s.inf" | Select-String '^Se\w+\s*=' | ForEach-Object {
   $n, $v = $_.Line -split '\s*=\s*', 2
   $who = $v -split ',' | ForEach-Object { $x = $_.Trim().Trim('*'); try { (New-Object System.Security.Principal.SecurityIdentifier $x).Translate([System.Security.Principal.NTAccount]).Value } catch { $x } }
   [pscustomobject]@{ Right = $n; Who = ($who -join ', ') }
-} | Format-Table -Wrap -AutoSize
+} | Format-Table -Wrap
 ```
 
 **GUI**
@@ -899,7 +899,7 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
   if (-not $_.UserMayChangePassword) { $i += 'cannot change password (fix: 5.4)' }
   $name = $_.Name; if ($name -eq $env:USERNAME) { $name += ' (you)' }
   [pscustomobject]@{ User = $name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) }
-} | Format-Table -AutoSize -Wrap
+} | Format-Table -Wrap
 ```
 
 ☐ **5.2** ⭐ **Set a strong password for a user** (everyone except yourself). Click **🔑 Password** (top bar) to copy a policy-safe password, run the command, and **paste it at the prompt** (don't type it into the command). **Write it down.**
