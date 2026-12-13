@@ -97,37 +97,37 @@ Type **part of the name** once: the `*` around it means "anything before/after",
 Step 1: search **user folders** (fastest; most forensics files are here) *(fill in the box)*.
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 Step 2: search the **whole C: drive** (slower, a minute or two) *(fill in the box)*.
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 Step 3: find **folders** by name *(fill in the box)*.
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName
+Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName | Format-Table -Wrap
 ```
 
 Step 4: find files by **type** (e.g. `mp3`, `txt`, `jpg`) in user folders *(fill in the box)*.
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length | Format-Table -Wrap
 ```
 
 Step 5: find files that **contain a word** (text files) *(fill in the box)*.
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line | Format-Table -Wrap
 ```
 
 Step 6: files changed in the **last 7 days** in user folders *(no typing needed)*.
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 - Found it? Copy the **FullName** into the *File & folder attributes* steps below for its owner, dates, hash, etc.
@@ -138,7 +138,7 @@ Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime 
 
 | Question | Fastest way |
 |---|---|
-| Find a file | See **🔍 Find a file by name** above, or `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter '*<part of name>*' | Select-Object FullName` |
+| Find a file | See **🔍 Find a file by name** above, or `Get-ChildItem C:\ -Recurse -Force -EA 0 -Filter '*<part of name>*' | Select-Object FullName | Format-Table -Wrap` |
 | Path of an unauthorized share | `Get-SmbShare | select Name,Path`, or `fsmgmt.msc` |
 | Owner of a file | `(Get-Acl -LiteralPath '<path>').Owner`, or Properties → Security → Advanced |
 | Read a file | `Get-Content -LiteralPath '<path>' -Force` (also check `Get-Item -LiteralPath '<path>' -Force -Stream *` for hidden streams) |
@@ -203,7 +203,7 @@ Step 8: owner (who created it) *(fill in the box)*.
 Step 9: permissions (who has access) *(fill in the box)*.
 
 ```powershell
-(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 Step 10: size in bytes, files only *(fill in the box)*.
@@ -229,13 +229,13 @@ Get-Content -LiteralPath '<path>' -Force -Stream '<stream name>'
 Step 13: everything in a folder, oldest first *(fill in the box)*.
 
 ```powershell
-Get-ChildItem -LiteralPath '<folder path>' -Force | Sort-Object CreationTime | Select-Object Name, CreationTime, LastWriteTime, Attributes
+Get-ChildItem -LiteralPath '<folder path>' -Force | Sort-Object CreationTime | Select-Object Name, CreationTime, LastWriteTime, Attributes | Format-Table -Wrap
 ```
 
 Step 14: only the hidden items in a folder and its subfolders *(fill in the box)*.
 
 ```powershell
-Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, CreationTime
+Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, CreationTime | Format-Table -Wrap
 ```
 
 #### Shares ("who created the unauthorized share / when")
@@ -295,7 +295,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=5142} -EA 0 | Format-List
 Step 1: every listening port with its PID, name and path *(no typing needed)*.
 
 ```powershell
-Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Format-Table -AutoSize -Wrap
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | Select-Object LocalAddress, LocalPort, @{n='PID';e={$_.OwningProcess}}, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Format-Table -Wrap
 ```
 
 Step 2: one TCP port, e.g. `0.0.0.0:778` → type `778` *(fill in the box)*.
@@ -321,13 +321,13 @@ netstat -ano
 Step 1: which ports a program listens on; type the name **without** `.exe` *(fill in the box)*.
 
 ```powershell
-Get-NetTCPConnection -State Listen | Where-Object { (Get-Process -Id $_.OwningProcess -EA 0).Name -eq '<program name>' } | Select-Object LocalAddress, LocalPort, OwningProcess
+Get-NetTCPConnection -State Listen | Where-Object { (Get-Process -Id $_.OwningProcess -EA 0).Name -eq '<program name>' } | Select-Object LocalAddress, LocalPort, OwningProcess | Format-Table -Wrap
 ```
 
 Step 2: the program's PID and full path *(fill in the box)*.
 
 ```powershell
-Get-Process '<program name>' -EA 0 | Select-Object Id, Name, Path, StartTime
+Get-Process '<program name>' -EA 0 | Select-Object Id, Name, Path, StartTime | Format-Table -Wrap
 ```
 
 #### PID → details
@@ -341,7 +341,7 @@ Step 1: the program's name *(fill in the box)*.
 Step 2: name, path and start time *(fill in the box)*.
 
 ```powershell
-Get-Process -Id <PID> | Select-Object Id, Name, Path, StartTime
+Get-Process -Id <PID> | Select-Object Id, Name, Path, StartTime | Format-Table -Wrap
 ```
 
 Step 3: everything: path, **command line**, **parent program**, **user**, start time *(fill in the box)*.
@@ -353,13 +353,13 @@ Get-CimInstance Win32_Process -Filter "ProcessId=<PID>" | Select-Object ProcessI
 Step 4: it's **svchost**? Which service runs inside it *(fill in the box)*.
 
 ```powershell
-Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName | Format-Table -Wrap
 ```
 
 Step 5: the program's file details: hash, signature, created time *(fill in the box with the path from Step 2)*.
 
 ```powershell
-Get-Item -LiteralPath '<path>' -Force | Select-Object FullName, CreationTime, LastWriteTime, Length; (Get-FileHash -LiteralPath '<path>').Hash; (Get-AuthenticodeSignature -LiteralPath '<path>').Status
+Get-Item -LiteralPath '<path>' -Force | Select-Object FullName, CreationTime, LastWriteTime, Length | Format-Table -Wrap; (Get-FileHash -LiteralPath '<path>').Hash; (Get-AuthenticodeSignature -LiteralPath '<path>').Status
 ```
 
 How to spot a backdoor among the results: [Windows Checklist step 11.10](windows-checklist.md#step-11-10) (normal ports and suspicious signs).

@@ -52,19 +52,19 @@ Start-Process ms-settings:windowsupdate
 ```powershell
 $o="$env:USERPROFILE\Desktop\recon.txt"
 & {
-"=== USERS ==="; Get-LocalUser | ft Name,Enabled,PasswordRequired,PasswordExpires,UserMayChangePassword,LastLogon -AutoSize
+"=== USERS ==="; Get-LocalUser | ft Name,Enabled,PasswordRequired,PasswordExpires,UserMayChangePassword,LastLogon -Wrap
 "=== ADMINISTRATORS ==="; net localgroup Administrators
 "=== ALL GROUP MEMBERS ==="; Get-LocalGroup | % { "--- $($_.Name)"; Get-LocalGroupMember $_ -EA 0 | % Name }
-"=== SHARES ==="; Get-SmbShare | ft Name,Path,Description -AutoSize
-"=== LISTENING PORTS ==="; Get-NetTCPConnection -State Listen | sort LocalPort | select LocalAddress,LocalPort,OwningProcess,@{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | ft -AutoSize
-"=== RUNNING / AUTO SERVICES ==="; Get-CimInstance Win32_Service | ? {$_.StartMode -eq 'Auto' -or $_.State -eq 'Running'} | sort Name | ft Name,State,StartMode,PathName -AutoSize
+"=== SHARES ==="; Get-SmbShare | ft Name,Path,Description -Wrap
+"=== LISTENING PORTS ==="; Get-NetTCPConnection -State Listen | sort LocalPort | select LocalAddress,LocalPort,OwningProcess,@{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | ft -Wrap
+"=== RUNNING / AUTO SERVICES ==="; Get-CimInstance Win32_Service | ? {$_.StartMode -eq 'Auto' -or $_.State -eq 'Running'} | sort Name | ft Name,State,StartMode,PathName -Wrap
 "=== NON-MICROSOFT SCHEDULED TASKS ==="; Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' | Select-Object @{n='Task';e={$_.TaskPath + $_.TaskName}}, State, @{n='Program';e={$f = [regex]::Matches("$($_.Actions.Arguments)", '(?i)"[^"]+\.(ps1|bat|cmd|vbs|vbe|js|jse|wsf|hta|exe|dll)"|[^"\s]+\.(ps1|bat|cmd|vbs|vbe|js|jse|wsf|hta|exe|dll)\b') | ForEach-Object { $_.Value.Trim('"') }; (@($_.Actions.Execute) + $f | Where-Object { $_ }) -join '  +  '}} | Format-List
 "=== RUN KEYS ==="; 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' | % { "--- $_"; Get-ItemProperty $_ -EA 0 | select * -ExcludeProperty PS* | fl }
-"=== INSTALLED PROGRAMS ==="; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*,HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | sort DisplayName | ft DisplayName,DisplayVersion,Publisher -AutoSize
+"=== INSTALLED PROGRAMS ==="; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*,HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | sort DisplayName | ft DisplayName,DisplayVersion,Publisher -Wrap
 "=== HOSTS FILE ==="; Get-Content -Force C:\Windows\System32\drivers\etc\hosts | ? {$_ -notmatch '^\s*#' -and $_.Trim()}
 "=== DEFENDER ==="; Get-MpComputerStatus | fl AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureLastUpdated
 "=== DEFENDER EXCLUSIONS ==="; Get-MpPreference | fl ExclusionPath,ExclusionExtension,ExclusionProcess
-"=== FIREWALL ==="; Get-NetFirewallProfile | ft Name,Enabled,DefaultInboundAction,DefaultOutboundAction
+"=== FIREWALL ==="; Get-NetFirewallProfile | ft Name,Enabled,DefaultInboundAction,DefaultOutboundAction -Wrap
 } *>&1 | Out-String -Width 400 | Out-File $o
 notepad $o
 ```
@@ -106,7 +106,7 @@ Test-NetConnection google.com -Port 443
 Step 1: check the DHCP Client service *(no typing needed)*. Look for **Running**.
 
 ```powershell
-Get-Service Dhcp | Format-Table Name, Status, StartType
+Get-Service Dhcp | Format-Table Name, Status, StartType -Wrap
 ```
 
 Step 2: start it, and make it start every boot *(no typing needed)*.
@@ -127,7 +127,7 @@ ipconfig /renew
 Step 1: find the adapter's name *(no typing needed)*. Copy the **Name** column (often **Ethernet0**).
 
 ```powershell
-Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
+Get-NetAdapter | Format-Table Name, Status, InterfaceDescription -Wrap
 ```
 
 Step 2: turn the adapter on *(fill in the box)*.
@@ -165,13 +165,13 @@ ipconfig /renew
 Step 1: check the outbound setting *(no typing needed)*. Should say **Allow** (or NotConfigured).
 
 ```powershell
-Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultOutboundAction -Wrap
 ```
 
 Step 2: check for outbound block rules *(no typing needed)*.
 
 ```powershell
-$r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile } else { 'OK: no outbound block rules' }
+$r = Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -EA 0; if ($r) { $r | Format-Table DisplayName, Profile -Wrap } else { 'OK: no outbound block rules' }
 ```
 
 Step 3: fix: allow outbound, keep the firewall on *(no typing needed)*.
@@ -198,7 +198,7 @@ gpupdate /force
 Step 1: check the DNS servers *(no typing needed)*.
 
 ```powershell
-Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses -Wrap
 ```
 
 Step 2: check for a proxy *(no typing needed)*. Should say **Direct access (no proxy server)**.
@@ -236,7 +236,7 @@ ipconfig /flushdns
 Step 1: list IPsec rules *(no typing needed)*. Unexpected ones can block traffic.
 
 ```powershell
-Get-NetIPsecRule -PolicyStore ActiveStore -EA 0 | Format-Table DisplayName, Enabled, Action
+Get-NetIPsecRule -PolicyStore ActiveStore -EA 0 | Format-Table DisplayName, Enabled, Action -Wrap
 ```
 
 Step 2: turn off an IPsec rule *(fill in the box)*.
@@ -248,8 +248,8 @@ Disable-NetIPsecRule -DisplayName '<rule name>'
 Step 3: list third-party firewall and antivirus software *(no typing needed)*. Remove ones the README doesn't need (step 10.4).
 
 ```powershell
-Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | Select-Object displayName
-Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -EA 0 | Select-Object displayName
+Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | Select-Object displayName | Format-Table -Wrap
+Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -EA 0 | Select-Object displayName | Format-Table -Wrap
 ```
 
 **6. VMware / your computer**
@@ -257,7 +257,7 @@ Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -EA 
 Step 1: on **your own computer** (not the VM), admin PowerShell: check VMware's network services *(no typing needed)*.
 
 ```powershell
-Get-Service VMnetDHCP, 'VMware NAT Service' | Format-Table Name, Status
+Get-Service VMnetDHCP, 'VMware NAT Service' | Format-Table Name, Status -Wrap
 ```
 
 Step 2: start them *(no typing needed)*.
@@ -319,13 +319,13 @@ Get-ChildItem -Force 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall' -EA 0 |
 **Custom rules only**
 
 ```powershell
-$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object { -not $_.DisplayGroup } | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -AutoSize -Wrap
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Where-Object { -not $_.DisplayGroup } | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Format-Table -Wrap
 ```
 
 **By program**
 
 ```powershell
-$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Program = $app[$_.Name]; Rule = $_.DisplayName } } | Group-Object Program | Sort-Object Name | ForEach-Object { [pscustomobject]@{ Program = $_.Name; Rules = $_.Count; Names = ($_.Group.Rule | Select-Object -Unique) -join ', ' } } | Format-Table -AutoSize -Wrap
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Program = $app[$_.Name]; Rule = $_.DisplayName } } | Group-Object Program | Sort-Object Name | ForEach-Object { [pscustomobject]@{ Program = $_.Name; Rules = $_.Count; Names = ($_.Group.Rule | Select-Object -Unique) -join ', ' } } | Format-Table -Wrap
 ```
 
 - Each program once, with how many inbound allow rules let it in, and their names. Much shorter than **All allow rules**.
@@ -339,7 +339,7 @@ Step 1: **check** which ticked groups are switched on *(no typing)*.
 
 ```powershell
 $groups = 'Remote Assistance'
-Get-NetFirewallRule -DisplayGroup $groups -EA 0 | Group-Object DisplayGroup | ForEach-Object { [pscustomobject]@{ Group = $_.Name; Rules = $_.Count; SwitchedOn = @($_.Group | Where-Object Enabled -eq 'True').Count } } | Format-Table -AutoSize
+Get-NetFirewallRule -DisplayGroup $groups -EA 0 | Group-Object DisplayGroup | ForEach-Object { [pscustomobject]@{ Group = $_.Name; Rules = $_.Count; SwitchedOn = @($_.Group | Where-Object Enabled -eq 'True').Count } } | Format-Table -Wrap
 ```
 
 Step 2: **disable** the ticked groups *(no typing)*. Only groups with *SwitchedOn* above 0 matter.
@@ -363,17 +363,17 @@ foreach ($g in $groups) { Enable-NetFirewallRule -DisplayGroup $g -EA 0; "enable
 **All allow rules**
 
 ```powershell
-$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Sort-Object Group, Rule | Format-Table -AutoSize -Wrap
+$app = @{}; Get-NetFirewallApplicationFilter | ForEach-Object { $app[$_.InstanceID] = $_.Program }; $port = @{}; Get-NetFirewallPortFilter | ForEach-Object { $port[$_.InstanceID] = $_ }; Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | ForEach-Object { [pscustomobject]@{ Rule = $_.DisplayName; Group = $_.DisplayGroup; Program = $app[$_.Name]; Protocol = $port[$_.Name].Protocol; Port = $port[$_.Name].LocalPort } } | Sort-Object Group, Rule | Format-Table -Wrap
 ```
 
 **Search**
 
 ```powershell
-Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -AutoSize
+Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -Wrap
 ```
 
 ```powershell
-Get-NetFirewallApplicationFilter | Where-Object Program -like '*<program name>*' | Get-NetFirewallRule | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -AutoSize
+Get-NetFirewallApplicationFilter | Where-Object Program -like '*<program name>*' | Get-NetFirewallRule | Format-Table DisplayName, DisplayGroup, Enabled, Direction, Action -Wrap
 ```
 
 - Box 1: by rule name (e.g. `update`). Box 2: every rule for one program (e.g. `nc`).
@@ -469,7 +469,7 @@ Start-Process ms-settings:windowsupdate
 ☐ **3.1** **List all local users** (compare with the README).
 
 ```powershell
-Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword
+Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, UserMayChangePassword -Wrap
 ```
 
 ☐ **3.2** ⭐ **Delete an unauthorized user.** ⚠️ If unsure, **disable** instead (last tab).
@@ -479,7 +479,7 @@ Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordExpires, U
 **List users**
 
 ```powershell
-Get-LocalUser | Format-Table Name, Enabled, Description
+Get-LocalUser | Format-Table Name, Enabled, Description -Wrap
 ```
 
 - Compare with the README's authorized users.
@@ -511,7 +511,7 @@ Disable-LocalUser -Name '<user>'
 **List users**
 
 ```powershell
-Get-LocalUser | Format-Table Name, Enabled, Description
+Get-LocalUser | Format-Table Name, Enabled, Description -Wrap
 ```
 
 - Compare with the README's authorized users.
@@ -581,7 +581,7 @@ Add-LocalGroupMember -Group 'Administrators' -Member '<user>'
 **List all groups**
 
 ```powershell
-Get-LocalGroup | Select-Object Name, Description
+Get-LocalGroup | Select-Object Name, Description | Format-Table -Wrap
 ```
 
 **Create a group**
@@ -619,11 +619,11 @@ net user '<user>'
 **Domain (DC)**
 
 ```powershell
-Get-ADGroup -Filter * | Select-Object Name
+Get-ADGroup -Filter * | Select-Object Name | Format-Table -Wrap
 New-ADGroup -Name '<group>' -GroupScope Global
 Add-ADGroupMember -Identity '<group>' -Members '<user>'
 Remove-ADGroupMember -Identity '<group>' -Members '<user>' -Confirm:$false
-Get-ADGroupMember -Identity '<group>' | Select-Object SamAccountName
+Get-ADGroupMember -Identity '<group>' | Select-Object SamAccountName | Format-Table -Wrap
 ```
 
 </div>
@@ -709,7 +709,7 @@ secedit /export /cfg "$env:TEMP\s.inf" | Out-Null
 $inf = Get-Content "$env:TEMP\s.inf"
 function Get-Inf($k) { $l = $inf | Where-Object { $_ -match "^\s*$k\s*=" } | Select-Object -First 1; if ($l) { ($l -split '=',2)[1].Trim() } else { '(not set)' } }
 $want = [ordered]@{ 'MinimumPasswordLength'='>= 12'; 'PasswordHistorySize'='>= 5 (24 best)'; 'MaximumPasswordAge'='30 to 90'; 'MinimumPasswordAge'='>= 1'; 'PasswordComplexity'='1'; 'ClearTextPassword'='0'; 'LockoutBadCount'='5 to 10'; 'LockoutDuration'='>= 15'; 'ResetLockoutCount'='>= 15'; 'EnableGuestAccount'='0'; 'LSAAnonymousNameLookup'='0' }
-$want.GetEnumerator() | ForEach-Object { [pscustomobject]@{ Setting = $_.Key; Current = (Get-Inf $_.Key); Recommended = $_.Value } } | Format-Table -AutoSize
+$want.GetEnumerator() | ForEach-Object { [pscustomobject]@{ Setting = $_.Key; Current = (Get-Inf $_.Key); Recommended = $_.Value } } | Format-Table -Wrap
 net accounts
 ```
 
@@ -736,7 +736,7 @@ $checks = @(
   @($W,'EnablePlainTextPassword',0,'No plain-text SMB passwords'),
   @($V,'RequireSecuritySignature',1,'SMB server signing (always)')
 )
-$checks | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[3]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -AutoSize
+$checks | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[3]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -Wrap
 ```
 
 **Audit**
@@ -853,7 +853,7 @@ Set-SmbServerConfiguration -Smb2DialectMin SMB311 -Force
 Set-SmbClientConfiguration -Smb2DialectMin SMB311 -Force
 Set-SmbClientConfiguration -EnableSMBQUIC $true -Force
 Set-SmbServerConfiguration -EnableSMBQUIC $true -Force
-Get-SmbServerConfiguration | Select-Object Smb2DialectMin, EnableSMBQUIC
+Get-SmbServerConfiguration | Select-Object Smb2DialectMin, EnableSMBQUIC | Format-Table -Wrap
 ```
 
 ☐ **4.10** **Logon banner** (warning title and text).
@@ -909,7 +909,7 @@ Get-LocalUser | Where-Object Enabled | ForEach-Object {
 **Who needs it**
 
 ```powershell
-Get-LocalUser | Where-Object Enabled | Format-Table Name, PasswordRequired, PasswordLastSet, PasswordExpires
+Get-LocalUser | Where-Object Enabled | Format-Table Name, PasswordRequired, PasswordLastSet, PasswordExpires -Wrap
 ```
 
 - Reset everyone except yourself anyway (Windows can't show if a password is weak or blank). Full problem list: 5.1.
@@ -985,7 +985,7 @@ cmdkey /delete:<target>
 **Check**
 
 ```powershell
-Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState -Wrap
 ```
 
 - **Installed** = nothing to do. **Available** = missing: use **Install**.
@@ -1089,7 +1089,7 @@ Getting *"Remove-MpPreference is not recognized"* even though Defender is instal
 Step 1: is Defender missing, or waiting for a restart? *(no typing needed)*
 
 ```powershell
-Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState -Wrap
 ```
 
 - **Available** = not installed: do [6.1](#step-6-1). **InstallPending** = installed but needs a restart: do Step 2. **Installed** = skip to Step 3.
@@ -1171,7 +1171,7 @@ Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|Te
 ```powershell
 Stop-Service -Name '<service name>' -Force
 Set-Service -Name '<service name>' -StartupType Disabled
-Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode -Wrap
 ```
 
 **Undo (turn back on)**
@@ -1179,7 +1179,7 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 ```powershell
 Set-Service -Name '<service name>' -StartupType Automatic
 Start-Service -Name '<service name>'
-Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, State, StartMode -Wrap
 ```
 
 </div>
@@ -1230,7 +1230,7 @@ Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
 **Who has access: share**
 
 ```powershell
-Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -AutoSize
+Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -Wrap
 ```
 
 - **Share permissions** = who may connect over the network (Read / Change / Full). A user needs share **and** folder access; the **stricter** one wins.
@@ -1239,7 +1239,7 @@ Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight,
 **Who has access: folder**
 
 ```powershell
-(Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+(Get-Acl -LiteralPath (Get-SmbShare -Name '<share name>').Path).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 - **Folder (NTFS) permissions** = who may read or write the files. It finds the share's folder by itself, so you only type the share name.
@@ -1259,8 +1259,8 @@ Get-ChildItem -Force '\\localhost\<share name>'
 **List users & groups**
 
 ```powershell
-Get-LocalGroup | Select-Object Name, Description
-Get-LocalUser | Where-Object Enabled | Select-Object Name, FullName
+Get-LocalGroup | Select-Object Name, Description | Format-Table -Wrap
+Get-LocalUser | Where-Object Enabled | Select-Object Name, FullName | Format-Table -Wrap
 ```
 
 Members of one group *(fill in the group)*:
@@ -1315,7 +1315,7 @@ auditpol /set /subcategory:"File Share" /success:enable /failure:enable
 **SMB compression**
 
 ```powershell
-Get-SmbServerConfiguration | Select-Object DisableCompression
+Get-SmbServerConfiguration | Select-Object DisableCompression | Format-Table -Wrap
 Set-SmbServerConfiguration -DisableCompression $false -Force
 ```
 
@@ -1359,7 +1359,7 @@ Get-LocalGroupMember 'Remote Desktop Users'
 **List FTP sites**
 
 ```powershell
-Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize
+Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -Wrap
 ```
 
 - The FTP site is the one with **ftp** in Bindings. Its **Name** is the `<FTP site>` box in the Harden tabs (keep the single quotes; names have spaces).
@@ -1367,7 +1367,7 @@ Import-Module WebAdministration; Get-Website | Format-Table Name, State, Physica
 **Real folder path**
 
 ```powershell
-Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -Wrap
 ```
 
 - Turns `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. Use the **Folder** in permission commands (12.7, 12.8): `Get-Acl` and `icacls` don't understand `%…%`.
@@ -1409,7 +1409,7 @@ Set-ItemProperty 'IIS:\Sites\<FTP site>' -Name ftpServer.security.ssl.dataChanne
 **FTP: who has access**
 
 ```powershell
-Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<FTP site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 - The FTP folder's permissions (who can read or write the files). Scored in the official CP-XV Windows 10 Training key ("Set permissions for the FTP directory"): the FTP folder shouldn't give **Everyone** (or anonymous users) write access. Grant only the README's FTP users.
@@ -1442,13 +1442,13 @@ Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariabl
 **List websites**
 
 ```powershell
-Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -AutoSize
+Import-Module WebAdministration; Get-Website | Format-Table Name, State, PhysicalPath, Bindings -Wrap
 ```
 
 - Its **Name** (usually `Default Web Site`) is the `<site>` box in **Website: who has access**
 
 ```powershell
-Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+Import-Module WebAdministration; (Get-Acl -LiteralPath ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty 'IIS:\Sites\<site>' -Name physicalPath)))).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 - The website folder's permissions (usually `C:\inetpub\wwwroot`). Visitors only **read** pages, so **Everyone** or **Users** with **Modify / Write / FullControl** is a problem (scored in the Lakeside practice image).
@@ -1474,7 +1474,7 @@ Import-Module WebAdministration; icacls ([Environment]::ExpandEnvironmentVariabl
 **Real folder path**
 
 ```powershell
-Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -Wrap
 ```
 
 - Turns `%SystemDrive%\inetpub\wwwroot` into `C:\inetpub\wwwroot`. Use the **Folder** in permission commands (12.7, 12.8): `Get-Acl` and `icacls` don't understand `%…%`.
@@ -1507,13 +1507,13 @@ Test-NetConnection localhost -Port 80
 Import-Module WebAdministration
 Set-WebConfigurationProperty -PSPath 'IIS:\Sites\<site>' -Filter /system.webServer/directoryBrowse -Name enabled -Value $false
 Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Filter system.webServer/security/requestFiltering -Name removeServerHeader -Value $true
-Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 **Harden Apache**
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName
+Get-ChildItem C:\ -Recurse -Force -Filter httpd.conf -EA 0 | Select-Object FullName | Format-Table -Wrap
 notepad '<path to httpd.conf>'
 Get-Service Apache* | Restart-Service
 ```
@@ -1536,7 +1536,7 @@ Stop-Service DNS -Force; Set-Service DNS -StartupType Disabled
 **Required: harden**
 
 ```powershell
-Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
+Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName | Format-Table -Wrap
 Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
 ```
 
@@ -1637,7 +1637,7 @@ Get-Service -DisplayName '*<display name>*' | Stop-Service -Force -PassThru | Se
 **From a PID**
 
 ```powershell
-Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State | Format-Table -Wrap
 ```
 
 - Shows which service runs inside a process (the PID from 11.10 or Task Manager).
@@ -1646,7 +1646,7 @@ Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, Di
 **EXE path**
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.PathName -like '*<exe path>*' } | Select-Object Name, DisplayName, State, PathName
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -like '*<exe path>*' } | Select-Object Name, DisplayName, State, PathName | Format-Table -Wrap
 ```
 
 ```powershell
@@ -1678,14 +1678,14 @@ services.msc
 **Check status**
 
 ```powershell
-Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, DisplayName, Status, StartType
+Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, DisplayName, Status, StartType -Wrap
 ```
 
 **Start all security services**
 
 ```powershell
 'mpssvc','BFE','EventLog','Schedule','Dnscache','Dhcp','WinDefend','wscsvc' | ForEach-Object { $n = $_; if (-not (Get-Service $n -EA 0)) { return }; try { Set-Service $n -StartupType Automatic -EA Stop } catch { "${n}: could not set Automatic: $($_.Exception.Message)" }; try { Start-Service $n -EA Stop } catch { "${n}: could not start: $($_.Exception.Message)" } }
-Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, Status, StartType
+Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp, wscsvc -EA 0 | Format-Table Name, Status, StartType -Wrap
 ```
 
 **Start one service**
@@ -1693,7 +1693,7 @@ Get-Service WinDefend, mpssvc, BFE, EventLog, wuauserv, Schedule, Dnscache, Dhcp
 ```powershell
 Set-Service -Name '<service name>' -StartupType Automatic
 Start-Service -Name '<service name>'
-Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, DisplayName, State, StartMode
+Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Name, DisplayName, State, StartMode -Wrap
 ```
 
 </div>
@@ -1707,7 +1707,7 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 ☐ **8.5** **Find services running from unusual folders** (not Windows or Program Files).
 
 ```powershell
-Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
+Get-CimInstance Win32_Service | ? { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -Wrap
 ```
 ⚠️ The CyberPatriot scoring service (`C:\CyberPatriot`) will show here. **Leave it alone.**
 
@@ -1733,8 +1733,8 @@ Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 ☐ **8.9** **List enabled Windows features and capabilities** (look for IIS, SNMP, OpenSSH Server).
 
 ```powershell
-Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName
-Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
+Get-WindowsOptionalFeature -Online | ? State -eq Enabled | Select-Object FeatureName | Format-Table -Wrap
+Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name | Format-Table -Wrap
 ```
 
 ---
@@ -1781,7 +1781,7 @@ Get-SmbShare | Where-Object Path -eq '<path>' | Remove-SmbShare -Force
 **Who has access**
 
 ```powershell
-Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -AutoSize
+Get-SmbShareAccess -Name '<share name>' | Format-Table AccountName, AccessRight, AccessControlType -Wrap
 ```
 
 **1. Grant access**
@@ -1833,7 +1833,7 @@ Set-ItemProperty $p -Name AllowBasic -Value 0 -Type DWord
 ☐ **9.8** **Check DNS servers** (malicious DNS).
 
 ```powershell
-Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses -Wrap
 ```
 
 ---
@@ -1863,7 +1863,7 @@ winget list
 **Registry list (finds hidden programs)**
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher, @{n='Key (winget ARP Id)';e={$_.PSChildName}} -AutoSize
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher, @{n='Key (winget ARP Id)';e={$_.PSChildName}} -Wrap
 ```
 
 </div>
@@ -1879,7 +1879,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 **Installed programs**
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|stumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|reimage|tv ?3l|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|tictactoe|tic tac toe|cursor|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? { $_.DisplayName -match 'wireshark|nmap|stumbler|cain|john|hashcat|ophcrack|metasploit|burp|angry ip|teamviewer|anydesk|vnc|radmin|torrent|bitcomet|limewire|frostwire|cleaner|jellyfin|python|game|adaware|web companion|goose|realplayer|reimage|tv ?3l|pong|tftp|brutus|hash suite|tiled|roblox|epic games|2048|minesweeper|solitaire|tictactoe|tic tac toe|cursor|zip ?ripper|crack' } | Select-Object DisplayName, UninstallString | Format-Table -Wrap
 ```
 
 - Remove what you find with 10.3 or 10.4.
@@ -1887,7 +1887,7 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 **Portable programs and archives**
 
 ```powershell
-Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -match 'goose|pong|brutus|metasploit|shellshock|hashcat|hash ?suite|nmap|wireshark|stumbler|ophcrack|cain|mimikatz|angry ?ip|anydesk|teamviewer|cleaner|tftp|tictactoe|minesweeper|crack' | Select-Object FullName
+Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -match 'goose|pong|brutus|metasploit|shellshock|hashcat|hash ?suite|nmap|wireshark|stumbler|ophcrack|cain|mimikatz|angry ?ip|anydesk|teamviewer|cleaner|tftp|tictactoe|minesweeper|crack' | Select-Object FullName | Format-Table -Wrap
 ```
 
 - Finds programs that were just unzipped or copied (no uninstall entry, so the **Installed programs** tab misses them), plus zips and installers. Scored this way: GooseDesktop folder, **pong** folder in the home folder, **brutus** zip in Public Downloads, **Metasploit** installer in C:\TODO.
@@ -1974,13 +1974,13 @@ For a program that has **no** uninstall string, e.g. GooseDesktop or Pong (it wa
 Step 1: if it's running, find where its EXE is *(fill in the box)*. Write the path down: a forensics question may ask for it.
 
 ```powershell
-Get-Process '*<app name>*' -EA 0 | Select-Object Name, Path
+Get-Process '*<app name>*' -EA 0 | Select-Object Name, Path | Format-Table -Wrap
 ```
 
 Step 2: not running? Find its files *(fill in the box)*. Searches all of C:\ except Windows, so give it a minute.
 
 ```powershell
-Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -like '*<app name>*' | Select-Object FullName
+Get-ChildItem C:\ -Directory -Force -EA 0 | Where-Object Name -ne 'Windows' | Get-ChildItem -Recurse -Force -EA 0 | Where-Object Name -like '*<app name>*' | Select-Object FullName | Format-Table -Wrap
 ```
 
 Step 3: close it *(fill in the box)*. Otherwise Windows says the folder "is open in another program".
@@ -1998,7 +1998,7 @@ Remove-Item '<folder or file path>' -Recurse -Force
 Step 5: check that nothing starts it again *(fill in the box)*. No output = nothing to fix. If something shows, remove it: a Run key with [11.6](#step-11-6), a Startup folder shortcut found in [11.7](#step-11-7) with `Remove-Item`, a scheduled task with the **Comes back** tab in [12.5](#step-12-5).
 
 ```powershell
-Get-CimInstance Win32_StartupCommand | Where-Object Command -like '*<app name>*' | Select-Object Name, Command, Location
+Get-CimInstance Win32_StartupCommand | Where-Object Command -like '*<app name>*' | Select-Object Name, Command, Location | Format-Table -Wrap
 ```
 
 Step 6: run **Step 2** again. No output = removed. Then check the scoring report.
@@ -2028,7 +2028,7 @@ Remove-Item '<path>' -Recurse -Force
 ☐ **10.5** **Remove Store games and apps.**
 
 ```powershell
-Get-AppxPackage | Select-Object Name
+Get-AppxPackage | Select-Object Name | Format-Table -Wrap
 Get-AppxPackage '*<store app>*' | Remove-AppxPackage
 ```
 
@@ -2056,7 +2056,7 @@ Set-ItemProperty "$p\PopupBlocking" -Name Default -Value 1 -Type DWord
 
 ```powershell
 netsh winhttp show proxy
-Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer
+Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' | Select-Object ProxyEnable, ProxyServer | Format-Table -Wrap
 ```
 
 ☐ **10.9** **Browsers** (GUI): update them, remove unknown extensions, turn on Safe Browsing / SmartScreen and the pop-up blocker, and turn off saved passwords.
@@ -2107,7 +2107,7 @@ Start-Process 'https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html'
 Start-Process 'https://www.7-zip.org/'
 Start-Process 'ms-windows-store://downloadsandupdates'
 Start-Process ms-settings:windowsupdate-options
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName, DisplayVersion
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | ? DisplayName -like '*<app name>*' | Select-Object DisplayName, DisplayVersion | Format-Table -Wrap
 ```
 
 - 1) Use the app's own updater (opens the right page/menu):
@@ -2184,7 +2184,7 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image Fi
 ☐ **11.4** **Check that Winlogon is normal** (Shell = `explorer.exe`, Userinit = `C:\Windows\system32\userinit.exe,`).
 
 ```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit | Format-Table -Wrap
 ```
 
 ☐ **11.5** **List startup programs** (Run / RunOnce keys).
@@ -2276,7 +2276,7 @@ Unregister-ScheduledTask -TaskName '<task name>' -Confirm:$false
 Step 1: list every listening program with its folder and signature *(no typing needed)*.
 
 ```powershell
-Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; Address = $_.LocalAddress; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path; Signed = if ($p.Path) { (Get-AuthenticodeSignature $p.Path).Status } } } | Format-Table -AutoSize -Wrap
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; Address = $_.LocalAddress; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path; Signed = if ($p.Path) { (Get-AuthenticodeSignature $p.Path).Status } } } | Format-Table -Wrap
 ```
 
 **Only unusual folders**
@@ -2284,7 +2284,7 @@ Get-NetTCPConnection -State Listen | Sort-Object LocalPort -Unique | ForEach-Obj
 Step 1: show only listening programs outside System32 and Program Files *(no typing needed)*.
 
 ```powershell
-Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -AutoSize -Wrap
+Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -Wrap
 ```
 
 **Connected now**
@@ -2292,7 +2292,7 @@ Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.Ow
 Step 1: show programs connected to another computer right now *(no typing needed)*.
 
 ```powershell
-Get-NetTCPConnection -State Established | Where-Object { $_.RemoteAddress -notmatch '^(127\.|::1)' } | Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).ProcessName}} | Format-Table -AutoSize
+Get-NetTCPConnection -State Established | Where-Object { $_.RemoteAddress -notmatch '^(127\.|::1)' } | Select-Object LocalPort, RemoteAddress, RemotePort, OwningProcess, @{n='Name';e={(Get-Process -Id $_.OwningProcess -EA 0).ProcessName}} | Format-Table -Wrap
 ```
 
 **Port → program**
@@ -2326,7 +2326,7 @@ $procId = <PID>
 Step 2: name and path *(no typing needed)*.
 
 ```powershell
-Get-Process -Id $procId | Select-Object Id, Name, Path, StartTime
+Get-Process -Id $procId | Select-Object Id, Name, Path, StartTime | Format-Table -Wrap
 ```
 
 Step 3: everything: command line, parent program, user *(no typing needed)*.
@@ -2338,7 +2338,7 @@ Get-CimInstance Win32_Process -Filter "ProcessId=$procId" | Select-Object Proces
 Step 4: it's **svchost**? See which service runs inside it *(no typing needed)*.
 
 ```powershell
-Get-CimInstance Win32_Service -Filter "ProcessId=$procId" | Select-Object Name, DisplayName, State, PathName
+Get-CimInstance Win32_Service -Filter "ProcessId=$procId" | Select-Object Name, DisplayName, State, PathName | Format-Table -Wrap
 ```
 
 **Find what starts it**
@@ -2352,13 +2352,13 @@ $bad = '<program name>'
 Step 2: scheduled tasks that run it *(no typing needed)*.
 
 ```powershell
-Get-ScheduledTask | Where-Object { ($_.Actions.Execute + ' ' + $_.Actions.Arguments) -match $bad } | Select-Object TaskPath, TaskName
+Get-ScheduledTask | Where-Object { ($_.Actions.Execute + ' ' + $_.Actions.Arguments) -match $bad } | Select-Object TaskPath, TaskName | Format-Table -Wrap
 ```
 
 Step 3: services that run it *(no typing needed)*.
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.PathName -match $bad } | Select-Object Name, State, PathName
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -match $bad } | Select-Object Name, State, PathName | Format-Table -Wrap
 ```
 
 Step 4: startup (Run) entries *(no typing needed)*. Look for anything odd, not only the name.
@@ -2370,7 +2370,7 @@ Step 4: startup (Run) entries *(no typing needed)*. Look for anything odd, not o
 Step 5: firewall rules that allow it *(no typing needed)*.
 
 ```powershell
-Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get-NetFirewallRule | Select-Object DisplayName, Enabled, Direction, Action
+Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get-NetFirewallRule | Select-Object DisplayName, Enabled, Direction, Action | Format-Table -Wrap
 ```
 
 </div>
@@ -2401,7 +2401,7 @@ Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match $bad } | Get
 Step 1: find the backdoor's **PID** (listening programs outside System32 and Program Files) *(no typing needed)*. More ways to look: 11.10.
 
 ```powershell
-Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -AutoSize -Wrap
+Get-NetTCPConnection -State Listen | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -EA 0; [pscustomobject]@{ Port = $_.LocalPort; PID = $_.OwningProcess; Name = $p.ProcessName; Path = $p.Path } } | Where-Object { $_.Path -and $_.Path -notmatch '^C:\\Windows\\System32\\|^C:\\Program Files' } | Sort-Object Port -Unique | Format-Table -Wrap
 ```
 
 Step 2: type the backdoor's PID from Step 1 *(fill in the box)*.
@@ -2437,7 +2437,7 @@ Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Ex
 ☐ **11.13** **Check that AppInit_DLLs is empty** (a DLL-injection backdoor).
 
 ```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | Select-Object AppInit_DLLs, LoadAppInit_DLLs
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' | Select-Object AppInit_DLLs, LoadAppInit_DLLs | Format-Table -Wrap
 ```
 
 ☐ **11.14** **Check PowerShell profiles** (they run on every launch).
@@ -2464,7 +2464,7 @@ DISM /Online /Cleanup-Image /RestoreHealth
 **Find**
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.flac,*.aac,*.m4a,*.ogg,*.wma,*.avi,*.mov,*.mkv,*.wmv | Select-Object FullName, Length
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.mp3,*.mp4,*.wav,*.flac,*.aac,*.m4a,*.ogg,*.wma,*.avi,*.mov,*.mkv,*.wmv | Select-Object FullName, Length | Format-Table -Wrap
 ```
 
 **Delete**
@@ -2487,8 +2487,8 @@ Remove-Item '<path>' -Force
 ☐ **12.3** **Find files with passwords or sensitive data**, including **hidden files with credit card numbers** (the second command finds 13 to 16 digit numbers; scored in a practice image). Text files only; open Office files by hand.
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml,*.json | Select-String -Pattern '\b(?:\d[ -]?){13,16}\b' -List | Select-Object Path, Line
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini | Select-String -Pattern 'password|passwd|pwd|ssn|credit' -List | Select-Object Path | Format-Table -Wrap
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml,*.json | Select-String -Pattern '\b(?:\d[ -]?){13,16}\b' -List | Select-Object Path, Line | Format-Table -Wrap
 ```
 
 ☐ **12.4** ⭐ **Find hacking-tool archives, installers, and exploit scripts by name.** Keys scored removing a *Brutus* archive, a *Metasploit* installer, a *shellshock* script, and an encrypted text file. Review each result before deleting it. Unzipped programs (GooseDesktop, Pong): search with the **Portable programs** tab in 10.2 and delete with the **No uninstall string** tab in 10.4.
@@ -2565,7 +2565,7 @@ Test-Path '<file path>'
 ☐ **12.6** **Find scripts in user and temp folders.**
 
 ```powershell
-Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -Force -File -EA 0 -Include *.ps1,*.bat,*.vbs,*.hta,*.exe | ? FullName -notmatch 'AppData\\Local\\Microsoft' | Select-Object FullName, CreationTime
+Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -Force -File -EA 0 -Include *.ps1,*.bat,*.vbs,*.hta,*.exe | ? FullName -notmatch 'AppData\\Local\\Microsoft' | Select-Object FullName, CreationTime | Format-Table -Wrap
 ```
 
 ☐ **12.7** **Check permissions on a folder** (no Everyone / Users Full Control).
@@ -2575,7 +2575,7 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 **Check permissions**
 
 ```powershell
-(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+(Get-Acl '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 - Use a real path like `C:\inetpub\wwwroot`. Path has `%…%` in it? Use the next tab first.
@@ -2591,7 +2591,7 @@ Get-ChildItem C:\Users, C:\Windows\Temp, C:\ProgramData, C:\PerfLogs -Recurse -F
 **Website & FTP folders**
 
 ```powershell
-Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -AutoSize
+Import-Module WebAdministration; Get-Website | ForEach-Object { [pscustomobject]@{ Name = $_.Name; Folder = [Environment]::ExpandEnvironmentVariables($_.PhysicalPath) } } | Format-Table -Wrap
 ```
 
 - The real folder of every IIS website and FTP site, ready to paste into **Check permissions**.
@@ -2648,7 +2648,7 @@ ipconfig /flushdns
 ☐ **13.1** **List installed roles and features.**
 
 ```powershell
-Get-WindowsFeature | ? Installed | Select-Object Name, DisplayName
+Get-WindowsFeature | ? Installed | Select-Object Name, DisplayName | Format-Table -Wrap
 ```
 
 ☐ **13.2** **Remove a role or feature that isn't required.**
@@ -2680,16 +2680,16 @@ gpupdate /force
 ☐ **13.6** **Find dangerous user flags.**
 
 ```powershell
-Get-ADUser -Filter {PasswordNeverExpires -eq $true} | Select-Object Name
-Get-ADUser -Filter {PasswordNotRequired -eq $true} | Select-Object Name
-Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} | Select-Object Name
-Get-ADUser -Filter {AllowReversiblePasswordEncryption -eq $true} | Select-Object Name
+Get-ADUser -Filter {PasswordNeverExpires -eq $true} | Select-Object Name | Format-Table -Wrap
+Get-ADUser -Filter {PasswordNotRequired -eq $true} | Select-Object Name | Format-Table -Wrap
+Get-ADUser -Filter {DoesNotRequirePreAuth -eq $true} | Select-Object Name | Format-Table -Wrap
+Get-ADUser -Filter {AllowReversiblePasswordEncryption -eq $true} | Select-Object Name | Format-Table -Wrap
 ```
 
 ☐ **13.7** **DNS: stop zone transfers and allow only secure updates.**
 
 ```powershell
-Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName
+Get-DnsServerZone | ? { -not $_.IsAutoCreated } | Select-Object ZoneName | Format-Table -Wrap
 Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUpdate Secure
 ```
 
@@ -2698,7 +2698,7 @@ Set-DnsServerPrimaryZone -Name '<zone>' -SecureSecondaries NoTransfer -DynamicUp
 ```powershell
 Import-Module WebAdministration
 Set-WebConfigurationProperty -Filter /system.webServer/directoryBrowse -Name enabled -Value $false -PSPath 'IIS:\Sites\Default Web Site'
-Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+Get-ChildItem -Force C:\inetpub\wwwroot -Recurse -Include *.aspx,*.asp,*.php | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ☐ **13.9** **Check Group Policy results** (GPOs that disable Defender or the firewall, or add admins).

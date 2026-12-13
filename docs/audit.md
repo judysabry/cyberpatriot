@@ -11,43 +11,43 @@
 ▸ Find files by part of the name, in user folders (fastest) *(fill in)*
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ▸ Find files by part of the name, whole C: drive (slower) *(fill in)*
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\ -Recurse -Force -File -EA 0 -Filter '*<part of name>*' | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ▸ Find folders by part of the name *(fill in)*
 
 ```powershell
-Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName
+Get-ChildItem C:\ -Recurse -Force -Directory -EA 0 -Filter '*<part of name>*' | Select-Object FullName | Format-Table -Wrap
 ```
 
 ▸ Find files by type (e.g. mp3, txt, exe) in user folders *(fill in)*
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Filter '*.<extension>' | Select-Object FullName, Length | Format-Table -Wrap
 ```
 
 ▸ Find text files that contain a word *(fill in)*
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.txt,*.csv,*.log,*.ini,*.xml | Select-String -Pattern '<word>' -List | Select-Object Path, Line | Format-Table -Wrap
 ```
 
 ▸ Hidden files in a folder and its subfolders *(fill in)*
 
 ```powershell
-Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -File -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, LastWriteTime
+Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -File -EA 0 | Where-Object { $_.Attributes -match 'Hidden' } | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ▸ Files changed in the last N days, user folders *(fill in)*
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-<days>) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 | Where-Object LastWriteTime -gt (Get-Date).AddDays(-<days>) | Sort-Object LastWriteTime -Descending | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ▸ Biggest files in user folders (media, archives) *(no typing)*
@@ -71,7 +71,7 @@ Get-Item -LiteralPath '<path>' -Force | Format-List FullName, CreationTime, Last
 ▸ Who has access (permissions) *(fill in)*
 
 ```powershell
-(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType
+(Get-Acl -LiteralPath '<path>').Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -Wrap
 ```
 
 ▸ Hash of a file (SHA256) *(fill in)*
@@ -95,13 +95,13 @@ Get-Item -LiteralPath '<path>' -Force -Stream *
 ▸ Files in the Recycle Bin *(no typing)*
 
 ```powershell
-Get-ChildItem 'C:\$Recycle.Bin' -Recurse -Force -File -EA 0 | Select-Object FullName, LastWriteTime
+Get-ChildItem 'C:\$Recycle.Bin' -Recurse -Force -File -EA 0 | Select-Object FullName, LastWriteTime | Format-Table -Wrap
 ```
 
 ▸ Every user's Downloads folder (who downloaded what, and when) *(no typing)*
 
 ```powershell
-Get-ChildItem C:\Users\*\Downloads -Force -File -EA 0 | Sort-Object CreationTime -Descending | Select-Object FullName, CreationTime
+Get-ChildItem C:\Users\*\Downloads -Force -File -EA 0 | Sort-Object CreationTime -Descending | Select-Object FullName, CreationTime | Format-Table -Wrap
 ```
 
 Fix it: [§12 Files](windows-checklist.md#12-files)
@@ -111,7 +111,7 @@ Fix it: [§12 Files](windows-checklist.md#12-files)
 ▸ All users and their password status *(no typing)*
 
 ```powershell
-Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordLastSet, PasswordExpires, UserMayChangePassword, LastLogon
+Get-LocalUser | Format-Table Name, Enabled, PasswordRequired, PasswordLastSet, PasswordExpires, UserMayChangePassword, LastLogon -Wrap
 ```
 
 ▸ Everything about one user (groups, last logon, password) *(fill in)*
@@ -135,7 +135,7 @@ whoami
 ▸ Users who break the password policy *(no typing)*
 
 ```powershell
-Get-LocalUser | Where-Object Enabled | ForEach-Object { $i = @(); if (-not $_.PasswordRequired) { $i += 'password NOT required' }; if (-not $_.PasswordExpires) { $i += 'never expires' }; if (-not $_.UserMayChangePassword) { $i += 'cannot change password' }; [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) } } | Format-Table -AutoSize -Wrap
+Get-LocalUser | Where-Object Enabled | ForEach-Object { $i = @(); if (-not $_.PasswordRequired) { $i += 'password NOT required' }; if (-not $_.PasswordExpires) { $i += 'never expires' }; if (-not $_.UserMayChangePassword) { $i += 'cannot change password' }; [pscustomobject]@{ User = $_.Name; Problems = $(if ($i) { $i -join '; ' } else { 'OK' }) } } | Format-Table -Wrap
 ```
 
 ▸ Users hidden from the login screen *(no typing)*
@@ -147,7 +147,7 @@ Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Sp
 ▸ User SIDs (find look-alike or renamed accounts) *(no typing)*
 
 ```powershell
-Get-LocalUser | Select-Object Name, SID
+Get-LocalUser | Select-Object Name, SID | Format-Table -Wrap
 ```
 
 ▸ Who is logged on right now *(no typing)*
@@ -159,7 +159,7 @@ quser
 ▸ User profile folders (leftovers from deleted users) *(no typing)*
 
 ```powershell
-Get-ChildItem C:\Users -Force -Directory | Select-Object Name, CreationTime
+Get-ChildItem C:\Users -Force -Directory | Select-Object Name, CreationTime | Format-Table -Wrap
 ```
 
 ▸ A user's PowerShell command history (forensics) *(fill in)*
@@ -183,7 +183,7 @@ Fix it: **`Get-LocalGroupMember` shows an error?** The group has a deleted accou
 ▸ All groups *(no typing)*
 
 ```powershell
-Get-LocalGroup | Select-Object Name, Description
+Get-LocalGroup | Select-Object Name, Description | Format-Table -Wrap
 ```
 
 ▸ Members of a group *(fill in)*
@@ -207,7 +207,7 @@ Get-LocalGroup | ForEach-Object { "--- $($_.Name)"; Get-LocalGroupMember $_ -EA 
 ▸ Which groups is a user in? *(fill in)*
 
 ```powershell
-Get-LocalGroup | Where-Object { Get-LocalGroupMember $_ -EA 0 | Where-Object { $_.Name -like '*\<user>' } } | Select-Object Name
+Get-LocalGroup | Where-Object { Get-LocalGroupMember $_ -EA 0 | Where-Object { $_.Name -like '*\<user>' } } | Select-Object Name | Format-Table -Wrap
 ```
 
 ▸ Sensitive groups at a glance *(no typing)*
@@ -241,19 +241,19 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-List Name
 ▸ Running services *(no typing)*
 
 ```powershell
-Get-CimInstance Win32_Service -Filter "State='Running'" | Sort-Object Name | Format-Table Name, DisplayName, StartMode -AutoSize
+Get-CimInstance Win32_Service -Filter "State='Running'" | Sort-Object Name | Format-Table Name, DisplayName, StartMode -Wrap
 ```
 
 ▸ Services running from unusual folders (not Windows / Program Files) *(no typing)*
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -AutoSize
+Get-CimInstance Win32_Service | Where-Object { $_.PathName -notmatch '\\Windows\\|Program Files' } | Format-Table Name, DisplayName, State, PathName -Wrap
 ```
 
 ▸ File sharing and remote services status *(no typing)*
 
 ```powershell
-Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|LanmanWorkstation|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|RemoteRegistry|Dhcp)$' } | Format-Table Name, DisplayName, State, StartMode -AutoSize
+Get-CimInstance Win32_Service | Where-Object { $_.Name -match '^(LanmanServer|LanmanWorkstation|TermService|ftpsvc|W3SVC|SMTPSVC|DNS|WinRM|sshd|Spooler|RemoteRegistry|Dhcp)$' } | Format-Table Name, DisplayName, State, StartMode -Wrap
 ```
 
 Fix it: [§7 Critical Services](windows-checklist.md#7-critical-services-decide-what-the-readme-requires-before-disabling-anything) · [§8 Services & Features](windows-checklist.md#8-services--features)
@@ -265,7 +265,7 @@ Fix it: **winget not working (hangs or errors)?** See the **winget hangs** and *
 ▸ All installed programs *(no typing)*
 
 ```powershell
-Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher -AutoSize
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*, HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\* -EA 0 | Where-Object DisplayName | Sort-Object DisplayName | Format-Table DisplayName, DisplayVersion, Publisher -Wrap
 ```
 
 ▸ Find a program and its uninstall command *(fill in)*
@@ -289,7 +289,7 @@ winget list --name <app name>
 ▸ Store apps *(fill in)*
 
 ```powershell
-Get-AppxPackage | Where-Object Name -like '*<app name>*' | Select-Object Name, Version
+Get-AppxPackage | Where-Object Name -like '*<app name>*' | Select-Object Name, Version | Format-Table -Wrap
 ```
 
 Fix it: [§10 Software & App Updates](windows-checklist.md#10-software--app-updates-remove-bad-apps-first-then-update-the-rest)
@@ -307,13 +307,13 @@ ipconfig /all
 ▸ Network adapters *(no typing)*
 
 ```powershell
-Get-NetAdapter | Format-Table Name, Status, InterfaceDescription
+Get-NetAdapter | Format-Table Name, Status, InterfaceDescription -Wrap
 ```
 
 ▸ Listening ports and the program behind each *(no typing)*
 
 ```powershell
-Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}}
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalPort, OwningProcess, @{n='Path';e={(Get-Process -Id $_.OwningProcess -EA 0).Path}} | Format-Table -Wrap
 ```
 
 ▸ Which program uses a port? (e.g. `0.0.0.0:778` → type `778`) *(fill in)*
@@ -337,7 +337,7 @@ netstat -ano
 ▸ Active outside connections *(no typing)*
 
 ```powershell
-Get-NetTCPConnection -State Established | Select-Object LocalPort, RemoteAddress, RemotePort, @{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}}
+Get-NetTCPConnection -State Established | Select-Object LocalPort, RemoteAddress, RemotePort, @{n='Process';e={(Get-Process -Id $_.OwningProcess -EA 0).Name}} | Format-Table -Wrap
 ```
 
 ▸ Shares and their folders *(no typing)*
@@ -355,19 +355,19 @@ Get-SmbShareAccess -Name '<share name>'
 ▸ Firewall on/off per profile *(no typing)*
 
 ```powershell
-Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction, DefaultOutboundAction
+Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction, DefaultOutboundAction -Wrap
 ```
 
 ▸ Inbound allow rules *(no typing)*
 
 ```powershell
-Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -AutoSize
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True | Sort-Object DisplayName | Format-Table DisplayName, Profile -Wrap
 ```
 
 ▸ Search firewall rules by name *(fill in)*
 
 ```powershell
-Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, Enabled, Direction, Action -AutoSize
+Get-NetFirewallRule | Where-Object DisplayName -like '*<keyword>*' | Format-Table DisplayName, Enabled, Direction, Action -Wrap
 ```
 
 ▸ Hosts file (non-comment lines) *(no typing)*
@@ -385,7 +385,7 @@ netsh winhttp show proxy
 ▸ DNS servers *(no typing)*
 
 ```powershell
-Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses
+Get-DnsClientServerAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, ServerAddresses -Wrap
 ```
 
 Fix it: [§2 Network & Firewall](windows-checklist.md#2-network-firewall--windows-update-start-early) · [§9 Shares & Remote Access](windows-checklist.md#9-shares--remote-access)
@@ -395,19 +395,19 @@ Fix it: [§2 Network & Firewall](windows-checklist.md#2-network-firewall--window
 ▸ Running programs with their EXE path *(no typing)*
 
 ```powershell
-Get-Process | Sort-Object Name | Select-Object Name, Id, Path
+Get-Process | Sort-Object Name | Select-Object Name, Id, Path | Format-Table -Wrap
 ```
 
 ▸ Find a running program by name *(fill in)*
 
 ```powershell
-Get-Process '*<program name>*' -EA 0 | Select-Object Name, Id, Path, StartTime
+Get-Process '*<program name>*' -EA 0 | Select-Object Name, Id, Path, StartTime | Format-Table -Wrap
 ```
 
 ▸ A program by its PID *(fill in)*
 
 ```powershell
-Get-Process -Id <PID> | Select-Object Name, Id, Path, StartTime
+Get-Process -Id <PID> | Select-Object Name, Id, Path, StartTime | Format-Table -Wrap
 ```
 
 ▸ Everything about a PID: path, command line, parent, user *(fill in)*
@@ -419,7 +419,7 @@ Get-CimInstance Win32_Process -Filter "ProcessId=<PID>" | Select-Object ProcessI
 ▸ Which service runs inside a PID (for svchost) *(fill in)*
 
 ```powershell
-Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName
+Get-CimInstance Win32_Service -Filter "ProcessId=<PID>" | Select-Object Name, DisplayName, State, PathName | Format-Table -Wrap
 ```
 
 ▸ Programs with their full command line *(no typing)*
@@ -455,7 +455,7 @@ Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Exe
 ▸ Winlogon shell and userinit *(no typing)*
 
 ```powershell
-Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit | Format-Table -Wrap
 ```
 
 Fix it: [§11 Backdoors & Persistence](windows-checklist.md#11-backdoors--persistence)
@@ -478,7 +478,7 @@ auditpol /get /category:*
 
 ```powershell
 $L='HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; $S='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
-@(@($L,'LimitBlankPasswordUse',1),@($L,'RestrictAnonymousSAM',1),@($L,'RestrictAnonymous',1),@($L,'EveryoneIncludesAnonymous',0),@($L,'NoLMHash',1),@($L,'LmCompatibilityLevel',5),@($S,'DisableCAD',0),@($S,'DontDisplayLastUserName',1),@($S,'EnableLUA',1),@($S,'ConsentPromptBehaviorAdmin',2)) | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[1]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -AutoSize
+@(@($L,'LimitBlankPasswordUse',1),@($L,'RestrictAnonymousSAM',1),@($L,'RestrictAnonymous',1),@($L,'EveryoneIncludesAnonymous',0),@($L,'NoLMHash',1),@($L,'LmCompatibilityLevel',5),@($S,'DisableCAD',0),@($S,'DontDisplayLastUserName',1),@($S,'EnableLUA',1),@($S,'ConsentPromptBehaviorAdmin',2)) | ForEach-Object { $cur = (Get-ItemProperty $_[0] -Name $_[1] -EA 0).($_[1]); [pscustomobject]@{ Setting = $_[1]; Current = $cur; Want = $_[2]; Status = $(if ("$cur" -eq "$($_[2])") { 'OK' } else { 'FIX' }) } } | Format-Table -Wrap
 ```
 
 ▸ Group Policy applied to this computer *(no typing)*
@@ -508,7 +508,7 @@ Get-MpPreference | Format-List ExclusionPath, ExclusionExtension, ExclusionProce
 ▸ Threats Defender found *(no typing)*
 
 ```powershell
-Get-MpThreatDetection | Select-Object InitialDetectionTime, Resources
+Get-MpThreatDetection | Select-Object InitialDetectionTime, Resources | Format-Table -Wrap
 ```
 
 ▸ Policies that turn Defender off *(no typing)*
@@ -586,7 +586,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} -EA 0 | Where-Objec
 ▸ Installer files in user folders, and who owns them (finds attempted installs) *(no typing)*
 
 ```powershell
-Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.msi,*setup*.exe,*install*.exe | Select-Object FullName, CreationTime, @{n='Owner';e={(Get-Acl -LiteralPath $_.FullName).Owner}}
+Get-ChildItem C:\Users -Recurse -Force -File -EA 0 -Include *.msi,*setup*.exe,*install*.exe | Select-Object FullName, CreationTime, @{n='Owner';e={(Get-Acl -LiteralPath $_.FullName).Owner}} | Format-Table -Wrap
 ```
 
 *Software installed with an EXE installer may not log: check the Downloads folders and PowerShell history above.*
