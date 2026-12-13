@@ -12,8 +12,6 @@
 > **Usually critical:** on **Server** images, **Remote Desktop** (−5 when disabled in 6 of 7 official keys) and any README **file share**. See §7 before disabling services.
 >
 > **Never touch `C:\CyberPatriot` or the "CCS Client" scoring service** (practice images: `C:\aeacus`). Don't delete, disable, or exclude them (Rules Book 3011.4.4).
->
-> **For training only.** Don't bring this file into a scored round (Rules Book 3010.4).
 
 ---
 

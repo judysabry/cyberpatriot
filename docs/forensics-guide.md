@@ -3,7 +3,6 @@
 Built from **16 official CyberPatriot answer keys** (Training, Practice, and Exhibition rounds, CP-XIII to CP-18, Windows 10/11 and Server 2016/2019/2022). These were released by the Program Office, so they're public under Rules Book 3009.
 PDFs: [mhscyber.pages.dev/archive.html](https://mhscyber.pages.dev/archive.html) · [← All resources](index.md)
 
-> For training only. Don't bring this guide, or anything AI-written, into a scored round (Rules Book 3010.4).
 
 ---
 

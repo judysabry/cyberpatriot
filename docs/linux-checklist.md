@@ -8,8 +8,6 @@
 > **THE README IS LAW.** If the README says a program or service is required, keep it and update it. Past keys took points away for removing **Firefox, Thunderbird, Perl, OpenSSH, Chrome**, authorized users, or their home folders when those were required.
 >
 > **Usually critical:** **SSH**. Stopping or removing OpenSSH cost −5 in 10 of 12 official Linux keys. See §5 before disabling any service.
->
-> **For training only.** Don't bring this file into a scored round (Rules Book 3010.4). Write your team's own checklist from it.
 
 **Basics:** open a terminal with **Ctrl+Alt+T**. Put `sudo` before admin commands; the password is in the README. To edit a file: `sudo nano <file>` (save: Ctrl+O, Enter; exit: Ctrl+X), or `sudo gedit <file>`.
 
