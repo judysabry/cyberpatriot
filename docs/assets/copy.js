@@ -415,6 +415,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (isLabel) {
         cur = { label: el.textContent.trim(), panel: document.createElement('div') };
         cur.panel.className = 'tab-panel';
+        cur.panel.dataset.label = cur.label;
         panels.push(cur);
         el.remove();
       } else if (cur) {
@@ -1235,5 +1236,21 @@ document.addEventListener('DOMContentLoaded', function () {
       r.addEventListener('click', function () { setTimeout(function () { checks.forEach(function (c) { c.cb.checked = c.def; }); build(); }, 0); });
     });
     build();
+  });
+});
+
+
+// Print: the button prints the current page. While printing, every tab is shown (CSS) and the light theme is used.
+document.addEventListener('DOMContentLoaded', function () {
+  var btn = document.getElementById('print-btn');
+  if (btn) btn.addEventListener('click', function () { window.print(); });
+  var root = document.documentElement, saved = null;
+  window.addEventListener('beforeprint', function () {
+    saved = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+  });
+  window.addEventListener('afterprint', function () {
+    if (saved) root.setAttribute('data-theme', saved);
+    saved = null;
   });
 });

@@ -251,3 +251,14 @@ html[data-theme=dark] .list-hide{border-color:#30363d}
 .image-tabs > .tab-nav .tab-btn{font-size:14px;padding:8px 16px}
 .image-tabs > .tab-panel{border:1px solid #d0d7de;border-radius:0 8px 8px 8px;padding:4px 18px 10px}
 html[data-theme=dark] .image-tabs > .tab-panel{border-color:#30363d}
+
+@media print{
+  .tab-panel[hidden]{display:block!important}
+  .tab-nav,.floatbar,.sec-menu,.ph-bar,.inline-pop{display:none!important}
+  .tab-panel::before{content:"▸ " attr(data-label);display:block;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;color:#57606a;margin:.7em 0 .2em}
+  .tab-panel{margin-bottom:.4em}
+  pre{break-inside:avoid}
+  h2,h3,.step{break-after:avoid}
+  a{color:#0969da!important}
+}
+@media print{pre{padding-top:10px!important}}
