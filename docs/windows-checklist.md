@@ -996,6 +996,8 @@ Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
 Install-WindowsFeature -Name Windows-Defender
 ```
 
+- Then **restart** (`Restart-Computer`) and open a **new** PowerShell window. Until then the Defender commands in 6.2 to 6.5 say *"not recognized"*.
+
 </div>
 
 ☐ **6.2** **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
@@ -1079,6 +1081,44 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusio
 ```
 
 - Only if a **(policy)** line is still there after steps 1 and 2. Type the name exactly as listed (e.g. `exe`). For folders use `Paths`, for programs `Processes` instead of `Extensions`.
+
+**"Not recognized"?**
+
+Getting *"Remove-MpPreference is not recognized"* even though Defender is installed? Go one step at a time.
+
+Step 1: is Defender missing, or waiting for a restart? *(no typing needed)*
+
+```powershell
+Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+```
+
+- **Available** = not installed: do [6.1](#step-6-1). **InstallPending** = installed but needs a restart: do Step 2. **Installed** = skip to Step 3.
+
+Step 2: restart *(no typing needed)*. The Defender commands only work after the restart.
+
+```powershell
+Restart-Computer
+```
+
+Step 3: open a **new** PowerShell window: right-click Start → **Windows PowerShell (Admin)**. A window that was open before Defender was installed doesn't know its commands. Use the blue **Windows PowerShell**, not PowerShell 7.
+
+Step 4: load the Defender commands *(no typing needed)*. No output = it worked. Then go back to the **Remove** tabs.
+
+```powershell
+Import-Module ConfigDefender
+```
+
+**No-command way**
+
+If Step 4 of **"Not recognized"?** still errors, remove the exclusion with the mouse:
+
+```powershell
+start windowsdefender:
+```
+
+- Opens **Windows Security** → **Virus & threat protection** → **Manage settings** → **Exclusions: Add or remove exclusions** → click the exclusion (e.g. `.exe`, then `exe`) → **Remove**.
+- A **(policy)** exclusion has no Remove button there: use the **Policy** tabs.
+- Then run **List exclusions** again. Nothing listed = done.
 
 </div>
 
