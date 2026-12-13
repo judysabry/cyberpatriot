@@ -976,9 +976,29 @@ cmdkey /delete:<target>
 
 ## 6. Windows Defender
 
-> ⚠️ **Do the steps in order, and leave Tamper Protection (6.9) for LAST.** Once Tamper Protection is on, it **blocks your own fixes** (6.1 to 6.4): removing Defender policy keys, `Set-MpPreference`, and removing exclusions. If one of those commands fails or "doesn't stick", Tamper Protection is probably already on. Turn it **off**, make the fix, then turn it back **on**.
+> ⚠️ **Do the steps in order, and leave Tamper Protection (6.9) for LAST.** Once Tamper Protection is on, it **blocks your own fixes** (6.2 to 6.5): removing Defender policy keys, `Set-MpPreference`, and removing exclusions. If one of those commands fails or "doesn't stick", Tamper Protection is probably already on. Turn it **off**, make the fix, then turn it back **on**.
 
-☐ **6.1** **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
+☐ **6.1** ⭐ **Server only: install Defender if it's missing. Do this first:** the next steps use Defender commands, which fail with *"Remove-MpPreference is not recognized"* (or Set-/Get-MpPreference) while Defender is missing. Scored in CP17 Server 2022: "Defender Antivirus Service has been installed". **Restart afterwards**, then go on to 6.2. *(Windows 10/11 always has Defender: skip to 6.2.)*
+
+<div class="tabs" markdown="1">
+
+**Check**
+
+```powershell
+Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
+```
+
+- **Installed** = nothing to do. **Available** = missing: use **Install**.
+
+**Install**
+
+```powershell
+Install-WindowsFeature -Name Windows-Defender
+```
+
+</div>
+
+☐ **6.2** **First, delete policy settings that force Defender off.** Otherwise the next steps won't stick. *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 $p='HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
@@ -988,13 +1008,13 @@ New-Item "$p\Real-Time Protection" -Force | Out-Null
 Set-ItemProperty "$p\Real-Time Protection" -Name DisableRealtimeMonitoring -Value 0 -Type DWord
 ```
 
-☐ **6.2** **Turn on real-time protection and the other shields.** *(Do before 6.9 Tamper Protection.)*
+☐ **6.3** **Turn on real-time protection and the other shields.** *(Do before 6.9 Tamper Protection.)*
 
 ```powershell
 Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableIOAVProtection $false -DisableScriptScanning $false -DisableBlockAtFirstSeen $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled
 ```
 
-☐ **6.3** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
+☐ **6.4** **List exclusions** (folders, file types, or programs Defender skips). *(Do before 6.9 Tamper Protection.)*
 
 Fast way: reads the exclusions straight from the registry *(no typing needed)*. Lines marked **(policy)** come from Group Policy.
 
@@ -1006,7 +1026,7 @@ Slow way (can take a minute or more, especially when Defender is off or still st
 
 > A **(policy)** exclusion comes back after `Remove-MpPreference`. Delete it from the registry instead *(fill in the box)*: `Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusions\Paths' -Name '<path>'` (use `Extensions` or `Processes` for those types).
 
-☐ **6.4** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ **Never remove exclusions for the scoring engine:** `C:\CyberPatriot` (competition) or `C:\aeacus` (practice images). Removing them can let Defender block scoring. *(Do before 6.9 Tamper Protection.)*
+☐ **6.5** ⭐ **Remove a malicious exclusion** (e.g. `C:\`). ⚠️ **Never remove exclusions for the scoring engine:** `C:\CyberPatriot` (competition) or `C:\aeacus` (practice images). Removing them can let Defender block scoring. *(Do before 6.9 Tamper Protection.)*
 
 <div class="tabs" markdown="1">
 
@@ -1059,26 +1079,6 @@ Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Exclusio
 ```
 
 - Only if a **(policy)** line is still there after steps 1 and 2. Type the name exactly as listed (e.g. `exe`). For folders use `Paths`, for programs `Processes` instead of `Extensions`.
-
-</div>
-
-☐ **6.5** ⭐ **Server only: install Defender if it's missing** (scored in CP17 Server 2022: "Defender Antivirus Service has been installed"). Restart afterwards.
-
-<div class="tabs" markdown="1">
-
-**Check**
-
-```powershell
-Get-WindowsFeature Windows-Defender | Format-Table Name, InstallState
-```
-
-- **Installed** = nothing to do. **Available** = missing: use **Install**.
-
-**Install**
-
-```powershell
-Install-WindowsFeature -Name Windows-Defender
-```
 
 </div>
 

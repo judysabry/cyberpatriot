@@ -491,7 +491,7 @@ Fix it: [§4 Security Policy (4.2 has the full check)](windows-checklist.md#4-se
 
 ## Defender
 
-Fix it: **not working, or Defender shows as off?** Start it: `Start-Service WinDefend` · remove the policies that turn it off: [checklist 6.1](windows-checklist.md#step-6-1) · turn protection on: [6.2](windows-checklist.md#step-6-2)
+Fix it: **not working, or Defender shows as off?** Start it: `Start-Service WinDefend` · remove the policies that turn it off: [checklist 6.2](windows-checklist.md#step-6-2) · turn protection on: [6.3](windows-checklist.md#step-6-3) · Server with no Defender at all: install it first ([6.1](windows-checklist.md#step-6-1))
 
 ▸ Defender status *(no typing)*
 
