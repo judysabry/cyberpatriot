@@ -262,3 +262,13 @@ html[data-theme=dark] .image-tabs > .tab-panel{border-color:#30363d}
   a{color:#0969da!important}
 }
 @media print{pre{padding-top:10px!important}}
+
+#print-scored{display:none}
+@media print{
+  html.printing-scored body > *:not(#print-scored){display:none!important}
+  html.printing-scored #print-scored{display:block}
+  #print-scored .ps-note{color:#57606a;font-size:13px}
+  #print-scored .ps-item{break-inside:avoid;margin-bottom:.6em}
+  #print-scored .ps-tab{font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;color:#57606a}
+  #print-scored .cp,#print-scored .cp-reset{display:none}
+}

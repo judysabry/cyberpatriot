@@ -641,6 +641,60 @@ document.addEventListener('DOMContentLoaded', function () {
   bar.insertBefore(starList.wrap, reset || bar.querySelector('.totop'));
   bar.insertBefore(doneList.wrap, reset || bar.querySelector('.totop'));
   apply();
+
+  // "Print scored": prints (or saves as PDF) only the starred steps, grouped under their section headings
+  var pbtn = document.getElementById('print-btn');
+  if (nStar && pbtn) {
+    var sbtn = document.createElement('button');
+    sbtn.type = 'button'; sbtn.className = 'theme-btn'; sbtn.id = 'print-scored-btn';
+    sbtn.title = 'Print or save as PDF only the \u2B50 scored steps (' + nStar + ')';
+    sbtn.textContent = '\uD83D\uDDA8\uFE0F Print scored \u2B50';
+    pbtn.parentNode.insertBefore(sbtn, pbtn.nextSibling);
+    var heads = Array.prototype.slice.call(document.querySelectorAll('h2'));
+    function headOf(el) {
+      var h = null;
+      heads.forEach(function (x) { if (x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) h = x; });
+      return h;
+    }
+    function strip(el) {
+      el.removeAttribute('id'); el.hidden = false;
+      Array.prototype.forEach.call(el.querySelectorAll('[id]'), function (x) { x.removeAttribute('id'); });
+      return el;
+    }
+    sbtn.addEventListener('click', function () {
+      var old = document.getElementById('print-scored'); if (old) old.remove();
+      var box = document.createElement('div'); box.id = 'print-scored';
+      var h1 = document.createElement('h1');
+      h1.textContent = '\u2B50 Scored items: ' + document.title;
+      box.appendChild(h1);
+      var note = document.createElement('p'); note.className = 'ps-note';
+      note.textContent = nStar + ' steps scored in official answer keys. Printed ' + new Date().toLocaleDateString() + '.';
+      box.appendChild(note);
+      var lastHead = null;
+      groups.filter(function (g) { return g.starred; }).forEach(function (g) {
+        var h = headOf(g.step);
+        if (h && h !== lastHead) { box.appendChild(strip(h.cloneNode(true))); lastHead = h; }
+        var item = document.createElement('div'); item.className = 'ps-item';
+        var tp = g.step.closest('.tab-panel');
+        if (tp && tp.dataset.label) {
+          var t = document.createElement('div'); t.className = 'ps-tab'; t.textContent = 'Tab: ' + tp.dataset.label;
+          item.appendChild(t);
+        }
+        var st = strip(g.step.cloneNode(true));
+        if (st.tagName === 'LI') { var ul = document.createElement('ul'); ul.appendChild(st); st = ul; }
+        item.appendChild(st);
+        g.parts.forEach(function (p) { item.appendChild(strip(p.cloneNode(true))); });
+        box.appendChild(item);
+      });
+      document.body.appendChild(box);
+      document.documentElement.classList.add('printing-scored');
+      setTimeout(function () { window.print(); }, 50);
+    });
+    window.addEventListener('afterprint', function () {
+      document.documentElement.classList.remove('printing-scored');
+      var b = document.getElementById('print-scored'); if (b) b.remove();
+    });
+  }
 });
 
 // Service picker: tick services to disable, the $svc line in the command updates automatically
