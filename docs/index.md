@@ -1,6 +1,6 @@
 # CyberPatriot Training
 
-<p><button type="button" class="theme-btn" id="offline-btn">⬇️ Download the whole site (offline)</button> <span id="offline-msg">Saves every guide as one .zip: unzip it and open <code>index.html</code>, no internet needed.</span></p>
+<p><a class="theme-btn" id="offline-btn" href="cyberpatriot-offline.zip" download style="text-decoration:none;display:inline-block">⬇️ Download the whole site (.zip)</a> <span id="offline-msg">Every guide in one zip. On the laptop: right-click the zip → <b>Extract All</b>, then open <code>index.html</code> in the extracted folder. No internet needed.</span></p>
 <script src="{{ '/assets/offline.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 
 ## Guides
