@@ -343,7 +343,7 @@ Get-NetTCPConnection -State Established | Select-Object LocalPort, RemoteAddress
 ▸ Shares and their folders *(no typing)*
 
 ```powershell
-Get-SmbShare | Select-Object Name, Path, Description
+Get-SmbShare | Format-List Name, Path, Description
 ```
 
 ▸ Who can access a share *(fill in)*

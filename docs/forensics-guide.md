@@ -243,7 +243,7 @@ Get-ChildItem -LiteralPath '<folder path>' -Recurse -Force -EA 0 | Where-Object 
 Step 15: list shares and their folders *(no typing needed)*. Ignore `ADMIN$`, `C$`, `IPC$`. Copy the **Path** of the unauthorized one.
 
 ```powershell
-Get-SmbShare | Select-Object Name, Path
+Get-SmbShare | Format-List Name, Path
 ```
 
 Step 16: **who**: the share folder's owner *(fill in the box)*.

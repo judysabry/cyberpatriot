@@ -1206,7 +1206,7 @@ Get-CimInstance Win32_Service -Filter "Name='<service name>'" | Format-Table Nam
 **List shares (find the name)**
 
 ```powershell
-Get-SmbShare | Select-Object Name, Path, Description
+Get-SmbShare | Format-List Name, Path, Description
 ```
 
 - **Name** = the **share name** to type in the other tabs (hidden shares end in `$`: include it). **Path** = the folder on disk (you don't need to type it). Ignore `ADMIN$`, `C$`, `IPC$`.
@@ -1744,7 +1744,7 @@ Get-WindowsCapability -Online | ? State -eq Installed | Select-Object Name
 ☐ **9.1** **List shares.** Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares. Any **other** share whose path is the whole drive `C:\` is not built-in: remove it in 9.2 ("File share disabled for C drive" scored in CP-18 Server 2019 Training 2).
 
 ```powershell
-Get-SmbShare | Select-Object Name, Path, Description
+Get-SmbShare | Format-List Name, Path, Description
 ```
 
 ☐ **9.2** ⭐ **Remove an unauthorized share.** Pick a tab: use the share's **Name** (hidden shares end in **`$`**, so include it and keep the single quotes, e.g. `'secret$'`), or the folder **Path** from the first tab.
@@ -1754,7 +1754,7 @@ Get-SmbShare | Select-Object Name, Path, Description
 **List shares**
 
 ```powershell
-Get-SmbShare | Select-Object Name, Path, Description
+Get-SmbShare | Format-List Name, Path, Description
 ```
 
 - Keep `ADMIN$`, `C$`, `IPC$` (and `NETLOGON`/`SYSVOL` on a DC) plus README-required shares.
