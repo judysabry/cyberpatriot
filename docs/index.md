@@ -1,5 +1,8 @@
 # CyberPatriot Training
 
+<p><button type="button" class="theme-btn" id="offline-btn">⬇️ Download the whole site (offline)</button> <span id="offline-msg">Saves every guide as one .zip: unzip it and open <code>index.html</code>, no internet needed.</span></p>
+<script src="{{ '/assets/offline.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+
 ## Guides
 - [Windows Checklist](windows-checklist.md)
 - [Linux Checklist (Ubuntu / Mint)](linux-checklist.md)
