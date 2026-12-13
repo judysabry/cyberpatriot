@@ -42,7 +42,7 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for f in sorted(files):
             full = os.path.join(root, f)
             rel = os.path.relpath(full, site).replace(os.sep, '/')
-            if rel == ZIP or f.startswith('.'):
+            if rel == ZIP or f.startswith('.') or f.endswith('.md'):
                 continue
             if f.endswith('.html'):
                 with open(full, encoding='utf-8') as fh:
